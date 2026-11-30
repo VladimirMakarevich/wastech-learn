@@ -2021,10 +2021,17 @@ label.g-row {
   margin-bottom: 20px;
 }
 
+/* The actions give way to the title: with quick review beside edit and archive they wrap to a second
+   line before they squeeze the key idea into a narrow column. */
+.topic-head > :first-child {
+  flex: 1 1 420px;
+}
+
 .topic-actions {
-  flex: none;
-  flex-wrap: nowrap;
-  gap: 14px;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px 14px;
 }
 
 .topic-actions .btn {
@@ -2227,6 +2234,60 @@ table.list td.title {
 
 .end .glist {
   margin-top: 14px;
+}
+
+/* Flip: a topic's cards read one by one before an event, the answer already open. One column, so the eye
+   moves only down the card and the hands stay on the arrows. */
+
+.flip {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.flip-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.flip-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.flip-progress {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.flip-progress span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.3s var(--ease-out);
+}
+
+.flip-card .q-body {
+  padding-top: 8px;
+}
+
+.flip-rubric {
+  margin: 0;
+  padding: 8px 14px 8px 32px;
+}
+
+.flip-nav {
+  justify-content: space-between;
 }
 
 .toast {
@@ -2637,6 +2698,10 @@ table.list tr:last-child td {
 
   .topic-head {
     flex-direction: column;
+  }
+
+  .topic-head > :first-child {
+    flex: none;
   }
 
   .topic-actions {

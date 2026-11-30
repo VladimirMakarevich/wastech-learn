@@ -13,7 +13,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import type { TopicMeta } from "@wastech-learn/core";
 import { AppData } from "../../data/app-data";
 import { CardActions } from "../../data/card-actions";
@@ -29,6 +29,7 @@ import { TPipe } from "../../i18n/t.pipe";
 import { Keyboard } from "../../keys/keyboard";
 import { vscodeLink } from "../../shell/vscode";
 import { SourceEditor, type EditorFile } from "../../edit/source-editor";
+import { flipCards } from "../flip/flip-model";
 import { Icon } from "../../ui/icon";
 import { MemoryPoint } from "../../ui/memory-point";
 
@@ -74,6 +75,7 @@ export class Topic {
       ?.topics.find((candidate) => candidate.path === path);
   });
 
+  private readonly router = inject(Router);
   private readonly git = inject(GitStatus);
   private readonly cardActions = inject(CardActions);
 
@@ -240,6 +242,15 @@ export class Topic {
     });
   });
 
+  /** Active cards the quick look-through would show; without any the button is left out. */
+  protected readonly flipCount = computed(() => {
+    const meta = this.meta();
+    const bundle = this.data.bundle();
+    return meta === undefined || bundle === undefined
+      ? 0
+      : flipCards(meta, bundle.cards).length;
+  });
+
   constructor() {
     const release = inject(Keyboard).register((name) => this.onKey(name));
     inject(DestroyRef).onDestroy(release);
@@ -317,6 +328,15 @@ export class Topic {
     }
     if (name === "Shift+e") {
       this.vscode()?.nativeElement.click();
+      return true;
+    }
+    if (name === "f" && this.flipCount() > 0) {
+      void this.router.navigate([
+        "/topic",
+        this.domain(),
+        this.topic(),
+        "flip",
+      ]);
       return true;
     }
     return false;

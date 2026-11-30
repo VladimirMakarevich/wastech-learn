@@ -29,6 +29,11 @@ export const routes: Routes = [
     loadComponent: () => import("./screens/topic/topic").then((m) => m.Topic),
   },
   {
+    path: "topic/:domain/:topic/flip",
+    data: { [TITLE_KEY]: "title.flip" },
+    loadComponent: () => import("./screens/flip/flip").then((m) => m.Flip),
+  },
+  {
     path: "browser",
     canDeactivate: [unsavedGuard],
     data: { [TITLE_KEY]: "title.browser" },

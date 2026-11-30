@@ -15,6 +15,16 @@
       ></div>
     </div>
     <div class="row topic-actions">
+      @if (flipCount() > 0) {
+      <a
+        class="btn primary"
+        data-flip
+        aria-keyshortcuts="f"
+        [routerLink]="['flip']"
+        [title]="'topic.flip-hint' | t"
+        >{{ "topic.flip" | t }} <kbd>f</kbd></a
+      >
+      }
       <button
         #editButton
         class="btn"

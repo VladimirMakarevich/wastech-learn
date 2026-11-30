@@ -1,0 +1,113 @@
+<div class="screen flip" data-screen="flip">
+  @if (meta(); as topic) {
+  <header class="flip-head">
+    <a class="btn" [routerLink]="topicLink()" aria-keyshortcuts="Escape o">
+      {{ "flip.back" | t }} <kbd>Esc</kbd>
+    </a>
+    <h2 class="flip-title" [attr.lang]="topic.lang">{{ topic.title }}</h2>
+    @if (total() > 0) {
+    <wl-segmented
+      [segments]="orders()"
+      [label]="'flip.order' | t"
+      [value]="order()"
+      (valueChange)="setOrder($event)"
+    />
+    }
+  </header>
+  @if (total() === 0) {
+  <section class="end">
+    <p class="today-sub" data-flip-empty>{{ "flip.empty" | t }}</p>
+  </section>
+  } @else if (finished()) {
+  <section class="end" data-flip-done>
+    <p class="today-sub">
+      {{ "flip.done" | t: { cards: i18n.t("count.cards", { count: total() }) }
+      }}
+    </p>
+    <div class="row">
+      <button class="btn primary" type="button" (click)="restart()">
+        {{ "flip.again" | t }} <kbd>r</kbd>
+      </button>
+      <a class="btn" [routerLink]="topicLink()">{{ "flip.back" | t }}</a>
+    </div>
+  </section>
+  } @else if (card(); as card) {
+  <div
+    class="flip-progress"
+    role="progressbar"
+    [attr.aria-valuemin]="1"
+    [attr.aria-valuemax]="total()"
+    [attr.aria-valuenow]="index() + 1"
+    [attr.aria-label]="'flip.counter' | t: { done: index() + 1, total: total() }"
+  >
+    <span [style.width.%]="progress() * 100"></span>
+  </div>
+  <article class="review-card flip-card" [attr.data-card]="card.id">
+    <header class="review-meta">
+      <span class="crumb tnum" data-flip-counter>
+        {{ "flip.counter" | t: { done: index() + 1, total: total() } }}
+      </span>
+      <span class="meta-tags">
+        <span class="chip">{{ card.type }}</span>
+        @if (editorHref(); as href) {
+        <a
+          #vscode
+          class="icon-btn"
+          [href]="href"
+          aria-keyshortcuts="Shift+E"
+          [attr.aria-label]="'context.vscode' | t"
+          ><wl-icon name="pencil" /><kbd>⇧E</kbd></a
+        >
+        }
+      </span>
+    </header>
+    <div class="q-body" [attr.lang]="card.lang">
+      <div
+        class="question"
+        [wlBundleHtml]="card.questionHtml"
+        [cloze]="clozeView"
+      ></div>
+      <section class="answer-block">
+        @if (card.rubric.length > 0) {
+        <ul class="rubric flip-rubric">
+          @for (item of card.rubric; track $index) {
+          <li [wlBundleHtml]="item.html"></li>
+          }
+        </ul>
+        } @if (card.answerHtml !== "") {
+        <div class="answer" [wlBundleHtml]="card.answerHtml"></div>
+        } @if (card.explanationHtml !== "") {
+        <div class="explanation" [wlBundleHtml]="card.explanationHtml"></div>
+        }
+      </section>
+    </div>
+    <footer class="shortcuts">
+      <span><kbd>←</kbd><kbd>→</kbd>{{ "shortcut.flip-move" | t }}</span>
+      <span><kbd>s</kbd>{{ "shortcut.flip-shuffle" | t }}</span>
+      <span><kbd>r</kbd>{{ "shortcut.flip-again" | t }}</span>
+    </footer>
+  </article>
+  <div class="row flip-nav">
+    <button
+      class="btn"
+      type="button"
+      aria-keyshortcuts="ArrowLeft"
+      [disabled]="index() === 0"
+      (click)="move(-1)"
+    >
+      {{ "flip.previous" | t }}
+    </button>
+    <button
+      class="btn primary"
+      type="button"
+      data-flip-next
+      aria-keyshortcuts="ArrowRight Space"
+      (click)="move(1)"
+    >
+      {{ "flip.next" | t }} <kbd>→</kbd>
+    </button>
+  </div>
+  } } @else if (data.bundle() !== undefined) {
+  <p class="muted">{{ "topic.missing" | t }}</p>
+  }
+</div>
