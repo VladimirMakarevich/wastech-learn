@@ -28,7 +28,7 @@
     "lint:docs": "wastech-mdlint lint .",
     "lint:docs:fix": "wastech-mdlint lint . --fix",
     "docs:graph": "wastech-mdlint graph .",
-    "docs:view": "wastech-mdlint-viewer",
+    "docs:view": "wastech-mdlint-viewer . --port 4183",
     "proto:data": "node prototypes/desktop-ui/build-data.mjs ../wastech-learn-content"
   },
   "devDependencies": {
@@ -37,10 +37,10 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.62.0",
     "@types/node": "24.19.4",
-    "@wastech-mdlint/cli": "0.4.1",
-    "@wastech-mdlint/core": "0.4.1",
-    "@wastech-mdlint/mcp-server": "0.4.1",
-    "@wastech-mdlint/viewer": "0.4.1",
+    "@wastech-mdlint/cli": "0.6.0",
+    "@wastech-mdlint/core": "0.6.0",
+    "@wastech-mdlint/mcp-server": "0.6.0",
+    "@wastech-mdlint/viewer": "0.6.0",
     "angular-eslint": "22.8.0",
     "esbuild": "0.28.2",
     "eslint": "10.15.0",

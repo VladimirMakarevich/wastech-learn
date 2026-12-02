@@ -52,7 +52,7 @@ npm run lint           # всё: lint:code + lint:docs (0 ошибок - усл�
 npm run lint:code      # ESLint (границы пакетов ядра), Stylelint, проверка Prettier, tsc -b
 npm run lint:docs      # wastech-mdlint по docs/, .rules/, skills
 npm run fix            # все автоисправления: ESLint, Stylelint, Prettier
-npm run docs:view      # просмотр документации на 127.0.0.1:4180: схемы, подсветка, граф ссылок
+npm run docs:view      # просмотр документации на 127.0.0.1:4183: схемы, подсветка, граф ссылок
 npm run build          # пакеты и приложение
 npm run test:e2e       # сценарии Playwright на копии golden (после build)
 ```
