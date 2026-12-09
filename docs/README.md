@@ -39,6 +39,7 @@
 | [topic-files.md](content/topic-files.md) | `index.md`, `summary.md`, `materials.md`, диаграммы |
 | [visuals.md](content/visuals.md) | Виды визуала и правила наглядности |
 | [cards.md](content/cards.md) | Формат карточки, варианты, жизненный цикл `id` |
+| [goals.md](content/goals.md) | Цели обучения: паспорт, модули по фазам, задания, фокус, горизонт |
 | [multilang.md](content/multilang.md) | Языки тем (en/ru/pl) и изучение польского |
 | [review-log.md](content/review-log.md) | Журнал событий повторения (JSONL) |
 | [mdlint-policy.md](quality/mdlint-policy.md) | Пресет mdlint и `wastech-learn check` для контента |
@@ -76,5 +77,4 @@
 - Требования: [README](requirements/README.md) · [захват](requirements/fr-capture.md) · [повторение](requirements/fr-review.md) · [контент](requirements/fr-content.md) · [аналитика](requirements/fr-insights.md) · [языки](requirements/fr-language.md) · [NFR](requirements/nfr.md)
 - [ADR - журнал архитектурных решений](adr/README.md)
 - [Исследования: наука обучения, SRS, стек, захват из чатов](research/README.md)
-- [Roadmap и MVP](roadmap.md)
-- [Риски и открытые вопросы](risks-and-questions.md)
+- [Roadmap и MVP](roadmap.md) · [риски и открытые вопросы](risks-and-questions.md)

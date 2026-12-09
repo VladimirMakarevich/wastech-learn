@@ -26,6 +26,11 @@ wastech-learn-content/
 │           ├── summary.md             # шаблон для языковых тем
 │           ├── cards/ …
 │           └── audio/                 # Later: офлайн-озвучка (Piper)
+├── goals/                             # цели обучения: план по модулям и фазам
+│   └── fde-interview/
+│       ├── index.md                   # паспорт цели
+│       └── modules/
+│           └── 01-discovery.md        # модуль: темы и задания
 ├── inbox/                             # learning packages из ChatGPT и других чатов
 ├── journal/                           # Later: журнал рефлексии, YYYY-MM.md
 ├── reviews/                           # журнал событий (append-only)
@@ -89,7 +94,7 @@ wastech-learn-content/
 
 | Коммитится | Не коммитится |
 | --- | --- |
-| `content/**` (включая `.svg`), `inbox/**`, `journal/**`, `reviews/**` | `.cache/**` - производный кэш |
+| `content/**` (включая `.svg`), `goals/**`, `inbox/**`, `journal/**`, `reviews/**` | `.cache/**` - производный кэш |
 | `learn.config.json`, конфиги mdlint и MCP, skills-lock | `learn.local.json` - локальное устройство |
 | `.gitattributes` | Секреты, токены (их в MVP нет) |
 
@@ -101,5 +106,5 @@ wastech-learn-content/
 
 ## См. также
 
-- [Файлы темы](topic-files.md) · [Карточки](cards.md) · [Журнал событий](review-log.md)
+- [Файлы темы](topic-files.md) · [Карточки](cards.md) · [Цели обучения](goals.md) · [Журнал событий](review-log.md)
 - [Синхронизация](../architecture/sync.md)
