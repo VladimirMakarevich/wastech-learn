@@ -20,4 +20,4 @@
 | LG-Q6 | Ревью: порядок модуля дублировался в `NN` имени файла и `order`; id модуля не был определён. | Порядок - `NN`, id - slug после него, поля `order` нет - [формат](design-format.md#файлы). | 2026-12-09 |
 | LG-Q7 | Ревью: golden правится только копированием из контент-репозитория, а `focus` в нём изменил бы порядок во всех тестах. Где тестовые цели? | Отдельная фикстура `fixtures/goals/`, тестовый помощник кладёт её в копию golden - [acceptance-criteria](acceptance-criteria.md). | 2026-12-09 |
 
-Решения, принятые агентом при реализации фаз (LG-Q8 и дальше), - в [questions-agent.md](questions-agent.md).
+Решения, принятые агентом при реализации фаз, - в [questions-agent.md](questions-agent.md) (LG-Q8-LG-Q21) и [questions-agent-2.md](questions-agent-2.md) (с LG-Q22).

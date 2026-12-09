@@ -18,6 +18,19 @@ export const ORIGINS = [
 
 export const kebabSchema = z.string().regex(KEBAB_PATTERN);
 
+/**
+ * The folder name of a goal that already exists. The parser takes any folder under `goals/`, so a call
+ * naming a goal accepts the same: one path segment, no leading dot (that also rules out `.` and `..`).
+ * It is only ever matched against the goals the model holds, never joined into a path as given.
+ */
+export const goalSlugSchema = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^[^./\\\0][^/\\\0]*$/, {
+    error: "Expected the name of a folder under goals/",
+  });
+
 /** `<domain>/<topic>`: a topic's identity, the same string the content model and `related` use. */
 export const TOPIC_PATH_PATTERN = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/;
 

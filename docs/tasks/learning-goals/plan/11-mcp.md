@@ -2,7 +2,7 @@
 
 [⌂ plan](index.md) · [спека](../index.md)
 
-- **Статус:** ☐
+- **Статус:** ☑
 - **Зависит от:** 04, 05, 10
 - **Даёт:** `save_goal`, `mark_exercise`, `goal_status`, `create_topic` с модулем, область квиза
 
@@ -34,5 +34,5 @@
 
 ## Приёмка фазы
 
-- [ ] AC-F21, AC-F22, AC-F23, AC-N06a (MCP) проходят.
-- [ ] `npm run lint` и `npm test` зелёные.
+- [x] AC-F21, AC-F22, AC-F23, AC-N06a (MCP) проходят.
+- [x] `npm run lint` и `npm test` зелёные.

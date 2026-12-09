@@ -24,8 +24,8 @@
 | FR-116 | Мутирующие MCP-инструменты идемпотентны по `requestId` и поддерживают `dryRun` | MVP | done | - | J-01, J-09 |
 | FR-117 | Квиз-инструменты не раскрывают ответ до попытки: `quiz_next` возвращает только вопрос, ответ отдаёт `reveal` | MVP | done | LP-01, LP-15 | J-09 |
 | FR-118 | Цель из разговора: skill `learn-goal` и инструмент `save_goal` создают или дополняют цель с модулями, подключают уже захваченные темы и ставят остальные в план; запись только после подтверждения черновика. Спека - [learning-goals](../tasks/learning-goals/index.md) | MVP | accepted | LP-09, LP-06 | J-10 |
-| FR-119 | Захват темы в модуль цели: `create_topic` с целью и модулем пишет тему и модуль одной записью, запланированная тема становится захваченной. Спека - [learning-goals](../tasks/learning-goals/index.md) | MVP | accepted | LP-09 | J-01, J-10 |
-| FR-120 | Квиз и задания по цели в чате: область `goal` и `module` у `quiz_next`, отметка задания `mark_exercise`, статус цели `goal_status`. Спека - [learning-goals](../tasks/learning-goals/index.md) | MVP | accepted | LP-01, LP-07 | J-09, J-10 |
+| FR-119 | Захват темы в модуль цели: `create_topic` с целью и модулем пишет тему и модуль одной записью, запланированная тема становится захваченной. Спека - [learning-goals](../tasks/learning-goals/index.md) | MVP | done | LP-09 | J-01, J-10 |
+| FR-120 | Квиз и задания по цели в чате: область `goal` и `module` у `quiz_next`, отметка задания `mark_exercise`, статус цели `goal_status`. Спека - [learning-goals](../tasks/learning-goals/index.md) | MVP | done | LP-01, LP-07 | J-09, J-10 |
 
 ## Критерии приёмки MVP
 

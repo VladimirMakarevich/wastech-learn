@@ -6,18 +6,43 @@ import {
   summaryTemplateFor,
   topicIndexDocument,
   withFrontMatterValue,
+  withGoalModule,
   writeDocument,
   type AppTopicStatus,
   type CreateTopicInput,
 } from "@wastech-learn/core";
-import { calendarDate, type Workspace } from "../workspace.js";
+import { calendarDate, type Snapshot, type Workspace } from "../workspace.js";
 import { applyWrite, type WriteOutcomeOf } from "./apply.js";
+import { documentOf, requireGoal, requireModule } from "./goal.js";
 import { requireTopic, topicDir } from "./topic-paths.js";
 
 export interface CreatedTopic {
   readonly topic: string;
   readonly paths: readonly string[];
 }
+
+/**
+ * The module file with the topic's path at the end of `topics`, as path → text, or nothing when the module
+ * already plans this path: then the new topic counts as captured without any edit to the goal.
+ */
+const moduleWithTopic = (
+  snapshot: Snapshot,
+  goalSlug: string,
+  moduleId: string,
+  topic: string,
+): readonly [string, string] | undefined => {
+  const module = requireModule(requireGoal(snapshot, goalSlug), moduleId);
+  if (module.topics.some((entry) => entry.path === topic)) return undefined;
+  return [
+    module.file,
+    writeDocument(
+      withGoalModule(documentOf(snapshot, module.file), {
+        id: module.id,
+        addTopics: [topic],
+      }),
+    ),
+  ];
+};
 
 /**
  * Creates a topic: its `index.md` with the key idea and pretest, plus a `summary.md` with every section of
@@ -37,6 +62,11 @@ export const createTopic = async (
       subject: topic,
     });
   }
+  // Looked up before anything is planned: a goal or module that is not there refuses the whole call.
+  const module =
+    input.goal === undefined || input.module === undefined
+      ? undefined
+      : moduleWithTopic(snapshot, input.goal, input.module, topic);
   const today = calendarDate(workspace.options.now(), snapshot.config.timezone);
   const files = new Map<string, string>([
     [
@@ -88,11 +118,14 @@ export const createTopic = async (
       ),
     );
   }
+  if (module !== undefined) files.set(module[0], module[1]);
   return applyWrite(
     workspace,
     {
       basis: snapshot,
       files,
+      // The module only gains a line: an old problem in it must not stop the capture.
+      incidental: module === undefined ? [] : [module[0]],
       result: { topic, paths: [...files.keys()] },
     },
     { dryRun: input.dryRun === true },

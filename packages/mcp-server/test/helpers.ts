@@ -59,6 +59,26 @@ export const goldenCopy = async (): Promise<string> => {
   return dir;
 };
 
+const GOALS = fileURLToPath(
+  new URL("../../../fixtures/goals", import.meta.url),
+);
+
+const CANONICAL_PRESET = fileURLToPath(
+  new URL("../../core/preset/content.mdlint.jsonc", import.meta.url),
+);
+
+/**
+ * A golden copy with the test goals under `goals/` and the canonical preset, whose goal rules the copy
+ * of the preset in golden predates. The goals have their own fixture: a goal in focus in golden would
+ * change the order of new cards in every other test.
+ */
+export const goalsCopy = async (): Promise<string> => {
+  const dir = await goldenCopy();
+  await cp(GOALS, join(dir, "goals"), { recursive: true });
+  await cp(CANONICAL_PRESET, join(dir, "wastech-mdlint.config.json"));
+  return dir;
+};
+
 /** Edits a JSON file of the copy, such as learn.config.json, in place. */
 export const editJson = async (
   root: string,

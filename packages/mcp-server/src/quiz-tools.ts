@@ -8,7 +8,7 @@ export const quizTools: readonly Tool[] = [
   ),
   defineTool(
     "quiz_next",
-    "The next review items to ask (at most 10), optionally scoped to a domain, topic or tag; mode practice drills without moving the schedule. Returns the question only: call reveal after the learner has answered.",
+    "The next review items to ask (at most 10), optionally scoped to a domain, topic, tag, goal or a goal's module (module only with goal); every field given narrows the scope further. Mode practice drills without moving the schedule. Returns the question only: call reveal after the learner has answered.",
     async (input, ctx) => ({ items: await ctx.study.next(input) }),
   ),
   defineTool(
@@ -33,5 +33,10 @@ export const quizTools: readonly Tool[] = [
         payload: await ctx.study.undoLast(),
         written: true,
       })),
+  ),
+  defineTool(
+    "goal_status",
+    "Where a learning goal stands: coverage of its plan, mean retrievability now and forecast at the horizon, the next steps, and each module's topics and exercises with the index and text mark_exercise takes. Without goal, every active goal, the one in focus first.",
+    (input, ctx) => ctx.study.goalStatus(input),
   ),
 ];

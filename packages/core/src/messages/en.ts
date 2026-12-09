@@ -193,13 +193,13 @@ export const en = {
   "hint.id-unavailable":
     "Check the computer's clock and call again; if it happens again, it is a bug in wastech-learn",
   "hint.goal-not-found":
-    "Pass the goal's folder name under goals/, as the app and the goal's files show it",
+    "Pass the goal's folder name under goals/; goal_status lists the active goals",
   "hint.module-not-found":
-    "Take the module's id from its file name, the part after NN-",
+    "Take the module's id from goal_status or from its file name, the part after NN-",
   "hint.goal-inactive":
     "Set the goal's status to active first, then put it in focus",
   "hint.exercise-changed":
-    "Read the goal again and use the exercise's current position and text",
+    "Call goal_status again and use the exercise's current index and text",
   "hint.input-invalid": "Fix that field and call the tool again",
   "hint.tool-unknown": "List the tools to see what this server offers",
   "hint.config-invalid": "Fix the value in the file and call again",

@@ -3,6 +3,7 @@ import {
   CARD_ID_PATTERN,
   CONTENT_LANGS,
   ORIGINS,
+  goalSlugSchema,
   isoDateSchema,
   kebabSchema,
   topicPathSchema,
@@ -77,8 +78,19 @@ export const createTopicInputSchema = z
     tags: z.array(kebabSchema).optional(),
     related: z.array(topicPathSchema).optional(),
     origin: z.enum(ORIGINS).default("claude-code"),
+    /** With `module`: the topic joins that module of an existing goal in the same write. */
+    goal: goalSlugSchema.optional(),
+    module: kebabSchema.optional(),
     ...mutationShape,
   })
+  .refine(
+    (input) => (input.goal === undefined) === (input.module === undefined),
+    {
+      // A goal plans topics only inside its modules, so one without the other names no place.
+      error: "Pass goal and module together",
+      path: ["module"],
+    },
+  )
   .superRefine(requireRequestId);
 export type CreateTopicInput = z.infer<typeof createTopicInputSchema>;
 
@@ -286,6 +298,22 @@ export const saveGoalInputSchema = z
   })
   .superRefine(requireRequestId);
 export type SaveGoalInput = z.infer<typeof saveGoalInputSchema>;
+
+/**
+ * Ticks or unticks one exercise. It has no id, so it is named by its place among the module's exercises
+ * (from zero) and the text `goal_status` showed there: a list edited since is refused, not guessed.
+ */
+export const markExerciseInputSchema = z
+  .strictObject({
+    goal: goalSlugSchema,
+    module: kebabSchema,
+    index: z.int().nonnegative().max(999),
+    text: z.string().trim().min(1).max(4000),
+    done: z.boolean().default(true),
+    ...mutationShape,
+  })
+  .superRefine(requireRequestId);
+export type MarkExerciseInput = z.infer<typeof markExerciseInputSchema>;
 
 export const draftFileSchema = z.strictObject({
   path: repoPathSchema,

@@ -227,6 +227,7 @@ export type {
   CardPatch,
   CardSource,
   CreateTopicInput,
+  MarkExerciseInput,
   MaterialItem,
   PretestItem,
   SaveDiagramInput,
@@ -246,7 +247,9 @@ export type {
 } from "./schema/mcp/package.js";
 export { QUIZ_MODES } from "./schema/mcp/quiz.js";
 export type {
+  GoalStatusInput,
   QuizNextInput,
+  QuizScope,
   RecordReviewInput,
   RevealInput,
   UndoLastInput,

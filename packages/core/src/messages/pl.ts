@@ -218,11 +218,12 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
   "hint.id-unavailable":
     "Sprawdź zegar komputera i wywołaj ponownie; jeśli to się powtórzy, to błąd wastech-learn",
   "hint.goal-not-found":
-    "Podaj nazwę folderu celu w goals/, tak jak pokazują ją aplikacja i pliki celu",
-  "hint.module-not-found": "Weź id modułu z nazwy jego pliku - część po NN-",
+    "Podaj nazwę folderu celu w goals/; aktywne cele wymienia goal_status",
+  "hint.module-not-found":
+    "Weź id modułu z goal_status albo z nazwy jego pliku - część po NN-",
   "hint.goal-inactive": "Najpierw ustaw celowi status active, potem fokus",
   "hint.exercise-changed":
-    "Odczytaj cel ponownie i użyj aktualnej pozycji i tekstu zadania",
+    "Wywołaj ponownie goal_status i użyj aktualnej pozycji i tekstu zadania",
   "hint.input-invalid": "Popraw to pole i wywołaj narzędzie ponownie",
   "hint.tool-unknown": "Pobierz listę narzędzi, by zobaczyć, co oferuje serwer",
   "hint.config-invalid": "Popraw wartość w pliku i wywołaj ponownie",

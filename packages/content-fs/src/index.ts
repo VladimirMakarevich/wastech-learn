@@ -44,6 +44,13 @@ export {
 export type { ArchivedPackage, ImportedPackage } from "./inbox.js";
 export { REQUESTS_FILE, inputHash, runIdempotent } from "./requests.js";
 export type { RequestCall, RequestRecord, WriteOutcome } from "./requests.js";
+export type {
+  GoalStatusEntry,
+  GoalStatusExercise,
+  GoalStatusModule,
+  GoalStatusReport,
+  GoalStatusStep,
+} from "./goal-status.js";
 export { MCP_WRITER, createStudy } from "./study.js";
 export type {
   QueueStatus,

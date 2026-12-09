@@ -12,6 +12,7 @@ import {
   writeDocument,
   type ContentDocument,
   type Goal,
+  type GoalModule,
   type ModuleLink,
   type SaveGoalInput,
 } from "@wastech-learn/core";
@@ -31,6 +32,8 @@ export interface ExerciseInput {
   /** The text the caller saw at that place. */
   readonly text: string;
   readonly done: boolean;
+  /** Check and plan without writing, as the chat tools' `dryRun`. */
+  readonly dryRun?: boolean | undefined;
 }
 
 export interface FocusInput {
@@ -38,7 +41,7 @@ export interface FocusInput {
   readonly focus: boolean;
 }
 
-const requireGoal = (snapshot: Snapshot, slug: string): Goal => {
+export const requireGoal = (snapshot: Snapshot, slug: string): Goal => {
   const goal = snapshot.parsed.model.goals.find(
     (candidate) => candidate.slug === slug,
   );
@@ -49,7 +52,21 @@ const requireGoal = (snapshot: Snapshot, slug: string): Goal => {
   return goal;
 };
 
-const documentOf = (snapshot: Snapshot, path: string): ContentDocument => {
+export const requireModule = (goal: Goal, id: string): GoalModule => {
+  const module = goal.modules.find((candidate) => candidate.id === id);
+  if (module === undefined)
+    throw new LearnError(
+      "module-not-found",
+      `Goal ${goal.slug} has no module ${id}`,
+      { subject: id },
+    );
+  return module;
+};
+
+export const documentOf = (
+  snapshot: Snapshot,
+  path: string,
+): ContentDocument => {
   const document = readDocument(snapshot.files.get(path) ?? "");
   // The model holds only files that parsed, so this means the file changed under the snapshot.
   if (document === undefined)
@@ -91,15 +108,7 @@ export const setExercise = async (
 ): Promise<WriteOutcomeOf<ChangedGoal>> => {
   const snapshot = await workspace.snapshot();
   const goal = requireGoal(snapshot, input.goal);
-  const module = goal.modules.find(
-    (candidate) => candidate.id === input.module,
-  );
-  if (module === undefined)
-    throw new LearnError(
-      "module-not-found",
-      `Goal ${goal.slug} has no module ${input.module}`,
-      { subject: input.module },
-    );
+  const module = requireModule(goal, input.module);
   const edited = withExerciseMark(documentOf(snapshot, module.file), {
     index: input.index,
     text: input.text,
@@ -119,7 +128,7 @@ export const setExercise = async (
       files: new Map([[module.file, writeDocument(edited)]]),
       result: { goal: goal.slug, paths: [module.file] },
     },
-    { dryRun: false },
+    { dryRun: input.dryRun === true },
   );
 };
 
