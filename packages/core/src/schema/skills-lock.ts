@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /**
  * One skill in `skills-lock.json`. The framework writes entries for its own skills in the shape the

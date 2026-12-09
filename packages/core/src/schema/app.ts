@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import type { LearnErrorCode } from "../errors.js";
 import { RULE_IDS, type Finding } from "../finding.js";
 import {

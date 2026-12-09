@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import type { CardEditDecision } from "../edit/decision.js";
 import type { Finding } from "../finding.js";
 import { findingSchema, toFindings } from "./app.js";

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /**
  * The part of a Claude Code `PostToolUse` event the content hook reads: which tool ran and on which file.

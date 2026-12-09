@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { CONTENT_LANGS, isoDateSchema, kebabSchema } from "./common.js";
 import { FAMILIARITIES } from "./front-matter.js";
 

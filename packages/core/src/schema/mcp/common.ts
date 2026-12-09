@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /**
  * Identifies one logical write across retries. A client that lost the reply sends the same call again with

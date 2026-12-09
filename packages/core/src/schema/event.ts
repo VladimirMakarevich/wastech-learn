@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { CARD_ID_PATTERN, KEBAB_PATTERN, fieldPath } from "./common.js";
 
 export const EVENT_KINDS = [

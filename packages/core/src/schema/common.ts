@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /** Crockford base32 in lower case: no i, l, o, u, so an id survives being read aloud or retyped. */
 export const CARD_ID_PATTERN = /^[0-9a-hjkmnp-tv-z]{8}$/;
