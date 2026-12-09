@@ -230,6 +230,8 @@ export type {
   MaterialItem,
   PretestItem,
   SaveDiagramInput,
+  SaveGoalInput,
+  SaveGoalModule,
   SaveMaterialsInput,
   SaveSummaryInput,
   SearchInput,
@@ -252,8 +254,10 @@ export type {
 
 export {
   frontMatterText,
+  frontMatterBlock,
   readDocument,
   sectionMarkdown,
+  withFrontMatterBlock,
   withFrontMatterValue,
   withSection,
   writeDocument,
@@ -280,8 +284,22 @@ export {
   withoutCardLink,
 } from "./serialize/topic.js";
 export type { CardLink, TopicIndexInput } from "./serialize/topic.js";
-export { withExerciseMark } from "./serialize/goal.js";
-export type { ExerciseMark } from "./serialize/goal.js";
+export { GOAL_MODULE_FILE } from "./parse/goals.js";
+export {
+  goalModuleDocument,
+  goalPassportDocument,
+  withAddedExercises,
+  withExerciseMark,
+  withGoalModule,
+  withGoalPassport,
+  withModuleLinks,
+  withModuleTopics,
+} from "./serialize/goal.js";
+export type {
+  ExerciseMark,
+  GoalPassportPatch,
+  ModuleLink,
+} from "./serialize/goal.js";
 export {
   mergeSummary,
   summaryDocument,

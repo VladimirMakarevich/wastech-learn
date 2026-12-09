@@ -13,7 +13,9 @@ import { parseMarkdown } from "./markdown.js";
 import { findSection, type Section } from "./sections.js";
 
 const GOAL_INDEX = /^goals\/([^/]+)\/index\.md$/;
-const GOAL_MODULE = /^goals\/([^/]+)\/modules\/(\d+)-([a-z0-9][a-z0-9-]*)\.md$/;
+/** `goals/<slug>/modules/NN-<id>.md`: the only files that are modules of a goal. */
+export const GOAL_MODULE_FILE =
+  /^goals\/([^/]+)\/modules\/(\d+)-([a-z0-9][a-z0-9-]*)\.md$/;
 const DONE_ON = /\s+\((\d{4}-\d{2}-\d{2})\)$/;
 const TASK_MARKER = /^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]\][ \t]?/;
 
@@ -132,8 +134,9 @@ export const parseGoals = (files: ContentFiles): ParsedGoals => {
   }
 
   const modules = new Map<string, GoalModule[]>();
-  for (const file of sortedPaths(files, GOAL_MODULE)) {
-    const [, slug = "", order = "", id = ""] = GOAL_MODULE.exec(file) ?? [];
+  for (const file of sortedPaths(files, GOAL_MODULE_FILE)) {
+    const [, slug = "", order = "", id = ""] =
+      GOAL_MODULE_FILE.exec(file) ?? [];
     if (!goals.has(slug)) {
       findings.push({
         ruleId: "goal-missing",
