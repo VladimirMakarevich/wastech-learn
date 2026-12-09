@@ -1,5 +1,12 @@
 import type { List } from "mdast";
-import type { Card, ContentModel, Topic, TopicDoc } from "../model.js";
+import type {
+  Card,
+  ContentModel,
+  Goal,
+  GoalModule,
+  Topic,
+  TopicDoc,
+} from "../model.js";
 import type { ContentFiles } from "../parse/content.js";
 import { parseMarkdown } from "../parse/markdown.js";
 import { promptMarkdown } from "../study/prompt.js";
@@ -14,6 +21,8 @@ import type {
   CardEntry,
   ContentBundle,
   DomainMeta,
+  GoalMeta,
+  GoalModuleMeta,
   RubricItem,
   TopicMeta,
 } from "./types.js";
@@ -123,6 +132,64 @@ const cardEntry = (renderer: MarkdownRenderer, card: Card): CardEntry => {
   };
 };
 
+const goalModuleMeta = (
+  renderer: MarkdownRenderer,
+  module: GoalModule,
+  topicTitles: ReadonlyMap<string, string>,
+): GoalModuleMeta => ({
+  id: module.id,
+  order: module.order,
+  phase: module.frontMatter.phase,
+  status: module.frontMatter.status,
+  title: module.title ?? module.id,
+  outcomeHtml: sectionHtml(renderer, module, "Outcome"),
+  topics: module.topics.map((topic) => {
+    const captured = topicTitles.get(topic.path);
+    return {
+      path: topic.path,
+      captured: captured !== undefined,
+      title: captured ?? topic.title ?? null,
+    };
+  }),
+  exercises: module.exercises.map((exercise) => ({
+    text: exercise.text,
+    html: renderer.render(exercise.text, module.file),
+    done: exercise.done,
+    doneOn: exercise.doneOn ?? null,
+  })),
+  file: module.file,
+});
+
+const goalMeta = (
+  renderer: MarkdownRenderer,
+  goal: Goal,
+  topicTitles: ReadonlyMap<string, string>,
+): GoalMeta => {
+  const { frontMatter } = goal.index;
+  return {
+    slug: goal.slug,
+    title: frontMatter.title,
+    lang: frontMatter.lang,
+    status: frontMatter.status,
+    focus: frontMatter.focus === true,
+    created: frontMatter.created,
+    horizon: frontMatter.horizon ?? null,
+    origin: frontMatter.origin,
+    phases: frontMatter.phases.map((phase) => ({
+      id: phase.id,
+      title: phase.title,
+      parallel: phase.parallel === true,
+    })),
+    whyHtml: sectionHtml(renderer, goal.index, "Why"),
+    readyWhenHtml: sectionHtml(renderer, goal.index, "Ready when"),
+    rhythmHtml: sectionHtml(renderer, goal.index, "Rhythm"),
+    modules: goal.modules.map((module) =>
+      goalModuleMeta(renderer, module, topicTitles),
+    ),
+    file: goal.index.file,
+  };
+};
+
 /**
  * Compiles the content model into the bundle the app reads. Pure apart from the highlighter it creates:
  * the same model, files and `builtAt` always give the same bundle.
@@ -139,6 +206,11 @@ export const compileBundle = async (
     ...model.topics.flatMap((topic) =>
       [topic.index, topic.summary, topic.materials].flatMap(
         (doc) => doc?.sections.map((s) => s.markdown) ?? [],
+      ),
+    ),
+    ...model.goals.flatMap((goal) =>
+      [goal.index, ...goal.modules].flatMap((doc) =>
+        doc.sections.map((section) => section.markdown),
       ),
     ),
   ];
@@ -162,6 +234,16 @@ export const compileBundle = async (
     }));
   const topicMetas = topics.map((topic) => topicMeta(renderer, topic, cards));
   const cardEntries = cards.map((card) => cardEntry(renderer, card));
+  // Captured means "a topic with this path is in the content", so a planned topic turns captured as soon
+  // as it is written, without anyone editing the goal.
+  const topicTitles = new Map(
+    topics.map((topic) => [topic.path, topic.index.frontMatter.title]),
+  );
+  // The model already holds goals in slug order; keeping it means "the first goal by slug" names the
+  // same goal in the model, the bundle and every rule that picks one.
+  const goals = model.goals.map((goal) =>
+    goalMeta(renderer, goal, topicTitles),
+  );
   return {
     version: 1,
     builtAt: options.builtAt.toISOString(),
@@ -169,5 +251,6 @@ export const compileBundle = async (
     topics: topicMetas,
     cards: cardEntries,
     assets: renderer.assets(),
+    ...(goals.length === 0 ? {} : { goals }),
   };
 };

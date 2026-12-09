@@ -13,6 +13,8 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     "В теме нет {name}: добавь его рядом с index.md",
   "finding.topic-missing":
     "Карточка вне темы: content/{topic}/index.md нет или он неверен",
+  "finding.goal-missing":
+    "Модуль вне цели: goals/{goal}/index.md нет или он неверен",
   "finding.question-words": {
     count: "count",
     one: "Вопрос {count} слово, для {type} не больше {limit}",

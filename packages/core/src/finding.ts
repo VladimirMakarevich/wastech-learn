@@ -9,6 +9,7 @@ export const RULE_IDS = [
   "section-missing",
   "topic-file-missing",
   "topic-missing",
+  "goal-missing",
   "question-words",
   "answer-words",
   "answer-points",

@@ -14,7 +14,7 @@ Unit - Vitest без диска; «на копии» - через `content-fs`; 
 | # | Дано → когда → тогда | Проверка |
 | --- | --- | --- |
 | AC-F01 | Копия → разбор → четыре цели со всеми полями паспорта и секциями `Why`, `Ready when`, `Rhythm`; цель без `horizon` и `focus` валидна | unit |
-| AC-F02 | `interview-prep` → модули в порядке фаз паспорта, затем `NN`; id модулей - `foundations`, `runtime`, `defense`, `ai-systems`; у `weekly` флаг `parallel` | unit |
+| AC-F02 | `interview-prep` → модули по фазам паспорта, затем `NN`: `foundations`, `runtime`, `ai-systems`, `defense` ([LG-Q11](questions.md)); у `weekly` флаг `parallel` | unit |
 | AC-F03 | `backpressure` в `foundations` и `runtime` → оба ссылаются на неё; файлы темы не меняются | на копии |
 | AC-F04 | `- [x] … (2026-12-01)` → сделано с датой; `- [ ] …` → нет; `[x]` без даты → сделано без даты | unit |
 | AC-F05a | Испорченная копия: неизвестная фаза, два файла с одним `NN`, модуль не в `## Modules`, фокус у двух активных целей, фокус у `old-exam` → находки `check` с файлом и строкой (`goal-*`); bundle собирается: фокус у `interview-prep` (первая по slug), модуль с неизвестной фазой - в «Без фазы» в конце, неучтённый модуль виден | на копии |

@@ -19,3 +19,11 @@ cp -r ../wastech-learn-content/content ../wastech-learn-content/learn.config.jso
 ```
 
 После обновления - `npm test`. Если изменился снимок bundle, его пересобирают осознанно (`npx vitest run -u`) и проверяют diff перед коммитом. Новый коммит источника записывается в этот файл.
+
+## `goals/` - тестовые цели обучения
+
+Четыре цели для тестов целей ([learning-goals](../docs/tasks/learning-goals/acceptance-criteria.md)): `interview-prep` (активная, в фокусе, с горизонтом и фазами `start`, `core`, параллельной `weekly`; модуль-черновик `ai-systems`; запланированные темы `architecture/capacity-estimation` и `architecture/evals`), `polish-b1` (активная, без фокуса и горизонта), `old-exam` (`done`) и `archived-plan` (`archived`). Темы целей - темы golden.
+
+- **Почему отдельно от golden:** golden - байтовая копия контент-репозитория, а цель в фокусе в нём изменила бы порядок новых карточек во всех тестах.
+- **Как используется:** тестовый помощник `goalsCopy` кладёт `goals/` во временную копию golden и заменяет её `wastech-mdlint.config.json` каноническим пресетом `packages/core/preset/content.mdlint.jsonc`. Ни golden, ни эта папка тестами не меняются.
+- **Правка:** фикстура пишется здесь, руками; изменение, которое ломает критерий приёмки спеки, правится вместе с ним.

@@ -47,7 +47,8 @@ export const splitFrontMatter = (text: string): FrontMatterSplit => {
  */
 export const frontMatterFieldLine = (text: string, field: string): number => {
   const match = FENCE.exec(text);
-  const key = field.split(".")[0] ?? "";
+  // `phases[1].id` sits under the top-level key `phases`: an array element has no key line of its own.
+  const key = field.split(/[.[]/)[0] ?? "";
   if (match === null || key === "") return 1;
   const index = (match[1] ?? "")
     .split(/\r?\n/)

@@ -1,5 +1,10 @@
 import type { ContentLang } from "../schema/common.js";
-import type { CardStatus, CardType } from "../schema/front-matter.js";
+import type {
+  CardStatus,
+  CardType,
+  GoalModuleStatus,
+  GoalStatus,
+} from "../schema/front-matter.js";
 
 export interface DomainMeta {
   readonly id: string;
@@ -68,10 +73,70 @@ export interface CardEntry {
   readonly contentHash: string;
 }
 
+export interface GoalPhaseMeta {
+  readonly id: string;
+  readonly title: string;
+  /** Runs alongside the main line instead of after the phase before it. */
+  readonly parallel: boolean;
+}
+
+export interface GoalTopicMeta {
+  readonly path: string;
+  /** Whether a topic with this path is in the content: the screen shows a planned one differently. */
+  readonly captured: boolean;
+  /** The topic's own title once captured, the module's title for it before, `null` when neither exists. */
+  readonly title: string | null;
+}
+
+export interface GoalExerciseMeta {
+  /** The Markdown a writer compares before it ticks the item, so an edit made meanwhile is not overwritten. */
+  readonly text: string;
+  readonly html: string;
+  readonly done: boolean;
+  readonly doneOn: string | null;
+}
+
+export interface GoalModuleMeta {
+  readonly id: string;
+  readonly order: number;
+  readonly phase: string;
+  readonly status: GoalModuleStatus;
+  /** The module's `#` heading, or its id when the file has none. */
+  readonly title: string;
+  readonly outcomeHtml: string;
+  readonly topics: readonly GoalTopicMeta[];
+  readonly exercises: readonly GoalExerciseMeta[];
+  /** Repository-relative path of the module's file, for opening it in an editor. */
+  readonly file: string;
+}
+
+/**
+ * A learning goal as the screens show it. Progress is not here: it depends on the review log and the
+ * moment, which the bundle does not know, so the app computes it next to the queue.
+ */
+export interface GoalMeta {
+  readonly slug: string;
+  readonly title: string;
+  readonly lang: ContentLang;
+  readonly status: GoalStatus;
+  readonly focus: boolean;
+  readonly created: string;
+  readonly horizon: string | null;
+  readonly origin: string;
+  readonly phases: readonly GoalPhaseMeta[];
+  readonly whyHtml: string;
+  readonly readyWhenHtml: string;
+  readonly rhythmHtml: string;
+  /** In the order of the phases, then `NN`; a module of an unknown phase comes last. */
+  readonly modules: readonly GoalModuleMeta[];
+  /** Repository-relative path of the passport, `goals/<slug>/index.md`. */
+  readonly file: string;
+}
+
 /**
  * What the app reads instead of the content repository: metadata and pre-rendered, sanitized HTML. It is
- * derived from the content and never committed there. The search index is an optional field, so a bundle
- * without it is still version 1.
+ * derived from the content and never committed there. The search index and the goals are optional fields,
+ * so a bundle without them is still version 1.
  */
 export interface ContentBundle {
   readonly version: 1;
@@ -83,4 +148,6 @@ export interface ContentBundle {
   readonly assets: Readonly<Record<string, string>>;
   /** The serialized search index over topics and cards; `loadSearchIndex` restores it. */
   readonly searchIndex?: string;
+  /** Sorted by slug; absent when the repository has no goals, so such a bundle stays as it was. */
+  readonly goals?: readonly GoalMeta[];
 }

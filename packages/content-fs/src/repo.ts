@@ -18,8 +18,11 @@ export const CONFIG_FILE = "learn.config.json";
 export const LOCAL_FILE = "learn.local.json";
 export const MDLINT_CONFIG_FILE = "wastech-mdlint.config.json";
 
-/** Text files that make up the content: Markdown, diagram sources and their rendered SVGs. */
-const CONTENT_GLOB = "content/**/*.{md,mmd,svg}";
+/**
+ * Text files that make up the content: Markdown, diagram sources and their rendered SVGs, and the
+ * learning goals, which live beside `content/` because a goal is not a domain.
+ */
+const CONTENT_GLOBS = ["content/**/*.{md,mmd,svg}", "goals/**/*.md"];
 
 /** A repository file as text, or `undefined` when it does not exist; any other failure stops the work. */
 export const readText = async (
@@ -149,7 +152,7 @@ export const loadDevice = async (
 export const loadContentFiles = async (root: string): Promise<ContentFiles> => {
   const paths: string[] = [];
   try {
-    for await (const path of glob(CONTENT_GLOB, { cwd: root }))
+    for await (const path of glob(CONTENT_GLOBS, { cwd: root }))
       paths.push(toPosix(path));
   } catch (error) {
     throw new LearnError(

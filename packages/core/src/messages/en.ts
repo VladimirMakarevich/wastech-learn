@@ -17,6 +17,8 @@ export const en = {
     "The topic has no {name}: add it next to index.md",
   "finding.topic-missing":
     "The card is outside a topic: content/{topic}/index.md is missing or invalid",
+  "finding.goal-missing":
+    "The module is outside a goal: goals/{goal}/index.md is missing or invalid",
   "finding.question-words": {
     count: "count",
     one: "Question has {count} word, limit {limit} for {type}",

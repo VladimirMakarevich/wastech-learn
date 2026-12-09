@@ -15,6 +15,7 @@ import {
   topicIndexFrontMatterSchema,
 } from "../schema/front-matter.js";
 import { parseDoc, sortedPaths, type ContentFiles } from "./doc.js";
+import { parseGoals } from "./goals.js";
 import { findSection } from "./sections.js";
 import { variantsFor } from "./variants.js";
 
@@ -26,7 +27,7 @@ export type { ContentFiles } from "./doc.js";
 
 /**
  * Turns the content files into the typed model every later step works on: topics, cards with their
- * review items and content hash, diagrams. A file that fails its schema stays out of the model and comes
+ * review items and content hash, diagrams, learning goals. A file that fails its schema stays out of the model and comes
  * back as a finding naming the file and the field, so one broken card never hides the rest.
  */
 export const parseContent = async (
@@ -145,10 +146,14 @@ export const parseContent = async (
     },
   );
 
+  const parsedGoals = parseGoals(files);
+  findings.push(...parsedGoals.findings);
+
   const model: ContentModel = {
     topics: [...topics.values()],
     cards,
     diagrams,
+    goals: parsedGoals.goals,
   };
   return { model, findings: findings.sort(compareFindings) };
 };

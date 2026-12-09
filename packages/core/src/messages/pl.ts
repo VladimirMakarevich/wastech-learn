@@ -14,6 +14,8 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     "Temat nie ma pliku {name}: dodaj go obok index.md",
   "finding.topic-missing":
     "Karta jest poza tematem: brak content/{topic}/index.md lub jest niepoprawny",
+  "finding.goal-missing":
+    "Moduł jest poza celem: brak goals/{goal}/index.md lub jest niepoprawny",
   "finding.question-words": {
     count: "count",
     one: "Pytanie ma {count} słowo, limit dla {type} to {limit}",

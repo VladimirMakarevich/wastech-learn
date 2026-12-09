@@ -3,12 +3,14 @@ import type { Section } from "./parse/sections.js";
 import type { ContentLang } from "./schema/common.js";
 import type {
   CardFrontMatter,
+  GoalIndexFrontMatter,
+  GoalModuleFrontMatter,
   MaterialsFrontMatter,
   SummaryFrontMatter,
   TopicIndexFrontMatter,
 } from "./schema/front-matter.js";
 
-/** One Markdown file of a topic after its front matter passed the schema. */
+/** One Markdown file of a topic or a goal after its front matter passed the schema. */
 export interface TopicDoc<FrontMatter> {
   readonly file: string;
   readonly frontMatter: FrontMatter;
@@ -54,10 +56,53 @@ export interface Diagram {
   readonly svgText: string | undefined;
 }
 
+/** A topic a module plans: captured when a topic with this path is in the model, planned otherwise. */
+export interface GoalTopicRef {
+  readonly path: string;
+  /** The title written in the module for a topic that is only planned. */
+  readonly title: string | undefined;
+}
+
+/** A `- [ ]` item of `## Exercises`. It has no id: a writer finds it by its position and text. */
+export interface GoalExercise {
+  /** The item's Markdown without the checkbox and, when done, without the date. */
+  readonly text: string;
+  readonly done: boolean;
+  /** `YYYY-MM-DD` written after a done item; an item ticked by hand may have none. */
+  readonly doneOn: string | undefined;
+  /** 1-based file line of the item. */
+  readonly line: number;
+}
+
+export interface GoalModule {
+  readonly file: string;
+  /** The slug after `NN-` in the file name: it survives moving the module to another place. */
+  readonly id: string;
+  /** `NN` from the file name. */
+  readonly order: number;
+  readonly frontMatter: GoalModuleFrontMatter;
+  readonly title: string | undefined;
+  readonly sections: readonly Section[];
+  readonly topics: readonly GoalTopicRef[];
+  readonly exercises: readonly GoalExercise[];
+}
+
+export interface Goal {
+  /** The folder name under `goals/`: the goal's identity. */
+  readonly slug: string;
+  /** Repository-relative folder, `goals/<slug>`. */
+  readonly dir: string;
+  readonly index: TopicDoc<GoalIndexFrontMatter>;
+  /** In the order of the passport's phases, then `NN`; a module of an unknown phase comes last. */
+  readonly modules: readonly GoalModule[];
+}
+
 export interface ContentModel {
   readonly topics: readonly Topic[];
   readonly cards: readonly Card[];
   readonly diagrams: readonly Diagram[];
+  /** Sorted by slug; empty in a repository without `goals/`. */
+  readonly goals: readonly Goal[];
 }
 
 export interface ParsedContent {
