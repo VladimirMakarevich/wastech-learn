@@ -38,6 +38,7 @@ Property tests run with a fixed fast-check seed: deterministic in CI, widened lo
 - **Deterministic always:** inject `now` and a seeded RNG, no real clock, no network, no dependence on the machine's time zone (set `tz` explicitly).
 - Tests that write files work in a fresh temp directory and never touch the real content repository.
 - Name tests by behavior (`"pauses new cards when the backlog exceeds twice the daily limit"`), one behavior per test.
+- Tests never write into `fixtures/`: they work on temp copies, and `scripts/fixtures-guard.mjs` (the global setup of Vitest and Playwright) fails the run, naming the paths, if a file under `fixtures/` changed.
 - Snapshots only for stable, reviewed outputs (the content bundle of the golden sample); never for incidental HTML.
 - A bug fix starts with a failing test that reproduces it.
 

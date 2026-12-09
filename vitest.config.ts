@@ -17,6 +17,8 @@ export default defineConfig({
       GIT_CONFIG_GLOBAL: "/dev/null",
       GIT_CONFIG_NOSYSTEM: "1",
     },
+    // Fails the run if any test wrote into fixtures/ instead of a temp copy.
+    globalSetup: ["scripts/fixtures-guard.mjs"],
     projects: [
       {
         extends: true,
