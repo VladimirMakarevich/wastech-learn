@@ -20,9 +20,6 @@ export const GOLDEN = fileURLToPath(
 export const GOALS = fileURLToPath(
   new URL("../../../fixtures/goals", import.meta.url),
 );
-const CANONICAL_PRESET = fileURLToPath(
-  new URL("../../core/preset/content.mdlint.jsonc", import.meta.url),
-);
 export const PORT = 4747;
 export const HOST = `127.0.0.1:${String(PORT)}`;
 export const ORIGIN = `http://${HOST}`;
@@ -54,13 +51,13 @@ export const goldenCopy = async (): Promise<string> => {
 };
 
 /**
- * A golden copy with the test goals under `goals/` and the canonical preset, whose goal rules the copy in
- * golden predates; the goals stay out of golden so their focus does not reorder every other test.
+ * A golden copy with the test goals under `goals/`. The goals have their own fixture: golden is a byte
+ * copy of the content repository, and a goal in focus there would change the order of new cards in every
+ * other test.
  */
 export const goalsCopy = async (): Promise<string> => {
   const dir = await goldenCopy();
   await cp(GOALS, join(dir, "goals"), { recursive: true });
-  await cp(CANONICAL_PRESET, join(dir, "wastech-mdlint.config.json"));
   return dir;
 };
 

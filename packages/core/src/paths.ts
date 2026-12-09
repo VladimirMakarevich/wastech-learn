@@ -6,6 +6,17 @@ export const posixDirname = (path: string): string => {
   return slash === -1 ? "" : path.slice(0, slash);
 };
 
+// A hand-written link may hold a `%` that starts no escape, such as `100%.md`: that is a literal character
+// of the path, and a throw here would stop `check` for the whole repository over one link.
+const decodePath = (path: string): string => {
+  try {
+    return decodeURI(path);
+  } catch (error) {
+    if (error instanceof URIError) return path;
+    throw error;
+  }
+};
+
 /**
  * Resolves a relative link of a Markdown file to a repository path, or `undefined` when it is not a
  * repository path (an absolute URL, an anchor, or a link that climbs out of the repository).
@@ -22,7 +33,7 @@ export const resolveRelative = (
   ) {
     return undefined;
   }
-  const target = decodeURI(url.split("#")[0]?.split("?")[0] ?? "");
+  const target = decodePath(url.split("#")[0]?.split("?")[0] ?? "");
   const parts = posixDirname(fromFile)
     .split("/")
     .filter((part) => part !== "");

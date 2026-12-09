@@ -71,7 +71,7 @@ export const contentTools: readonly Tool[] = [
   ),
   defineTool(
     "save_goal",
-    `Create a learning goal under goals/<goal>/ or add to one: passport fields given replace the file's, modules are named by id. A new id creates modules/NN-<id>.md and its link in ## Modules; for a module already there only the fields given change, addTopics and removeTopics edit its topics, addExercises appends exercises. Exercise marks and modules not named stay as they are; nothing is deleted. focus: true takes the focus off any other goal in the same write. Answers the goal, the paths written and created; a call that changes nothing is written with no paths. ${WRITE_NOTE}`,
+    `Create a learning goal under goals/<goal>/ or add to one: passport fields given replace the file's, modules are named by id. A new id creates modules/NN-<id>.md and its link in ## Modules; for a module already there only the fields given change, addTopics and removeTopics edit its topics, addExercises appends exercises. Exercise marks and modules not named stay as they are; nothing is deleted. focus: true takes the focus off any other goal in the same write; focus: false on the goal in focus leaves no goal in focus. A new module without order goes after every number taken, the call's own included. Answers the goal, the paths written and created; a call that changes nothing is written with no paths. ${WRITE_NOTE}`,
     (input, ctx) =>
       contentWrite(ctx, "save_goal", input, () =>
         saveGoal(ctx.workspace, input),
@@ -79,7 +79,7 @@ export const contentTools: readonly Tool[] = [
   ),
   defineTool(
     "mark_exercise",
-    `Tick (done: true, the default) or untick an exercise of a goal module, dated today. Name it by index (from zero among the module's exercises) and the exact text goal_status shows there; if the list changed in the file, the call fails with EXERCISE_CHANGED and writes nothing. ${WRITE_NOTE}`,
+    `Tick (done: true, the default) or untick an exercise of a goal module, dated today. Name it by index (from zero among the module's exercises) and the exact text goal_status shows there; if the list changed in the file, the call fails with EXERCISE_CHANGED and writes nothing. An old finding in the module file does not stop a tick; one the tick causes does. ${WRITE_NOTE}`,
     (input, ctx) =>
       contentWrite(ctx, "mark_exercise", input, () =>
         setExercise(ctx.workspace, input),

@@ -270,7 +270,9 @@
 } @else if (started()) {
 <section class="end">
   <p class="today-sub">{{ "review.empty" | t }}</p>
-  @if (scope(); as area) {
+  @if (scopeLater(); as later) {
+  <p class="today-sub" data-review-scope-later>{{ later }}</p>
+  } @if (scope(); as area) {
   <div class="row" data-review-scope-empty>
     <a class="btn primary" [routerLink]="area.flip" [queryParams]="area.query"
       >{{ area.flipLabel }}</a

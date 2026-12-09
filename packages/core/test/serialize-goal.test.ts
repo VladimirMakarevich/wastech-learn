@@ -245,6 +245,27 @@ describe("save_goal edits", () => {
     );
   });
 
+  it("passes over a hand-written link with a bare % instead of throwing", () => {
+    const passport = doc(
+      [
+        "---",
+        "title: T",
+        "---",
+        "",
+        "## Modules",
+        "",
+        "- [Notes](100%.md)",
+        "",
+      ].join("\n"),
+    );
+    const edited = withModuleLinks(passport, "goals/prep/index.md", [
+      { title: "Evals", file: "goals/prep/modules/05-evals.md" },
+    ]);
+    expect(edited.sections[0]?.markdown).toBe(
+      ["- [Notes](100%.md)", "- [Evals](modules/05-evals.md)"].join("\n"),
+    );
+  });
+
   it("reads the whole topics list across a blank line and a comment inside it", () => {
     const text = [
       "---",

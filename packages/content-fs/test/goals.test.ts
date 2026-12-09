@@ -323,6 +323,30 @@ describe("errors between the files of a goal", () => {
     ]);
   }, 30_000);
 
+  it("report a link with a bare % as leading to no file instead of stopping check", async () => {
+    const root = await goalsCopy();
+    await edit(root, "goals/interview-prep/index.md", (text) =>
+      text.replace(
+        "- [AI systems](modules/04-ai-systems.md)",
+        "- [AI systems](modules/04-ai-systems.md)\n- [Notes](100%.md)",
+      ),
+    );
+    const result = await checkRepository(root);
+    expect(
+      result.findings.filter(
+        (finding) => finding.ruleId === "goal-module-link-missing",
+      ),
+    ).toEqual([
+      {
+        ruleId: "goal-module-link-missing",
+        severity: "error",
+        file: "goals/interview-prep/index.md",
+        line: 36,
+        params: { link: "100%.md" },
+      },
+    ]);
+  }, 30_000);
+
   it("leave planned topics out of the findings and list them per followed goal", async () => {
     const result = await checkRepository(await goalsCopy());
     expect(result.findings).toEqual([]);

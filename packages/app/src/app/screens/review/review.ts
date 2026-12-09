@@ -35,7 +35,7 @@ import {
   type Confidence,
   type Notice,
 } from "../../session/review-session";
-import { goalScope } from "../../session/goal-scope";
+import { goalScope, newWaitingInScope } from "../../session/goal-scope";
 import { vscodeLink } from "../../shell/vscode";
 import { translateGoal } from "../goal/goal-messages";
 import { SourceEditor } from "../../edit/source-editor";
@@ -165,21 +165,45 @@ export class Review {
       : { link: ["/goals"], label: translateGoal(lang, "goal.back") };
   });
 
+  /** The day's whole queue, before a short session's time cut or a scope narrows it. */
+  private readonly fullQueue = computed(() => {
+    const snapshot = this.library.snapshot();
+    if (snapshot === undefined) return undefined;
+    const { state, deck, context, now, estimates } = snapshot;
+    return buildQueue(state, deck.cards, context.config, now, {
+      mode: { kind: "full" },
+      estimates,
+    }).entries;
+  });
+
   /**
    * New cards the day still offers, in the session's scope if it has one. A short session takes none of
    * them, so an empty short session says where they are instead of looking like a finished day.
    */
   protected readonly newWaiting = computed(() => {
     const snapshot = this.library.snapshot();
-    if (snapshot === undefined) return 0;
-    const { state, deck, context, now, estimates } = snapshot;
-    const { entries } = buildQueue(state, deck.cards, context.config, now, {
-      mode: { kind: "full" },
-      estimates,
-    });
-    return narrowToTopics(entries, deck, this.session.state()?.scope).filter(
-      (entry) => entry.kind === "new",
-    ).length;
+    const entries = this.fullQueue();
+    if (snapshot === undefined || entries === undefined) return 0;
+    return narrowToTopics(
+      entries,
+      snapshot.deck,
+      this.session.state()?.scope,
+    ).filter((entry) => entry.kind === "new").length;
+  });
+
+  /** For the empty screen of a module's or a goal's session: its new cards that wait for the next days. */
+  protected readonly scopeLater = computed(() => {
+    const scope = this.session.state()?.scope;
+    const snapshot = this.library.snapshot();
+    const entries = this.fullQueue();
+    if (scope === undefined || snapshot === undefined || entries === undefined)
+      return null;
+    const count = newWaitingInScope(snapshot, entries, scope);
+    return count === 0
+      ? null
+      : translateGoal(this.i18n.lang(), "goal.new-later", {
+          cards: this.i18n.t("count.cards", { count }),
+        });
   });
 
   protected startFull(): void {

@@ -1,4 +1,11 @@
-import { mkdtemp, readFile, readdir, rm, symlink } from "node:fs/promises";
+import {
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TOOL_INPUT_SCHEMAS, type SaveGoalInput } from "@wastech-learn/core";
@@ -320,6 +327,44 @@ describe("adding to a goal", () => {
     expect(await read(root, RUNTIME)).toBe(runtime);
   }, 30_000);
 
+  it("numbers a new module without order after the orders the same call gives", async () => {
+    const root = await goalsCopy();
+    const outcome = await saveGoal(
+      workspaceOn(root),
+      parse({
+        goal: "interview-prep",
+        modules: [
+          { id: "evals", title: "Evals", phase: "core" },
+          { id: "mocks", title: "Mocks", phase: "weekly", order: 5 },
+        ],
+        requestId: "r-12",
+      }),
+    );
+    expect(outcome.status).toBe("written");
+    expect(await readdir(join(root, MODULES))).toEqual(
+      expect.arrayContaining(["05-mocks.md", "06-evals.md"]),
+    );
+  }, 30_000);
+
+  it("leaves a passport laid out by hand out of a write that changes only a module", async () => {
+    const root = await goalsCopy();
+    const spaced = (await read(root, PREP)).replace(
+      "## Rhythm\n\n",
+      "## Rhythm\n\n\n",
+    );
+    await writeFile(join(root, PREP), spaced);
+    const outcome = await saveGoal(
+      workspaceOn(root),
+      parse({
+        goal: "interview-prep",
+        modules: [{ id: "runtime", addExercises: ["Explain a deadlock"] }],
+        requestId: "r-13",
+      }),
+    );
+    expect(outcome.result.paths).toEqual([RUNTIME]);
+    expect(await read(root, PREP)).toBe(spaced);
+  }, 30_000);
+
   it("blocks a module whose phase is not in the goal and writes nothing", async () => {
     const root = await goalsCopy();
     const prep = await read(root, PREP);
@@ -362,6 +407,22 @@ describe("focus through save_goal", () => {
     expect(await read(root, PREP)).toBe(
       prep.replace("status: active\nfocus: true\n", "status: done\n"),
     );
+  }, 30_000);
+
+  it("leaves no goal in focus when the goal holding it gives it up while another passport asks too", async () => {
+    const root = await goalsCopy();
+    const polish = await read(root, POLISH);
+    await writeFile(
+      join(root, POLISH),
+      polish.replace("status: active\n", "status: active\nfocus: true\n"),
+    );
+    const outcome = await saveGoal(
+      workspaceOn(root),
+      parse({ goal: "interview-prep", focus: false, requestId: "r-14" }),
+    );
+    expect(outcome.result.paths).toEqual([PREP, POLISH]);
+    expect(await read(root, PREP)).not.toMatch(/^focus:/m);
+    expect(await read(root, POLISH)).toBe(polish);
   }, 30_000);
 
   it("refuses focus on a goal that is not active", async () => {

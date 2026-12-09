@@ -78,7 +78,7 @@
   margin-top: 0;
 }
 
-.module-row {
+.goal-phases .module-row {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) auto auto;
   gap: 8px 16px;
@@ -93,35 +93,35 @@
   transition: background 0.18s var(--ease-out);
 }
 
-.module-row + .module-row {
+.goal-phases .module-row + .module-row {
   border-top: 1px solid var(--border);
 }
 
-.module-row:hover {
+.goal-phases .module-row:hover {
   background: var(--fill);
 }
 
-.module-row:focus-visible {
+.goal-phases .module-row:focus-visible {
   outline-offset: -2px;
 }
 
-.module-row.selected {
+.goal-phases .module-row.selected {
   background: var(--primary-weak);
 }
 
-.module-row.draft .t-title,
-.module-row.draft .memstrip {
+.goal-phases .module-row.draft .t-title,
+.goal-phases .module-row.draft .memstrip {
   opacity: 0.6;
 }
 
-.module-no {
+.goal-phases .module-no {
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
   text-align: center;
 }
 
-.module-memory {
+.goal-phases .module-memory {
   min-width: 72px;
   font-size: 13.5px;
   color: var(--body);
@@ -142,11 +142,11 @@
 
 /* A planned topic keeps its title on one line and lets the copy button drop below it, rather than squeezing
    the title into a column beside a long label. */
-.panel-topic {
+.goal-panel .panel-topic {
   flex-wrap: wrap;
 }
 
-.panel-topic .btn {
+.goal-panel .panel-topic .btn {
   flex: none;
 }
 
@@ -198,16 +198,16 @@
 }
 
 @media (width <= 760px) {
-  .module-row {
+  .goal-phases .module-row {
     grid-template-columns: 22px minmax(0, 1fr) auto;
   }
 
-  .module-row .memstrip {
+  .goal-phases .module-row .memstrip {
     grid-column: 2;
     flex-wrap: wrap;
   }
 
-  .module-memory {
+  .goal-phases .module-memory {
     min-width: 0;
   }
 }

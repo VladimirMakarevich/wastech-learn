@@ -1,4 +1,5 @@
 import type { ContentBundle } from "@wastech-learn/core";
+import { buildQueue } from "@wastech-learn/srs";
 import { describe, expect, it } from "vitest";
 import {
   captureCommand,
@@ -25,7 +26,7 @@ import {
   REVIEWED,
   snapshot,
 } from "./goal-fixtures";
-import { goalScope } from "../src/app/session/goal-scope";
+import { goalScope, newWaitingInScope } from "../src/app/session/goal-scope";
 import { BUNDLE, CONFIG } from "./snapshot";
 
 describe("goals list", () => {
@@ -264,6 +265,35 @@ describe("goal actions", () => {
     expect(goalScope([PREP], "prep", "gone")).toBeUndefined();
     expect(goalScope([PREP], "other", undefined)).toBeUndefined();
     expect(goalScope(undefined, "prep", undefined)).toBeUndefined();
+  });
+
+  it("count the new cards of a scope that today's queue leaves for the next days", async () => {
+    const library = await snapshot([PREP], REVIEWED);
+    // No new cards today in any domain: of `arch/flow`'s two cards only the one never reviewed waits.
+    const config = {
+      ...CONFIG,
+      limits: {
+        ...CONFIG.limits,
+        default: { newPerDay: 0, reviewsPerDay: 150 },
+      },
+    };
+    const { entries } = buildQueue(
+      library.state,
+      library.deck.cards,
+      config,
+      NOW,
+      { mode: { kind: "full" }, estimates: library.estimates },
+    );
+    expect(newWaitingInScope(library, entries, ["arch/flow"])).toBe(1);
+    expect(
+      newWaitingInScope(library, entries, ["arch/flow", "lang-pl/words"]),
+    ).toBe(2);
+    expect(newWaitingInScope(library, [], [])).toBe(0);
+    const open = buildQueue(library.state, library.deck.cards, CONFIG, NOW, {
+      mode: { kind: "full" },
+      estimates: library.estimates,
+    }).entries;
+    expect(newWaitingInScope(library, open, ["arch/flow"])).toBe(0);
   });
 
   it("offer the focus to an active goal, take it back from the goal holding it, and offer nothing else", () => {

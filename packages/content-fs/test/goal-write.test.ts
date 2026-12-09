@@ -74,6 +74,56 @@ describe("ticking an exercise", () => {
     expect(await read(root, RUNTIME)).toBe(edited);
   }, 30_000);
 
+  it("ticks an exercise in a module the passport does not link yet", async () => {
+    const root = await goalsCopy();
+    const extra = "goals/interview-prep/modules/05-extra.md";
+    // Shown by the fallback rules; `check` reports the missing link, which the tick did not cause.
+    await writeFile(
+      join(root, extra),
+      [
+        "---",
+        "phase: core",
+        "status: active",
+        "---",
+        "",
+        "# Extra",
+        "",
+        "## Outcome",
+        "",
+        "I can do the extra thing.",
+        "",
+        "## Exercises",
+        "",
+        "- [ ] Do the extra thing",
+        "",
+      ].join("\n"),
+    );
+    const outcome = await setExercise(workspaceOn(root), {
+      goal: "interview-prep",
+      module: "extra",
+      index: 0,
+      text: "Do the extra thing",
+      done: true,
+    });
+    expect(outcome.status).toBe("written");
+    expect(await read(root, extra)).toContain(
+      "- [x] Do the extra thing (2026-12-10)",
+    );
+  }, 30_000);
+
+  it("leaves a module laid out by hand as it is when the exercise is already in the asked state", async () => {
+    const root = await goalsCopy();
+    const spaced = (await read(root, RUNTIME)).replace(
+      "## Exercises\n\n",
+      "## Exercises\n\n\n",
+    );
+    await writeFile(join(root, RUNTIME), spaced);
+    const outcome = await tick(workspaceOn(root), false);
+    expect(outcome.status).toBe("written");
+    expect(outcome.result.paths).toEqual([]);
+    expect(await read(root, RUNTIME)).toBe(spaced);
+  }, 30_000);
+
   it("names a goal or a module that is not there", async () => {
     const root = await goalsCopy();
     const workspace = workspaceOn(root);
@@ -126,6 +176,46 @@ describe("moving the focus", () => {
     await setFocus(workspaceOn(root), { goal: "interview-prep", focus: false });
     expect(await read(root, PREP)).toBe(prep.replace("focus: true\n", ""));
     expect(await read(root, POLISH)).toBe(polish);
+  }, 30_000);
+
+  it("leaves no goal in focus when the goal holding it gives it up while another passport asks too", async () => {
+    const root = await goalsCopy();
+    const polish = await read(root, POLISH);
+    const prep = await read(root, PREP);
+    // Two passports asking for the focus, as a merge of two devices leaves them; the first by slug holds it.
+    await writeFile(
+      join(root, POLISH),
+      polish.replace("status: active\n", "status: active\nfocus: true\n"),
+    );
+    const workspace = workspaceOn(root);
+    const outcome = await setFocus(workspace, {
+      goal: "interview-prep",
+      focus: false,
+    });
+    expect(outcome.result.paths).toEqual([PREP, POLISH]);
+    expect(await read(root, PREP)).toBe(prep.replace("focus: true\n", ""));
+    expect(await read(root, POLISH)).toBe(polish);
+    const { model } = (await workspace.snapshot()).parsed;
+    expect(
+      model.goals.filter((goal) => goal.index.frontMatter.focus === true),
+    ).toEqual([]);
+  }, 30_000);
+
+  it("moves the focus to a goal whose passport already has a problem the move does not touch", async () => {
+    const root = await goalsCopy();
+    const polish = await read(root, POLISH);
+    const broken = polish.replace(
+      "## Modules\n\n",
+      "## Modules\n\n- [Gone](modules/09-gone.md)\n",
+    );
+    expect(broken).not.toBe(polish);
+    await writeFile(join(root, POLISH), broken);
+    const outcome = await setFocus(workspaceOn(root), {
+      goal: "polish-b1",
+      focus: true,
+    });
+    expect(outcome.status).toBe("written");
+    expect(await read(root, POLISH)).toMatch(/^focus: true$/m);
   }, 30_000);
 
   it("refuses focus on a goal that is not active and leaves the focus where it was", async () => {

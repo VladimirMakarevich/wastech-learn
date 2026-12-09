@@ -235,7 +235,7 @@ const topicEntryPath = (entry: z.infer<typeof goalTopicEntrySchema>): string =>
 export const saveGoalModuleSchema = z
   .strictObject({
     id: kebabSchema,
-    /** `NN` of a new module's file name; left out, the module goes after the last one. */
+    /** `NN` of a new module's file name; left out, after every number taken, the input's own included. */
     order: z.int().min(1).max(99).optional(),
     title: lineSchema.optional(),
     phase: kebabSchema.optional(),
@@ -272,7 +272,7 @@ export const saveGoalInputSchema = z
     why: sectionMarkdownSchema.optional(),
     readyWhen: sectionMarkdownSchema.optional(),
     rhythm: sectionMarkdownSchema.optional(),
-    /** `true` takes the focus off any other goal in the same write; `false` takes it off this one. */
+    /** `true` takes the focus off any other goal in the same write; `false` takes it off this one and, if it held it, off any other. */
     focus: z.boolean().optional(),
     origin: z.enum(ORIGINS).default("claude-code"),
     modules: z.array(saveGoalModuleSchema).max(30).default([]),

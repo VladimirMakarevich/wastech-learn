@@ -1,6 +1,8 @@
 import {
   GOAL_MODULE_FILE,
   LearnError,
+  goalFallbackInput,
+  goalFallbacks,
   goalModuleDocument,
   goalPassportDocument,
   readDocument,
@@ -77,6 +79,30 @@ export const documentOf = (
   return document;
 };
 
+/** Whether the fallback rules put this goal in focus: the goal the screens and the queue treat as in focus. */
+const holdsFocus = (snapshot: Snapshot, slug: string): boolean =>
+  goalFallbacks(snapshot.parsed.model.goals.map(goalFallbackInput)).focus ===
+  slug;
+
+/**
+ * The planned files without those the edit leaves as they are. A file is compared with its own text in
+ * the layout every tool writes, so a layout made by hand (an extra blank line, CRLF) is no change by
+ * itself: rewriting it would put a file nobody asked to change into the write and the next commit.
+ */
+const changedOnly = (
+  snapshot: Snapshot,
+  files: readonly (readonly [string, string])[],
+): Map<string, string> =>
+  new Map(
+    files.filter(([path, text]) => {
+      const current = snapshot.files.get(path);
+      if (current === undefined) return true;
+      if (current === text) return false;
+      const document = readDocument(current);
+      return document === undefined || writeDocument(document) !== text;
+    }),
+  );
+
 /** Every other passport with `focus: true`, rewritten without the key, as path → text. */
 const focusTakenOff = (
   snapshot: Snapshot,
@@ -121,12 +147,16 @@ export const setExercise = async (
       `Exercise ${String(input.index)} of ${module.file} is not the one asked for`,
       { file: module.file, subject: module.id },
     );
+  const files = changedOnly(snapshot, [[module.file, writeDocument(edited)]]);
   return applyWrite(
     workspace,
     {
       basis: snapshot,
-      files: new Map([[module.file, writeDocument(edited)]]),
-      result: { goal: goal.slug, paths: [module.file] },
+      files,
+      // Only a checkbox and a date change. A problem the module already had, such as a missing link in
+      // `## Modules` or a phase the passport does not name, must not stop a tick; one the tick causes does.
+      incidental: [module.file],
+      result: { goal: goal.slug, paths: [...files.keys()] },
     },
     { dryRun: input.dryRun === true },
   );
@@ -134,7 +164,8 @@ export const setExercise = async (
 
 /**
  * Puts a goal in focus or takes it out. A new focus takes `focus` off every other passport that has it in
- * the same transaction, so there is never a moment with two goals in focus or none by accident.
+ * the same transaction, so there is never a moment with two goals in focus or none by accident. Taking
+ * the focus off the goal that holds it does the same, so no other goal takes it over unasked.
  */
 export const setFocus = async (
   workspace: Workspace,
@@ -150,7 +181,13 @@ export const setFocus = async (
       `Goal ${goal.slug} is ${goal.index.frontMatter.status}, not active`,
       { file: goal.index.file, subject: goal.slug },
     );
-  const files = new Map<string, string>([
+  // Two passports may ask for the focus after a merge; the screens show the first. Taking it off that
+  // one alone would hand the focus to the other while the learner was told it is gone.
+  const previous =
+    input.focus || holdsFocus(snapshot, goal.slug)
+      ? focusTakenOff(snapshot, goal.slug)
+      : [];
+  const files = changedOnly(snapshot, [
     [
       goal.index.file,
       writeDocument(
@@ -161,16 +198,15 @@ export const setFocus = async (
         ),
       ),
     ],
+    ...previous,
   ]);
-  const previous = input.focus ? focusTakenOff(snapshot, goal.slug) : [];
-  for (const [path, text] of previous) files.set(path, text);
   return applyWrite(
     workspace,
     {
       basis: snapshot,
       files,
-      // The other passports change only on the side: an old problem there must not stop the new focus.
-      incidental: previous.map(([path]) => path),
+      // Only the `focus` key changes in every passport: an old problem in one must not stop the move.
+      incidental: [...files.keys()],
       result: { goal: goal.slug, paths: [...files.keys()] },
     },
     { dryRun: false },
@@ -202,7 +238,7 @@ const moduleFiles = (snapshot: Snapshot, slug: string): ModuleFile[] =>
  * there changes only in the fields given, with topics and exercises added or, for topics, taken out.
  * Exercise marks and modules the input does not name stay byte for byte, and nothing is deleted:
  * removing a module or an exercise is an edit in the editor. `focus: true` takes the focus off every
- * other goal in the same transaction, as `setFocus` does.
+ * other goal in the same transaction, as `setFocus` does, and so does taking it off the goal holding it.
  */
 export const saveGoal = async (
   workspace: Workspace,
@@ -232,9 +268,22 @@ export const saveGoal = async (
   // away from active takes the key off in the same write unless the input says otherwise.
   const leavingActive =
     input.status !== undefined && input.status !== "active" ? false : undefined;
+  const focus = input.focus ?? leavingActive;
 
   const existing = moduleFiles(snapshot, input.goal);
-  let next = Math.max(0, ...existing.map((module) => module.order)) + 1;
+  const added = input.modules.filter(
+    (module) => !existing.some((candidate) => candidate.id === module.id),
+  );
+  // A module without `order` goes after every number already taken, by a file or by another new module
+  // of the same call, so two new files never share an `NN` whatever order the input lists them in.
+  let next =
+    Math.max(
+      0,
+      ...existing.map((module) => module.order),
+      ...added.flatMap((module) =>
+        module.order === undefined ? [] : [module.order],
+      ),
+    ) + 1;
   const modules = new Map<string, string>();
   const links: ModuleLink[] = [];
   for (const module of input.modules) {
@@ -250,7 +299,7 @@ export const saveGoal = async (
       continue;
     }
     const order = module.order ?? next;
-    next = Math.max(next, order + 1);
+    if (module.order === undefined) next += 1;
     const path = `${dir}/modules/${String(order).padStart(2, "0")}-${module.id}.md`;
     modules.set(path, writeDocument(goalModuleDocument(module)));
     links.push({ title: module.title ?? module.id, file: path });
@@ -267,18 +316,21 @@ export const saveGoal = async (
         })
       : withGoalPassport(documentOf(snapshot, indexPath), {
           ...input,
-          focus: input.focus ?? leavingActive,
+          focus,
         }),
     indexPath,
     links,
   );
   const previous =
-    input.focus === true ? focusTakenOff(snapshot, input.goal) : [];
-  const files = new Map(
-    [[indexPath, writeDocument(passport)] as const, ...modules, ...previous]
-      // A file the input leaves as it is stays out of the write and out of the answer.
-      .filter(([path, text]) => snapshot.files.get(path) !== text),
-  );
+    focus === true || (focus === false && holdsFocus(snapshot, input.goal))
+      ? focusTakenOff(snapshot, input.goal)
+      : [];
+  // A file the input leaves as it is stays out of the write and out of the answer.
+  const files = changedOnly(snapshot, [
+    [indexPath, writeDocument(passport)],
+    ...modules,
+    ...previous,
+  ]);
   return applyWrite(
     workspace,
     {

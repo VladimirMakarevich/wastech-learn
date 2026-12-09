@@ -74,6 +74,8 @@ const en = {
   "goal.flip-empty": "These topics have no active cards yet",
   "goal.open": "Back to the goal",
   "goal.end-focus": "For the goal “{goal}”: {cards}",
+  "goal.new-later":
+    "New cards of these topics wait for the next days ({cards}): each domain takes in only a few new cards a day",
 } as const satisfies Record<string, Message>;
 
 export type GoalMessageKey = keyof typeof en;
@@ -154,6 +156,8 @@ const ru: Readonly<Record<GoalMessageKey, Message>> = {
   "goal.flip-empty": "В этих темах пока нет активных карточек",
   "goal.open": "Назад к цели",
   "goal.end-focus": "По цели «{goal}»: {cards}",
+  "goal.new-later":
+    "Новые карточки этих тем ждут следующих дней ({cards}): в каждом домене за день вводится лишь несколько новых",
 };
 
 const pl: Readonly<Record<GoalMessageKey, Message>> = {
@@ -232,6 +236,8 @@ const pl: Readonly<Record<GoalMessageKey, Message>> = {
   "goal.flip-empty": "Te tematy nie mają jeszcze aktywnych kart",
   "goal.open": "Wróć do celu",
   "goal.end-focus": "Do celu „{goal}”: {cards}",
+  "goal.new-later":
+    "Nowe karty tych tematów czekają na kolejne dni ({cards}): w każdej domenie dziennie wchodzi tylko kilka nowych",
 };
 
 export const GOAL_CATALOGS: Catalogs<GoalMessageKey> = { ru, en, pl };
