@@ -36,7 +36,7 @@ card before writing the file.
 - Skills: `learn-capture` (study a topic in this chat), `learn-import` (a learning package in `inbox/`),
   `learn-quiz` (review due cards). They live in `.claude/skills/` and, for Codex, `.agents/skills/`, pinned in
   `skills-lock.json`. Pass `origin` and the `ai:<origin>` grader of the client you run in.
-- A `PostToolUse` hook in `.claude/settings.json` checks every Write or Edit under `content/` and hands
+- A `PostToolUse` hook in `.claude/settings.json` checks every Write or Edit under `content/` and `goals/` and hands
   errors back to the agent. Codex has no such hook: after editing a file by hand there, run
   `npm run lint` and `npx wastech-learn check --content .`.
 - Until the framework is published, `@wastech-learn/*` link to the sibling checkout `../wastech-learn`:

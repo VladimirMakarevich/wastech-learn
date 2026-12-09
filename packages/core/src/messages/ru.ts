@@ -15,6 +15,18 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     "Карточка вне темы: content/{topic}/index.md нет или он неверен",
   "finding.goal-missing":
     "Модуль вне цели: goals/{goal}/index.md нет или он неверен",
+  "finding.goal-phase-unknown":
+    "Фазы {phase} нет среди фаз цели: добавь её в index.md или поменяй фазу модуля",
+  "finding.goal-module-duplicate":
+    "У {other} тот же номер или id: переименуй один из двух файлов",
+  "finding.goal-module-unlisted":
+    "Модуля нет в ## Modules в {index}: добавь ссылку на него",
+  "finding.goal-module-link-missing":
+    "{link} в ## Modules не ведёт к файлу: поправь ссылку или добавь модуль",
+  "finding.goal-focus-multiple":
+    "В фокусе уже {goal}: оставь focus: true у одной активной цели",
+  "finding.goal-focus-inactive":
+    "focus действует только у активной цели, а у этой статус {status}: убери его или сделай цель активной",
   "finding.question-words": {
     count: "count",
     one: "Вопрос {count} слово, для {type} не больше {limit}",

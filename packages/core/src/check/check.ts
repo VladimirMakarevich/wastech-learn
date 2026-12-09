@@ -7,6 +7,7 @@ import { checkAnswerWords } from "./rules/answer-words.js";
 import { checkCloze } from "./rules/cloze.js";
 import { checkCodeSize } from "./rules/code-size.js";
 import { checkDiagramFresh } from "./rules/diagram-fresh.js";
+import { checkGoals } from "./rules/goals.js";
 import { checkIdUnique } from "./rules/id-unique.js";
 import { PRESET_COPY_FILE, checkPresetDrift } from "./rules/preset-drift.js";
 import { checkQuestionWords } from "./rules/question-words.js";
@@ -33,12 +34,41 @@ export interface CheckInput {
   readonly baseline?: ReadonlyMap<string, string>;
 }
 
+/** Topics a goal plans that are not written yet: a plan ahead of the content, not an error. */
+export interface PlannedGoalTopics {
+  readonly goal: string;
+  /** Topic paths in the order of the modules and their `topics`, each once. */
+  readonly topics: readonly string[];
+}
+
 export interface CheckResult {
   readonly model: ContentModel;
   readonly findings: readonly Finding[];
+  /** Per active or draft goal with planned topics, in slug order; the exit code never depends on it. */
+  readonly plannedTopics: readonly PlannedGoalTopics[];
   readonly errorCount: number;
   readonly warningCount: number;
 }
+
+// A goal that is done or archived is no longer followed: what it never captured is not a plan any more.
+const FOLLOWED_GOALS: ReadonlySet<string> = new Set(["active", "draft"]);
+
+const plannedTopics = (model: ContentModel): PlannedGoalTopics[] => {
+  const captured = new Set(model.topics.map((topic) => topic.path));
+  return model.goals
+    .filter((goal) => FOLLOWED_GOALS.has(goal.index.frontMatter.status))
+    .map((goal) => ({
+      goal: goal.slug,
+      topics: [
+        ...new Set(
+          goal.modules.flatMap((module) =>
+            module.topics.map((topic) => topic.path),
+          ),
+        ),
+      ].filter((path) => !captured.has(path)),
+    }))
+    .filter((entry) => entry.topics.length > 0);
+};
 
 /**
  * The second validation tier: everything about content that a one-file Markdown linter cannot or should
@@ -50,6 +80,7 @@ export const checkContent = async (input: CheckInput): Promise<CheckResult> => {
     ...parseFindings,
     ...model.cards.flatMap((card) => CARD_RULES.flatMap((rule) => rule(card))),
     ...checkIdUnique(model.cards),
+    ...checkGoals(model.goals, input.files),
     ...(await checkDiagramFresh(model.diagrams)),
     ...(input.baseline === undefined
       ? []
@@ -62,6 +93,7 @@ export const checkContent = async (input: CheckInput): Promise<CheckResult> => {
   return {
     model,
     findings,
+    plannedTopics: plannedTopics(model),
     errorCount: findings.filter((finding) => finding.severity === "error")
       .length,
     warningCount: findings.filter((finding) => finding.severity === "warning")

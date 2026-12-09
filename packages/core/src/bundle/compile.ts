@@ -7,6 +7,7 @@ import type {
   Topic,
   TopicDoc,
 } from "../model.js";
+import { goalFallbackInput, goalFallbacks } from "../goal-fallbacks.js";
 import type { ContentFiles } from "../parse/content.js";
 import { parseMarkdown } from "../parse/markdown.js";
 import { promptMarkdown } from "../study/prompt.js";
@@ -164,6 +165,7 @@ const goalMeta = (
   renderer: MarkdownRenderer,
   goal: Goal,
   topicTitles: ReadonlyMap<string, string>,
+  focus: string | undefined,
 ): GoalMeta => {
   const { frontMatter } = goal.index;
   return {
@@ -171,7 +173,7 @@ const goalMeta = (
     title: frontMatter.title,
     lang: frontMatter.lang,
     status: frontMatter.status,
-    focus: frontMatter.focus === true,
+    focus: goal.slug === focus,
     created: frontMatter.created,
     horizon: frontMatter.horizon ?? null,
     origin: frontMatter.origin,
@@ -241,8 +243,9 @@ export const compileBundle = async (
   );
   // The model already holds goals in slug order; keeping it means "the first goal by slug" names the
   // same goal in the model, the bundle and every rule that picks one.
+  const { focus } = goalFallbacks(model.goals.map(goalFallbackInput));
   const goals = model.goals.map((goal) =>
-    goalMeta(renderer, goal, topicTitles),
+    goalMeta(renderer, goal, topicTitles, focus),
   );
   return {
     version: 1,

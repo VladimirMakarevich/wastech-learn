@@ -16,6 +16,18 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     "Karta jest poza tematem: brak content/{topic}/index.md lub jest niepoprawny",
   "finding.goal-missing":
     "Moduł jest poza celem: brak goals/{goal}/index.md lub jest niepoprawny",
+  "finding.goal-phase-unknown":
+    "Fazy {phase} nie ma wśród faz celu: dodaj ją w index.md lub zmień fazę modułu",
+  "finding.goal-module-duplicate":
+    "{other} ma ten sam numer lub id: zmień nazwę jednego z dwóch plików",
+  "finding.goal-module-unlisted":
+    "Modułu nie ma w ## Modules w {index}: dodaj do niego link",
+  "finding.goal-module-link-missing":
+    "{link} w ## Modules nie prowadzi do pliku: popraw link lub dodaj moduł",
+  "finding.goal-focus-multiple":
+    "W centrum uwagi jest już {goal}: zostaw focus: true w jednym aktywnym celu",
+  "finding.goal-focus-inactive":
+    "focus działa tylko w aktywnym celu, a ten ma status {status}: usuń go lub ustaw cel jako aktywny",
   "finding.question-words": {
     count: "count",
     one: "Pytanie ma {count} słowo, limit dla {type} to {limit}",

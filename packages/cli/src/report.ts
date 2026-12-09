@@ -1,5 +1,11 @@
-import { formatFinding, type Finding } from "@wastech-learn/core";
+import {
+  formatFinding,
+  type CheckResult,
+  type Finding,
+} from "@wastech-learn/core";
 import type { CommandContext } from "./context.js";
+
+const FOLLOWED_STATUSES: ReadonlySet<string> = new Set(["active", "draft"]);
 
 /**
  * Prints findings grouped by file, one line each: line, severity, rule, message. The rule id stays in
@@ -43,4 +49,34 @@ export const printSummary = (
       warnings: ctx.t("count.warnings", { count: warnings }),
     }),
   );
+};
+
+/**
+ * The "Goals" block: topics a plan names that the content does not have yet. It is a list, not a finding,
+ * so a plan ahead of the content never fails a run. Only active and draft goals are followed, so with
+ * none of them there is nothing to say and the block is left out.
+ */
+export const printPlannedTopics = (
+  ctx: CommandContext,
+  result: Pick<CheckResult, "model" | "plannedTopics">,
+): void => {
+  const followed = result.model.goals.some((goal) =>
+    FOLLOWED_STATUSES.has(goal.index.frontMatter.status),
+  );
+  if (!followed) return;
+  ctx.io.out("");
+  if (result.plannedTopics.length === 0) {
+    ctx.io.out(ctx.t("cli.check.goals.captured"));
+    return;
+  }
+  ctx.io.out(ctx.t("cli.check.goals.planned"));
+  for (const { goal, topics } of result.plannedTopics) {
+    ctx.io.out(
+      `  ${ctx.t("cli.check.goals.goal", {
+        goal,
+        topics: ctx.t("count.topics", { count: topics.length }),
+      })}`,
+    );
+    for (const topic of topics) ctx.io.out(`    ${topic}`);
+  }
 };

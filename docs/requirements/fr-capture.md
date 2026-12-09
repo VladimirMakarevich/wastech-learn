@@ -14,7 +14,7 @@
 | FR-106 | Захват завершается мини-квизом из 3 новых карточек; ответы пишутся как события `review` (learning step) | MVP | accepted | LP-01, LP-11 | J-01 |
 | FR-107 | Stdio MCP-сервер `wastech-learn-mcp` предоставляет инструменты `create_topic`, `add_cards`, `update_card`, `save_summary`, `save_materials`, `save_diagram`, `validate`, `search`, `import_package`, `archive_package` | MVP | done | LP-12 | J-01, J-02 |
 | FR-108 | Каждая запись через MCP проходит mdlint и `check`; при ошибках файл не пишется, находки возвращаются ИИ для исправления | MVP | done | LP-13 | J-01, J-02 |
-| FR-109 | Hook `PostToolUse` в контент-репозитории запускает lint и `check` для изменённых файлов `content/**` | MVP | accepted | LP-13 | J-01 |
+| FR-109 | Hook `PostToolUse` в контент-репозитории запускает lint и `check` для изменённых файлов `content/**` и `goals/**` ([ADR-0018](../adr/0018-learning-goals.md)) | MVP | accepted | LP-13 | J-01 |
 | FR-110 | Универсальный промпт экспорта (ru/en/pl) выдаёт learning package; `learn-import` раскладывает пакет из `inbox/` по файлам темы с отбором карточек | MVP | accepted | LP-06 | J-02 |
 | FR-111 | `save_diagram` принимает Mermaid, рендерит SVG, вписывает хэш источника, проверяет синтаксис и alt-текст | MVP | done | LP-12 | J-01 |
 | FR-112 | Remote MCP (HTTPS + OAuth) с тем же набором инструментов для claude.ai и ChatGPT developer mode; запись через ветку или PR - вне скоупа, [ADR-0016](../adr/0016-local-only.md) | Later | dropped | LP-06 | J-02 |

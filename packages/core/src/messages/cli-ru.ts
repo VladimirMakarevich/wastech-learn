@@ -4,6 +4,9 @@ import type { Message } from "./types.js";
 export const cliRu: Readonly<Record<CliMessageKey, Message>> = {
   "cli.check.summary": "{files}, {errors}, {warnings}",
   "cli.check.clean": "Проверено: {cards}, замечаний нет",
+  "cli.check.goals.planned": "Цели: запланированные темы, которых ещё нет",
+  "cli.check.goals.captured": "Цели: все запланированные темы уже есть",
+  "cli.check.goals.goal": "{goal}: {topics}",
   "cli.build.written": "Bundle записан в {file}: {topics}, {cards}",
   "cli.build.blocked": "Bundle не записан: исправь ошибки выше и запусти снова",
   "cli.serve.listening":

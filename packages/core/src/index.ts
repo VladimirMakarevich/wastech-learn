@@ -64,6 +64,9 @@ export type {
 export { RULE_IDS, compareFindings } from "./finding.js";
 export type { Finding, FindingParams, RuleId, Severity } from "./finding.js";
 
+export { goalFallbackInput, goalFallbacks } from "./goal-fallbacks.js";
+export type { GoalFallbackInput, GoalFallbacks } from "./goal-fallbacks.js";
+
 export { contentHash, sha256Hex } from "./hash.js";
 
 export type {
@@ -134,7 +137,11 @@ export type {
 } from "./bundle/types.js";
 
 export { checkContent } from "./check/check.js";
-export type { CheckInput, CheckResult } from "./check/check.js";
+export type {
+  CheckInput,
+  CheckResult,
+  PlannedGoalTopics,
+} from "./check/check.js";
 export { changedWordShare } from "./check/rules/active-edit.js";
 export { markerHash, sourceMarker } from "./check/rules/diagram-fresh.js";
 export {

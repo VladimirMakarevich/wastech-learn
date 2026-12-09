@@ -7,6 +7,9 @@ import type { Message } from "./types.js";
 export const cliEn = {
   "cli.check.summary": "{files}, {errors}, {warnings}",
   "cli.check.clean": "{cards} checked, no findings",
+  "cli.check.goals.planned": "Goals: planned topics that are not written yet",
+  "cli.check.goals.captured": "Goals: every planned topic is written",
+  "cli.check.goals.goal": "{goal}: {topics}",
   "cli.build.written": "Bundle written to {file}: {topics}, {cards}",
   "cli.build.blocked": "Bundle not written: fix the errors above and run again",
   "cli.serve.listening":

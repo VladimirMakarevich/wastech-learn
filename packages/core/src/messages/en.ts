@@ -19,6 +19,18 @@ export const en = {
     "The card is outside a topic: content/{topic}/index.md is missing or invalid",
   "finding.goal-missing":
     "The module is outside a goal: goals/{goal}/index.md is missing or invalid",
+  "finding.goal-phase-unknown":
+    "Phase {phase} is not among the goal's phases: add it to index.md or change the module's phase",
+  "finding.goal-module-duplicate":
+    "{other} has the same number or id: rename one of the two files",
+  "finding.goal-module-unlisted":
+    "The module is not linked from ## Modules in {index}: add a link to it",
+  "finding.goal-module-link-missing":
+    "{link} in ## Modules leads to no file: fix the link or add the module",
+  "finding.goal-focus-multiple":
+    "{goal} is already in focus: keep focus: true in one active goal",
+  "finding.goal-focus-inactive":
+    "focus works only in an active goal, and this one is {status}: remove it or make the goal active",
   "finding.question-words": {
     count: "count",
     one: "Question has {count} word, limit {limit} for {type}",

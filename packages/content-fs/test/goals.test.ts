@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { seededRng } from "@wastech-learn/srs";
 import { describe, expect, it } from "vitest";
@@ -133,6 +133,130 @@ describe("goals in a golden copy", () => {
       .find((goal) => goal.slug === "interview-prep")
       ?.modules.map((module) => module.title);
     expect(titles).toContain("Async");
+  }, 30_000);
+});
+
+const edit = async (
+  root: string,
+  file: string,
+  change: (text: string) => string,
+): Promise<void> => {
+  const path = join(root, file);
+  await writeFile(path, change(await readFile(path, "utf8")));
+};
+
+describe("errors between the files of a goal", () => {
+  it("are check findings with file and line, and the bundle still builds by the fallback rules", async () => {
+    const root = await goalsCopy();
+    const prep = "goals/interview-prep";
+    await edit(root, RUNTIME, (text) =>
+      text.replace("phase: core", "phase: later"),
+    );
+    await copyFile(
+      join(root, `${prep}/modules/03-defense.md`),
+      join(root, `${prep}/modules/03-mocks.md`),
+    );
+    await edit(root, `${prep}/index.md`, (text) =>
+      text.replace(
+        "- [AI systems](modules/04-ai-systems.md)",
+        "- [AI systems](modules/04-ai-systems.md)\n- [Gone](modules/09-gone.md)",
+      ),
+    );
+    await edit(root, "goals/polish-b1/index.md", (text) =>
+      text.replace("status: active", "status: active\nfocus: true"),
+    );
+    await edit(root, "goals/old-exam/index.md", (text) =>
+      text.replace("status: done", "status: done\nfocus: true"),
+    );
+
+    const result = await checkRepository(root);
+    expect(result.findings).toEqual([
+      {
+        ruleId: "goal-module-link-missing",
+        severity: "error",
+        file: `${prep}/index.md`,
+        line: 36,
+        params: { link: "modules/09-gone.md" },
+      },
+      {
+        ruleId: "goal-phase-unknown",
+        severity: "error",
+        file: RUNTIME,
+        line: 2,
+        params: { phase: "later" },
+      },
+      {
+        ruleId: "goal-module-duplicate",
+        severity: "error",
+        file: `${prep}/modules/03-mocks.md`,
+        line: 1,
+        params: { other: "03-defense.md" },
+      },
+      {
+        ruleId: "goal-module-unlisted",
+        severity: "error",
+        file: `${prep}/modules/03-mocks.md`,
+        line: 1,
+        params: { index: `${prep}/index.md` },
+      },
+      {
+        ruleId: "goal-focus-inactive",
+        severity: "warning",
+        file: "goals/old-exam/index.md",
+        line: 5,
+        params: { status: "done" },
+      },
+      {
+        ruleId: "goal-focus-multiple",
+        severity: "error",
+        file: "goals/polish-b1/index.md",
+        line: 5,
+        params: { goal: "interview-prep" },
+      },
+    ]);
+
+    const build = await buildBundle(root, BUILT_AT);
+    if (!build.ok) throw new Error("the bundle did not build");
+    const goals = build.bundle.goals ?? [];
+    expect(goals.filter((goal) => goal.focus).map((goal) => goal.slug)).toEqual(
+      ["interview-prep"],
+    );
+    expect(
+      goals
+        .find((goal) => goal.slug === "interview-prep")
+        ?.modules.map((module) => module.id),
+    ).toEqual(["foundations", "ai-systems", "defense", "mocks", "runtime"]);
+  }, 30_000);
+
+  it("report two modules with one id under different numbers", async () => {
+    const root = await goalsCopy();
+    const modules = "goals/interview-prep/modules";
+    await copyFile(join(root, RUNTIME), join(root, `${modules}/05-runtime.md`));
+    const result = await checkRepository(root);
+    expect(
+      result.findings.filter(
+        (finding) => finding.ruleId === "goal-module-duplicate",
+      ),
+    ).toEqual([
+      {
+        ruleId: "goal-module-duplicate",
+        severity: "error",
+        file: `${modules}/05-runtime.md`,
+        line: 1,
+        params: { other: "02-runtime.md" },
+      },
+    ]);
+  }, 30_000);
+
+  it("leave planned topics out of the findings and list them per followed goal", async () => {
+    const result = await checkRepository(await goalsCopy());
+    expect(result.findings).toEqual([]);
+    expect(result.plannedTopics).toEqual([
+      {
+        goal: "interview-prep",
+        topics: ["architecture/capacity-estimation", "architecture/evals"],
+      },
+    ]);
   }, 30_000);
 });
 
