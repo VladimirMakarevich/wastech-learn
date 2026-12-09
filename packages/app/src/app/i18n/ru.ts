@@ -346,6 +346,11 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
   "write.topic-not-found": "Этой темы уже нет в контенте",
   "write.nothing-to-restore":
     "Удаление уже закоммичено; файл остался в истории git",
+  "write.goal-not-found": "Этой цели уже нет в контенте",
+  "write.module-not-found": "Этого модуля уже нет в цели",
+  "write.exercise-changed":
+    "Задание тем временем изменили в файле, оно оставлено как есть. На экране - то, что в файле сейчас",
+  "write.goal-inactive": "В фокусе может быть только активная цель",
   "write.failed": "Сервер не применил изменение ({code})",
   "delete.title": "Удалить карточку?",
   "delete.permanent":
@@ -376,6 +381,25 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     many: "Скрыть {count} тем в архиве",
     other: "Скрыть {count} темы в архиве",
   },
+  "home.goal-h": "Цель в фокусе",
+  "home.goal-coverage": {
+    one: "{captured} из {count} темы",
+    few: "{captured} из {count} тем",
+    many: "{captured} из {count} тем",
+    other: "{captured} из {count} темы",
+  },
+  "home.goal-next": "дальше: {step}",
+  "home.goal-alongside": "параллельно: {step}",
+  "home.goal-capture": "захватить «{topic}»",
+  "home.goal-exercise": "задание «{text}»",
+  "home.goal-through": "по плану всё захвачено и отмечено",
+  "topic.goal-modules": {
+    one: "модуль {list}",
+    few: "модули {list}",
+    many: "модули {list}",
+    other: "модули {list}",
+  },
+  "topic.goals": "Цели с этой темой",
   "shortcut.archive": "в архив",
   "edit.action": "Править",
   "edit.section": "Править с «{section}»",

@@ -10,11 +10,13 @@ import {
   inject,
   input,
   linkedSignal,
+  signal,
   viewChild,
 } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import type { GoalExerciseMeta } from "@wastech-learn/core";
 import { AppData } from "../../data/app-data";
+import { CardActions } from "../../data/card-actions";
 import { Library } from "../../data/library";
 import { percent } from "../../format/duration";
 import { BundleHtml } from "../../html/bundle-html";
@@ -27,6 +29,8 @@ import { MemoryPoint } from "../../ui/memory-point";
 import { Toasts } from "../../ui/toast";
 import {
   coverageText,
+  exerciseBody,
+  focusAction,
   forecastText,
   goalView,
   horizonText,
@@ -41,8 +45,9 @@ import {
 
 /**
  * One goal, the Roadmap: where it stands and what comes next on top, the modules by phase with a memory
- * point per topic below, and the chosen module in a panel beside them. The screen only reads; a planned
- * topic is captured in Claude Code, so the screen hands over the command instead of capturing.
+ * point per topic below, and the chosen module in a panel beside them. Of the plan the screen changes only
+ * the ticks of the exercises and the focus, through the server; a planned topic is captured in Claude Code,
+ * so the screen hands over the command instead of capturing.
  */
 @Component({
   selector: "wl-goal",
@@ -61,6 +66,7 @@ export class Goal {
   private readonly library = inject(Library);
   protected readonly i18n = inject(I18n);
   private readonly toasts = inject(Toasts);
+  private readonly actions = inject(CardActions);
   private readonly injector = inject(Injector);
   private readonly vscode =
     viewChild<ElementRef<HTMLAnchorElement>>("moduleVscode");
@@ -135,6 +141,17 @@ export class Goal {
       : vscodeLink(root, module.file);
   });
 
+  /**
+   * The write on its way, an exercise as `<module>:<index>` or `focus`: its control waits for the answer so
+   * a second click does not race the first.
+   */
+  protected readonly pending = signal<string | null>(null);
+
+  protected readonly focusAction = computed(() => {
+    const goal = this.meta();
+    return goal === undefined ? null : focusAction(goal);
+  });
+
   /** The goal is gone from a loaded bundle: removed or renamed while the screen was open. */
   protected readonly missing = computed(
     () => this.data.bundle() !== undefined && this.meta() === undefined,
@@ -196,6 +213,51 @@ export class Goal {
         "UTC",
       ),
     });
+  }
+
+  /**
+   * Ticks or unticks one exercise, named by its place and the text on screen. Whatever the answer, the
+   * screen then reads the rebuilt content: after a refusal the box goes back to what the file says.
+   */
+  protected async toggleExercise(
+    module: ModuleView,
+    index: number,
+    exercise: GoalExerciseMeta,
+    event: Event,
+  ): Promise<void> {
+    const box = event.target as HTMLInputElement;
+    const goal = this.meta();
+    if (goal === undefined || this.pending() !== null) {
+      box.checked = exercise.done;
+      return;
+    }
+    this.pending.set(`${module.id}:${String(index)}`);
+    try {
+      const done = await this.actions.setExercise(
+        goal.slug,
+        exerciseBody(module.id, index, exercise, box.checked),
+      );
+      if (!done) box.checked = exercise.done;
+      await this.data.refreshContent();
+    } finally {
+      this.pending.set(null);
+    }
+  }
+
+  protected async setFocus(focus: boolean): Promise<void> {
+    const goal = this.meta();
+    if (goal === undefined || this.pending() !== null) return;
+    this.pending.set("focus");
+    try {
+      const done = await this.actions.setFocus(goal.slug, focus);
+      if (done)
+        this.toasts.show(
+          this.tg(focus ? "goal.focus-set-done" : "goal.focus-unset-done"),
+        );
+      await this.data.refreshContent();
+    } finally {
+      this.pending.set(null);
+    }
   }
 
   /** The app never captures: the command goes to the clipboard for Claude Code, or onto the screen if that fails. */

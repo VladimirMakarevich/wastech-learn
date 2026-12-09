@@ -62,6 +62,10 @@ const en = {
   "goal.vscode-module": "Module in VS Code",
   "goal.missing": "This goal is not in the content",
   "goal.back": "All goals",
+  "goal.focus-set": "Put in focus",
+  "goal.focus-unset": "Take out of focus",
+  "goal.focus-set-done": "In focus: new cards of its topics come first",
+  "goal.focus-unset-done": "Out of focus: new cards come in the usual order",
 } as const satisfies Record<string, Message>;
 
 export type GoalMessageKey = keyof typeof en;
@@ -130,6 +134,10 @@ const ru: Readonly<Record<GoalMessageKey, Message>> = {
   "goal.vscode-module": "Модуль в VS Code",
   "goal.missing": "Этой цели нет в контенте",
   "goal.back": "Все цели",
+  "goal.focus-set": "В фокус",
+  "goal.focus-unset": "Снять фокус",
+  "goal.focus-set-done": "Цель в фокусе: новые карточки её тем идут первыми",
+  "goal.focus-unset-done": "Фокус снят: новые карточки идут в обычном порядке",
 };
 
 const pl: Readonly<Record<GoalMessageKey, Message>> = {
@@ -196,6 +204,10 @@ const pl: Readonly<Record<GoalMessageKey, Message>> = {
   "goal.vscode-module": "Moduł w VS Code",
   "goal.missing": "Tego celu nie ma w treści",
   "goal.back": "Wszystkie cele",
+  "goal.focus-set": "Ustaw w fokusie",
+  "goal.focus-unset": "Zdejmij fokus",
+  "goal.focus-set-done": "Cel w fokusie: nowe karty jego tematów idą pierwsze",
+  "goal.focus-unset-done": "Fokus zdjęty: nowe karty idą w zwykłej kolejności",
 };
 
 export const GOAL_CATALOGS: Catalogs<GoalMessageKey> = { ru, en, pl };

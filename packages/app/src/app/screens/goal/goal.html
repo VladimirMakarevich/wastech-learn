@@ -52,6 +52,17 @@
         <summary [attr.lang]="i18n.lang()">{{ "goal.rhythm" | tg }}</summary>
         <div class="md" [wlBundleHtml]="view.goal.rhythmHtml"></div>
       </details>
+      } @if (focusAction(); as action) {
+      <button
+        class="btn sm"
+        type="button"
+        [attr.data-goal-focus]="action"
+        [attr.aria-disabled]="pending() !== null"
+        [attr.lang]="i18n.lang()"
+        (click)="setFocus(action === 'set')"
+      >
+        {{ (action === "set" ? "goal.focus-set" : "goal.focus-unset") | tg }}
+      </button>
       } @if (goalHref(); as href) {
       <a class="btn sm" data-goal-vscode [href]="href" [attr.lang]="i18n.lang()"
         >{{ "goal.vscode-goal" | tg }}</a
@@ -210,16 +221,31 @@
           >
         </h4>
         <ul class="group-body goal-exercises">
-          @for (exercise of module.exercises; track $index) {
-          <li class="g-row goal-exercise" [class.done]="exercise.done">
-            <span class="goal-exercise-mark" aria-hidden="true"
-              >{{ exercise.done ? "✓" : "" }}</span
-            >
-            <div
+          @for (exercise of module.exercises; track $index; let index = $index)
+          {
+          <li
+            class="g-row goal-exercise"
+            [class.done]="exercise.done"
+            [attr.data-exercise]="index"
+          >
+            <input
+              type="checkbox"
+              class="goal-exercise-check"
+              [id]="'exercise-' + module.id + '-' + index"
+              [attr.aria-describedby]="'exercise-state-' + module.id + '-' + index"
+              [checked]="exercise.done"
+              [attr.aria-disabled]="pending() !== null"
+              (change)="toggleExercise(module, index, exercise, $event)"
+            />
+            <label
               class="goal-exercise-text"
+              [for]="'exercise-' + module.id + '-' + index"
               [wlBundleHtml]="exercise.html"
-            ></div>
-            <small class="muted" [attr.lang]="i18n.lang()"
+            ></label>
+            <small
+              class="muted"
+              [id]="'exercise-state-' + module.id + '-' + index"
+              [attr.lang]="i18n.lang()"
               >{{ exerciseState(exercise) }}</small
             >
           </li>

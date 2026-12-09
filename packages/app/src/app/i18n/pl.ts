@@ -347,6 +347,11 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
   "write.topic-not-found": "Tego tematu nie ma już w treści",
   "write.nothing-to-restore":
     "Usunięcie jest już w commicie; plik został w historii git",
+  "write.goal-not-found": "Tego celu nie ma już w treści",
+  "write.module-not-found": "Tego modułu nie ma już w celu",
+  "write.exercise-changed":
+    "Zadanie zmieniono w międzyczasie w pliku i zostało bez zmian. Ekran pokazuje teraz to, co jest w pliku",
+  "write.goal-inactive": "W fokusie może być tylko aktywny cel",
   "write.failed": "Serwer nie zastosował zmiany ({code})",
   "delete.title": "Usunąć kartę?",
   "delete.permanent":
@@ -377,6 +382,25 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     many: "Ukryj {count} tematów w archiwum",
     other: "Ukryj {count} tematu w archiwum",
   },
+  "home.goal-h": "Cel w fokusie",
+  "home.goal-coverage": {
+    one: "{captured} z {count} tematu",
+    few: "{captured} z {count} tematów",
+    many: "{captured} z {count} tematów",
+    other: "{captured} z {count} tematu",
+  },
+  "home.goal-next": "dalej: {step}",
+  "home.goal-alongside": "równolegle: {step}",
+  "home.goal-capture": "przechwycić „{topic}”",
+  "home.goal-exercise": "zadanie „{text}”",
+  "home.goal-through": "wszystko z planu jest przechwycone i odhaczone",
+  "topic.goal-modules": {
+    one: "moduł {list}",
+    few: "moduły {list}",
+    many: "moduły {list}",
+    other: "moduły {list}",
+  },
+  "topic.goals": "Cele z tym tematem",
   "shortcut.archive": "do archiwum",
   "edit.action": "Edytuj",
   "edit.section": "Edytuj od „{section}”",

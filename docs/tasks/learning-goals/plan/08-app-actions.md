@@ -2,7 +2,7 @@
 
 [⌂ plan](index.md) · [спека](../index.md)
 
-- **Статус:** ☐
+- **Статус:** ☑
 - **Зависит от:** 06, 07
 - **Даёт:** Задания, фокус, строка на Home, бейдж на Topic
 
@@ -30,5 +30,5 @@ Vitest моделей Home и экрана цели; e2e - отметка и с�
 
 ## Приёмка фазы
 
-- [ ] AC-F13a (e2e), AC-F14, AC-F15, AC-F19c (e2e) проходят.
-- [ ] `npm run lint`, `npm test`, `npm run build` и `npm run test:e2e` зелёные.
+- [x] AC-F13a (e2e), AC-F14, AC-F15, AC-F19c (e2e) проходят.
+- [x] `npm run lint`, `npm test`, `npm run build` и `npm run test:e2e` зелёные.

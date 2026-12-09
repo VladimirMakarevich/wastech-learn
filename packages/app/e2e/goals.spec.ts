@@ -1,7 +1,50 @@
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import { contentRoot } from "./content.js";
 import { expect, test } from "./fixtures.js";
 
 const FOUNDATIONS = "goals/interview-prep/modules/01-foundations.md";
+const RUNTIME = "goals/interview-prep/modules/02-runtime.md";
+const PREP_PASSPORT = "goals/interview-prep/index.md";
+const POLISH_PASSPORT = "goals/polish-b1/index.md";
+const EXERCISE = "Walk through a bounded channel in a small console app";
+
+const read = (file: string): Promise<string> =>
+  readFile(join(contentRoot(), file), "utf8");
+
+/**
+ * Runs a scenario that writes goal files through the app and puts their text back afterwards byte for
+ * byte, so the scenarios after it see the copy as it was.
+ */
+const restoring = async (
+  files: readonly string[],
+  run: () => Promise<void>,
+): Promise<void> => {
+  const before = await Promise.all(files.map(read));
+  try {
+    await run();
+  } finally {
+    await Promise.all(
+      files.map((file, index) =>
+        writeFile(join(contentRoot(), file), before[index] ?? ""),
+      ),
+    );
+  }
+};
+
+/** Today as the server dates a tick: the calendar day in the copy's study timezone. */
+const today = async (): Promise<string> => {
+  const config = JSON.parse(await read("learn.config.json")) as {
+    timezone: string;
+  };
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: config.timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+};
 
 /** Catches `vscode://` links and clipboard writes instead of handing them to the OS. */
 const catchHandOffs = (page: Page) =>
@@ -210,5 +253,148 @@ test.describe("goals", () => {
     await expect(page.locator("[data-goal-missing]")).toBeVisible();
     await page.getByRole("link", { name: "All goals" }).click();
     await expect(page).toHaveURL(/\/goals$/);
+  });
+});
+
+test.describe("goal actions", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("wastech-learn.lang", "en");
+    });
+  });
+
+  test("an exercise is ticked with today's date and unticked again, and the screen follows without a reload", async ({
+    page,
+  }) => {
+    await restoring([RUNTIME], async () => {
+      await page.goto("/goal/interview-prep");
+      await page.locator('[data-module="runtime"]').click();
+      const panel = page.locator("[data-module-panel]");
+      await expect(panel).toHaveAttribute("data-panel-module", "runtime");
+      const row = panel.locator('[data-exercise="0"]');
+      const box = row.getByRole("checkbox", { name: EXERCISE });
+      await expect(box).not.toBeChecked();
+      await expect(row).toContainText("to do");
+
+      // From the keyboard: the box keeps the focus through the write and the rebuilt screen.
+      await box.focus();
+      await page.keyboard.press("Space");
+      const date = await today();
+      await expect
+        .poll(() => read(RUNTIME))
+        .toContain(`- [x] ${EXERCISE} (${date})`);
+      await expect(row).toContainText("done");
+      await expect(row).toHaveClass(/\bdone\b/);
+      await expect(box).toBeChecked();
+      await expect(
+        page.locator('[data-module="runtime"] .t-meta'),
+      ).toContainText("1 of 1 exercise");
+      await expect(box).toBeFocused();
+
+      // The exercise's text is its label: a click on it toggles the box.
+      await row.locator("label").click();
+      await expect.poll(() => read(RUNTIME)).toContain(`- [ ] ${EXERCISE}\n`);
+      expect(await read(RUNTIME)).not.toContain(date);
+      await expect(row).toContainText("to do");
+      await expect(box).not.toBeChecked();
+    });
+  });
+
+  test("the focus moves to another goal in one write, leaves Home without a goal line when taken off, and comes back", async ({
+    page,
+  }) => {
+    await restoring([PREP_PASSPORT, POLISH_PASSPORT], async () => {
+      await page.goto("/");
+      const line = page.locator("[data-home-goal]");
+      await expect(line).toContainText("Interview prep");
+      await expect(line.locator("[data-home-goal-meta]")).toHaveText(
+        "2 of 3 topics · next: capture “Capacity estimation”",
+      );
+
+      await page.goto("/goal/polish-b1");
+      await page.locator('[data-goal-focus="set"]').focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".toast")).toContainText("In focus");
+      await expect(page.locator('[data-goal-focus="unset"]')).toBeVisible();
+      // The same button now takes the focus back, and the keyboard is still on it.
+      await expect(page.locator('[data-goal-focus="unset"]')).toBeFocused();
+      await expect.poll(() => read(POLISH_PASSPORT)).toMatch(/^focus: true$/m);
+      expect(await read(PREP_PASSPORT)).not.toMatch(/^focus:/m);
+
+      await page.getByRole("link", { name: "Home" }).click();
+      await expect(line).toContainText("Polski B1");
+
+      await page.goto("/goal/polish-b1");
+      await page.locator('[data-goal-focus="unset"]').click();
+      await expect(page.locator('[data-goal-focus="set"]')).toBeVisible();
+      await expect.poll(() => read(POLISH_PASSPORT)).not.toMatch(/^focus:/m);
+      await page.getByRole("link", { name: "Home" }).click();
+      await expect(
+        page.locator('[data-screen="home"] section.today'),
+      ).toBeVisible();
+      await expect(line).toHaveCount(0);
+
+      await page.goto("/goal/interview-prep");
+      await page.locator('[data-goal-focus="set"]').click();
+      await expect(page.locator('[data-goal-focus="unset"]')).toBeVisible();
+      await page.getByRole("link", { name: "Home" }).click();
+      await expect(line).toContainText("Interview prep");
+    });
+  });
+
+  test("a done or an archived goal offers no focus", async ({ page }) => {
+    for (const slug of ["old-exam", "archived-plan"]) {
+      await page.goto(`/goal/${slug}`);
+      await expect(page.locator("[data-goal-steps]")).toBeVisible();
+      await expect(page.locator("[data-goal-focus]")).toHaveCount(0);
+    }
+  });
+
+  test("an exercise edited in the file after the screen opened is not ticked, and the box follows the file", async ({
+    page,
+  }) => {
+    await restoring([RUNTIME], async () => {
+      // No change notices reach the page, so it still shows the old text when it ticks.
+      await page.route("**/api/changes", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "text/event-stream",
+          body: ": held\n\n",
+        }),
+      );
+      await page.goto("/goal/interview-prep");
+      await page.locator('[data-module="runtime"]').click();
+      const row = page.locator('[data-module-panel] [data-exercise="0"]');
+      const box = row.getByRole("checkbox");
+      await expect(box).not.toBeChecked();
+      const edited = (await read(RUNTIME)).replace(
+        EXERCISE,
+        "Walk through an unbounded channel",
+      );
+      await writeFile(join(contentRoot(), RUNTIME), edited);
+      await box.click();
+      await expect(page.locator(".toast")).toContainText(
+        "edited in the file meanwhile",
+      );
+      await expect(box).not.toBeChecked();
+      expect(await read(RUNTIME)).toBe(edited);
+      await expect(row).toContainText("Walk through an unbounded channel");
+    });
+  });
+
+  test("Topic names the goals and modules it is part of, each a way to the Roadmap", async ({
+    page,
+  }) => {
+    await page.goto("/topic/architecture/backpressure");
+    const badge = page.locator('[data-topic-goal="interview-prep"]');
+    await expect(badge).toHaveText("Interview prep · modules 1, 2");
+    await expect(page.locator("[data-topic-goal]")).toHaveCount(1);
+    await badge.click();
+    await expect(page).toHaveURL(/\/goal\/interview-prep$/);
+
+    await page.goto("/topic/lang-pl/w-restauracji");
+    await expect(page.locator('[data-topic-goal="polish-b1"]')).toHaveText(
+      "Polski B1 · module 1",
+    );
   });
 });

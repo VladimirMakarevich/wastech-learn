@@ -1,4 +1,11 @@
-import { toReplayEvents } from "@wastech-learn/session";
+import type { ContentLang } from "@wastech-learn/core";
+import {
+  bundleGoalContent,
+  bundleGoalSource,
+  goalProgress,
+  toReplayEvents,
+  type GoalCoverage,
+} from "@wastech-learn/session";
 import {
   buildQueue,
   comebackDays,
@@ -25,6 +32,22 @@ export interface DomainGroup {
   readonly topics: readonly TopicRow[];
 }
 
+/** The next step of the goal in focus as Home names it: the topic's title or the exercise's plain text. */
+export type FocusStep =
+  | { readonly kind: "capture"; readonly topic: string }
+  | { readonly kind: "exercise"; readonly text: string };
+
+/** The one line about the goal in focus under the day's summary. */
+export interface FocusGoalRow {
+  readonly slug: string;
+  readonly title: string;
+  readonly lang: ContentLang;
+  readonly coverage: GoalCoverage;
+  /** The main line's step, the parallel line's when the main one is through, `null` when both are. */
+  readonly step: FocusStep | null;
+  readonly line: "main" | "parallel";
+}
+
 export interface HomeModel {
   readonly queue: Queue;
   readonly newByDomain: readonly {
@@ -39,6 +62,8 @@ export interface HomeModel {
   readonly domains: readonly DomainGroup[];
   /** Archived topics, out of the domains and the queue; Home lists them only when asked. */
   readonly archived: readonly TopicRow[];
+  /** `undefined` without a goal in focus: then Home has no goal line at all. */
+  readonly focusGoal: FocusGoalRow | undefined;
 }
 
 /**
@@ -69,6 +94,45 @@ const groupTopics = (
     archived: all.flatMap((domain) =>
       domain.rows.filter((topic) => topic.archived),
     ),
+  };
+};
+
+/**
+ * The goal in focus with its coverage and the one step that comes next, by the same rule as its Roadmap.
+ * The bundle already settled which goal holds the focus, an active one at most.
+ */
+export const focusGoalRow = (
+  snapshot: LibrarySnapshot,
+): FocusGoalRow | undefined => {
+  const goal = snapshot.bundle.goals?.find(
+    (candidate) => candidate.focus && candidate.status === "active",
+  );
+  if (goal === undefined) return undefined;
+  const progress = goalProgress(
+    bundleGoalSource(goal),
+    bundleGoalContent(snapshot.bundle),
+    snapshot.state,
+    snapshot.context.scheduler,
+    snapshot.context.config,
+    snapshot.now,
+  );
+  const { main, parallel } = progress.steps;
+  const next = main ?? parallel;
+  let step: FocusStep | null = null;
+  if (next?.kind === "exercise") step = { kind: "exercise", text: next.plain };
+  else if (next?.kind === "capture") {
+    const title = goal.modules
+      .find((module) => module.id === next.module)
+      ?.topics.find((topic) => topic.path === next.topic)?.title;
+    step = { kind: "capture", topic: title ?? next.topic };
+  }
+  return {
+    slug: goal.slug,
+    title: goal.title,
+    lang: goal.lang,
+    coverage: progress.coverage,
+    step,
+    line: main === null && parallel !== null ? "parallel" : "main",
   };
 };
 
@@ -143,5 +207,6 @@ export const homeModel = (snapshot: LibrarySnapshot): HomeModel => {
         },
       ];
     }),
+    focusGoal: focusGoalRow(snapshot),
   };
 };

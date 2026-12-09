@@ -1,5 +1,6 @@
 import type {
   ContentLang,
+  GoalExerciseBody,
   GoalExerciseMeta,
   GoalMeta,
   GoalStatus,
@@ -235,6 +236,26 @@ export const selectedModule = (
     view.modules[0]
   );
 };
+
+/**
+ * What the focus button offers: an active goal can take the focus, the goal holding it can give it back,
+ * and any other goal offers nothing, since the server refuses focus on a goal that is not active.
+ */
+export const focusAction = (goal: GoalMeta): "set" | "unset" | null => {
+  if (goal.focus) return "unset";
+  return goal.status === "active" ? "set" : null;
+};
+
+/**
+ * The address of a tick: the module, the exercise's place among the module's exercises and the Markdown
+ * the screen was built from, so an exercise edited in the file meanwhile is refused instead of guessed.
+ */
+export const exerciseBody = (
+  module: string,
+  index: number,
+  exercise: GoalExerciseMeta,
+  done: boolean,
+): GoalExerciseBody => ({ module, index, text: exercise.text, done });
 
 /** The module one step up or down the list from the current one, staying put at either end. */
 export const moveSelection = (

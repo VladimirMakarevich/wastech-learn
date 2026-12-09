@@ -154,16 +154,27 @@
   align-items: baseline;
 }
 
-.goal-exercise-mark {
+/* The rubric's checkbox: one size and tint for every box the learner ticks. */
+.goal-exercise-check {
   flex: none;
-  width: 14px;
-  color: var(--body);
-  font-weight: 700;
+  align-self: flex-start;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--primary);
 }
 
 .goal-exercise-text {
   flex: 1;
   min-width: 0;
+  cursor: pointer;
+}
+
+/* The controls stay focusable while a write is on its way, so the keyboard keeps its place; they only look
+   paused. */
+.goal [aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .goal-exercise-text > p {

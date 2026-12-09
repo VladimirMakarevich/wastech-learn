@@ -1609,6 +1609,20 @@ body[data-view="cards"] .topbar-right {
   gap: 8px;
 }
 
+.topic-goals {
+  gap: 8px;
+}
+
+/* A chip that leads somewhere: the link tint, and a firmer fill under the pointer instead of an underline. */
+a.chip {
+  color: var(--primary-ink);
+}
+
+a.chip:hover {
+  background: var(--fill-strong);
+  text-decoration: none;
+}
+
 .topic-tags .muted {
   font-size: 13px;
 }

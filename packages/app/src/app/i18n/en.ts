@@ -338,6 +338,11 @@ export const en = {
   "write.topic-not-found": "This topic is no longer in the content",
   "write.nothing-to-restore":
     "The deletion is already committed; git history keeps the file",
+  "write.goal-not-found": "This goal is no longer in the content",
+  "write.module-not-found": "This module is no longer in the goal",
+  "write.exercise-changed":
+    "The exercise was edited in the file meanwhile and was left as it is. The screen now shows the file",
+  "write.goal-inactive": "Only an active goal can be in focus",
   "write.failed": "The server did not apply the change ({code})",
   "delete.title": "Delete the card?",
   "delete.permanent":
@@ -365,6 +370,21 @@ export const en = {
     one: "Hide {count} archived topic",
     other: "Hide {count} archived topics",
   },
+  "home.goal-h": "Goal in focus",
+  "home.goal-coverage": {
+    one: "{captured} of {count} topic",
+    other: "{captured} of {count} topics",
+  },
+  "home.goal-next": "next: {step}",
+  "home.goal-alongside": "alongside: {step}",
+  "home.goal-capture": "capture “{topic}”",
+  "home.goal-exercise": "exercise “{text}”",
+  "home.goal-through": "everything in the plan is captured and ticked",
+  "topic.goal-modules": {
+    one: "module {list}",
+    other: "modules {list}",
+  },
+  "topic.goals": "Goals with this topic",
   "shortcut.archive": "archive",
   "edit.action": "Edit",
   "edit.section": "Edit from “{section}”",
