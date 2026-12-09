@@ -70,6 +70,7 @@
 | [data-flows.md](architecture/data-flows.md) | Sequence-диаграммы ключевых потоков |
 | [sync.md](architecture/sync.md) | Синхронизация устройств |
 | [screens.md](ux/screens.md) | Экраны и wireframes |
+| [goal-screens.md](ux/goal-screens.md) | Экраны «Цели» и Roadmap |
 | [interaction.md](ux/interaction.md) | Горячие клавиши, тексты, i18n, a11y |
 
 ## Решения, исследования, планы

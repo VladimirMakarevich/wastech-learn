@@ -1495,6 +1495,12 @@ body[data-view="cards"] .topbar-right {
   border-top: 1px solid var(--border);
 }
 
+/* A row without the memory strip and the due count (the goal in focus on Home) still ends in the same
+   column, so every chevron in the list lines up. The icon element itself is display: contents. */
+.t-row > wl-icon:last-child > svg {
+  grid-column: -2;
+}
+
 .t-row:hover {
   background: var(--fill);
   text-decoration: none;
@@ -2465,7 +2471,7 @@ table.list tr:last-child td {
     white-space: nowrap;
   }
 
-  /* Six tabs share 360 px: a long ru or pl label is cut with an ellipsis instead of running into the next. */
+  /* A label longer than its column is cut with an ellipsis instead of running into the next. */
   .nav-label {
     max-width: 100%;
     overflow: hidden;
@@ -2523,6 +2529,19 @@ table.list tr:last-child td {
   .prefs-link .ico {
     width: 20px;
     height: 20px;
+  }
+
+  /* At phone width the header row holds the mark, language, theme, settings and refresh; the name stays
+     for screen readers only, or the row runs wider than the screen. */
+  @media (width <= 480px) {
+    .brand > span:not(.brand-mark) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .ghost-btn .label,

@@ -140,6 +140,12 @@
   color: var(--ink);
 }
 
+/* A planned topic keeps its title on one line and lets the copy button drop below it, rather than squeezing
+   the title into a column beside a long label. */
+.panel-topic {
+  flex-wrap: wrap;
+}
+
 .panel-topic .btn {
   flex: none;
 }
@@ -203,9 +209,5 @@
 
   .module-memory {
     min-width: 0;
-  }
-
-  .panel-topic {
-    flex-wrap: wrap;
   }
 }

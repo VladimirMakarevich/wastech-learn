@@ -54,6 +54,10 @@ sequenceDiagram
 
 Последовательность описана в [tutor-and-grading.md](../ai/tutor-and-grading.md#квиз-в-чате-learn-quiz). MCP-сервер сам делает replay журнала в памяти, `record_review` пишет в файл writer `mcp`.
 
+## Цели в чате (J-10)
+
+Skill `learn-goal` начинает с `goal_status` (прогресс считает `goalProgress` из `session` над моделью и replay в памяти), затем `save_goal` с `dryRun`, после согласия - запись: `content-fs` (`saveGoal`) сливает вход с паспортом и модулями, проверяет оба уровня до записи и пишет группу файлов одной транзакцией; `focus: true` снимает фокус других паспортов в той же транзакции. `create_topic` с `goal` и `module` пишет тему и добавляет её путь в модуль одной записью, модуль идёт в проверку как побочный файл. Квиз со `scope` `goal` или `module` сужает очередь квиза до тем области (`goalScopeTopics` из `session`), `mark_exercise` ставит флажок задания только после самого задания и согласия пользователя ([mcp-tools](../ai/mcp-tools.md), [ADR-0018](../adr/0018-learning-goals.md)).
+
 ## Изменение файлов и пересборка
 
 ```mermaid
