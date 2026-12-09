@@ -58,7 +58,7 @@ npm ci
 npm run build
 ```
 
-Предупреждения на этом шаге ожидаемы и ничего не требуют: `npm warn install-scripts …` (одобрять ничего не нужно, сборка работает без этих скриптов), `low severity vulnerabilities` от `npm audit` и `bundle initial exceeded maximum budget` от сборки приложения. Линтеры, тесты и e2e нужны только для разработки фреймворка - в [README](../README.md#разработка).
+Предупреждения на этом шаге ожидаемы и ничего не требуют: `npm warn install-scripts …` (одобрять ничего не нужно, сборка работает без этих скриптов) и `low severity vulnerabilities` от `npm audit`. Линтеры, тесты и e2e нужны только для разработки фреймворка - в [README](../README.md#разработка).
 
 ## 3а. Новый контент-репозиторий
 
