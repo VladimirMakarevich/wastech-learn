@@ -80,6 +80,9 @@ export class AppData {
   });
   // Two loads can overlap (a reconnect and an announced change); only the latest may set the log.
   private loadGeneration = 0;
+  // A screen's own refresh after a write and the announced change race the same way; an older answer
+  // must not put back the bundle a newer one replaced.
+  private contentGeneration = 0;
 
   constructor() {
     this.changes.onConnection((open) => {
@@ -134,13 +137,16 @@ export class AppData {
   }
 
   private async loadContent(): Promise<void> {
+    const generation = ++this.contentGeneration;
     try {
       const [status, answer] = await Promise.all([
         this.api.status(),
         this.api.bundle(this.etag),
       ]);
+      if (generation !== this.contentGeneration) return;
       this.status.set(status);
       await this.ensureScheduler(status);
+      if (generation !== this.contentGeneration) return;
       this.buildFailure.set(
         status.build.ok
           ? null
