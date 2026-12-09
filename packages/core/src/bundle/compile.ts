@@ -154,6 +154,7 @@ const goalModuleMeta = (
   }),
   exercises: module.exercises.map((exercise) => ({
     text: exercise.text,
+    plain: exercise.plain,
     html: renderer.render(exercise.text, module.file),
     done: exercise.done,
     doneOn: exercise.doneOn ?? null,

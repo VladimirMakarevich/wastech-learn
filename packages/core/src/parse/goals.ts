@@ -1,4 +1,5 @@
 import type { List } from "mdast";
+import { toString } from "mdast-util-to-string";
 import type { Finding } from "../finding.js";
 import { compareSlugs } from "../goal-fallbacks.js";
 import type { Goal, GoalExercise, GoalModule, GoalTopicRef } from "../model.js";
@@ -40,6 +41,8 @@ export interface ExerciseItem {
   readonly line: number;
   /** The text without the checkbox and, when done, without the date. */
   readonly text: string;
+  /** The text as a reader sees it, without Markdown marks: for a step line that is not rendered. */
+  readonly plain: string;
   readonly doneOn: string | undefined;
 }
 
@@ -70,6 +73,7 @@ export const exerciseItems = (markdown: string): ExerciseItem[] => {
       // The date is part of the mark, not of the exercise: unticking removes it, and the text a writer
       // compares stays the same either way.
       const date = item.checked ? DONE_ON.exec(source) : null;
+      const text = date === null ? source : source.slice(0, date.index);
       return [
         {
           done: item.checked,
@@ -77,7 +81,8 @@ export const exerciseItems = (markdown: string): ExerciseItem[] => {
           textStart,
           textEnd,
           line,
-          text: date === null ? source : source.slice(0, date.index),
+          text,
+          plain: toString(parseMarkdown(text)).replace(/\s+/g, " ").trim(),
           doneOn: date?.[1],
         },
       ];
@@ -91,6 +96,7 @@ export const readExercises = (section: Section | undefined): GoalExercise[] =>
     ? []
     : exerciseItems(section.markdown).map((item) => ({
         text: item.text,
+        plain: item.plain,
         done: item.done,
         doneOn: item.doneOn,
         line: section.contentLine + item.line - 1,

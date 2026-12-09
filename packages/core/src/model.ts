@@ -67,6 +67,8 @@ export interface GoalTopicRef {
 export interface GoalExercise {
   /** The item's Markdown without the checkbox and, when done, without the date. */
   readonly text: string;
+  /** The text without Markdown marks, for a line that shows it unrendered. */
+  readonly plain: string;
   readonly done: boolean;
   /** `YYYY-MM-DD` written after a done item; an item ticked by hand may have none. */
   readonly doneOn: string | undefined;

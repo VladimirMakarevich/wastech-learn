@@ -34,7 +34,7 @@ const module = (
   phase,
   status,
   topics,
-  exercises: exercises.map(([text, done]) => ({ text, done })),
+  exercises: exercises.map(([text, done]) => ({ text, plain: text, done })),
 });
 
 /** `fixtures/goals/interview-prep`, written out: session tests never read files. */
@@ -333,6 +333,7 @@ describe("goal steps", () => {
         module: "defense",
         index: 0,
         text: "Mock interview: defend the design of a rate limiter",
+        plain: "Mock interview: defend the design of a rate limiter",
       },
     });
   });
@@ -344,6 +345,7 @@ describe("goal steps", () => {
       module: "runtime",
       index: 0,
       text: "Walk through a bounded channel in a small console app",
+      plain: "Walk through a bounded channel in a small console app",
     });
     const done = progressOf(ticked(PREP, "runtime"), content).steps;
     // The draft module's planned topic and exercise are never a step.
@@ -373,6 +375,7 @@ describe("goal steps", () => {
       module: "extra",
       index: 0,
       text: "Read a postmortem",
+      plain: "Read a postmortem",
     });
   });
 });

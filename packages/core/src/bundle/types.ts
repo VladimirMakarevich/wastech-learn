@@ -91,6 +91,8 @@ export interface GoalTopicMeta {
 export interface GoalExerciseMeta {
   /** The Markdown a writer compares before it ticks the item, so an edit made meanwhile is not overwritten. */
   readonly text: string;
+  /** The text without Markdown marks, for a line that shows it unrendered, such as a step. */
+  readonly plain: string;
   readonly html: string;
   readonly done: boolean;
   readonly doneOn: string | null;

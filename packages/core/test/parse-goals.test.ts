@@ -179,14 +179,27 @@ describe("parsing goals", () => {
       ],
     ]);
     expect(model.goals[0]?.modules[0]?.exercises).toEqual([
-      { text: "Draw the `buffer`", done: true, doneOn: "2026-12-01", line: 15 },
+      {
+        text: "Draw the `buffer`",
+        plain: "Draw the buffer",
+        done: true,
+        doneOn: "2026-12-01",
+        line: 15,
+      },
       {
         text: "Explain it (2026-12-02)",
+        plain: "Explain it (2026-12-02)",
         done: false,
         doneOn: undefined,
         line: 16,
       },
-      { text: "Ticked by hand", done: true, doneOn: undefined, line: 17 },
+      {
+        text: "Ticked by hand",
+        plain: "Ticked by hand",
+        done: true,
+        doneOn: undefined,
+        line: 17,
+      },
     ]);
   });
 
@@ -287,6 +300,7 @@ describe("compiling goals into the bundle", () => {
       exercises: [
         {
           text: "Draw the buffer",
+          plain: "Draw the buffer",
           html: "<p>Draw the buffer</p>",
           done: true,
           doneOn: "2026-12-03",

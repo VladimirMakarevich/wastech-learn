@@ -23,6 +23,8 @@ export interface GoalModuleSource {
   readonly topics: readonly string[];
   readonly exercises: readonly {
     readonly text: string;
+    /** The text without Markdown marks, for a step line. */
+    readonly plain: string;
     readonly done: boolean;
   }[];
 }
@@ -109,6 +111,8 @@ export type GoalStep =
       /** 0-based position among the module's exercises: with the text, the address a writer checks. */
       readonly index: number;
       readonly text: string;
+      /** The same text without Markdown marks, for a step line that is not rendered. */
+      readonly plain: string;
     };
 
 export interface GoalSteps {
@@ -146,6 +150,7 @@ export const toGoalSource = (goal: Goal): GoalSource => {
       topics: module.topics.map((topic) => topic.path),
       exercises: module.exercises.map((exercise) => ({
         text: exercise.text,
+        plain: exercise.plain,
         done: exercise.done,
       })),
     })),
@@ -369,6 +374,7 @@ export const goalProgress = (
           module: module.id,
           index,
           text: exercise.text,
+          plain: exercise.plain,
         };
     }
     return null;
