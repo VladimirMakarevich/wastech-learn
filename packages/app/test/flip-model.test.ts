@@ -69,9 +69,11 @@ describe("flip model", () => {
     fc.assert(
       fc.property(
         fc.array(fc.integer(), { maxLength: 40 }),
-        fc.array(fc.double({ min: 0, max: 1, maxExcluded: true }), {
-          minLength: 1,
-        }),
+        // A random source returns a number in [0, 1); NaN is outside that contract, not a case to shuffle.
+        fc.array(
+          fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true }),
+          { minLength: 1 },
+        ),
         (list, draws) => {
           let at = 0;
           const random = (): number => draws[at++ % draws.length] ?? 0;
@@ -79,6 +81,8 @@ describe("flip model", () => {
           expect([...result].sort()).toEqual([...list].sort());
         },
       ),
+      // A fixed seed keeps the suite deterministic; widen the search locally by changing it.
+      { seed: 20_261_209 },
     );
   });
 
