@@ -9,6 +9,7 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   bury,
+  deckFromBundle,
   isChanged,
   previewCurrent,
   previewIntervals,
@@ -20,6 +21,7 @@ import {
   suspend,
   undo,
   unsuspendEvent,
+  type SessionMode,
   type SessionState,
 } from "../src/index.js";
 import {
@@ -32,6 +34,8 @@ import {
   contextOf,
   deckOf,
   pastReview,
+  card,
+  topic,
   ulid,
 } from "./fixtures.js";
 
@@ -556,5 +560,154 @@ describe("snapshot after a frozen-time session", () => {
         retrievabilityAt(context.scheduler, expected, later),
       );
     }
+  });
+});
+
+describe("a session over a module or a goal", () => {
+  // One new card a day per domain: the one a scoped session introduces is the one the main queue loses.
+  const config = {
+    ...CONFIG,
+    limits: { ...CONFIG.limits, default: { newPerDay: 1, reviewsPerDay: 150 } },
+  };
+  const RUNTIME = ["dotnet/async-await", "architecture/backpressure"];
+  const deck = deckOf([
+    { id: "a0000001", topic: "dotnet/async-await", domain: "dotnet" },
+    { id: "a0000002", topic: "dotnet/async-await", domain: "dotnet" },
+    { id: "b0000001", topic: "architecture/backpressure" },
+    { id: "b0000002", topic: "architecture/backpressure" },
+    { id: "x0000001", topic: "architecture/other" },
+    { id: "x0000002", topic: "architecture/other" },
+    { id: "p0000001", topic: "lang-pl/words", domain: "lang-pl" },
+    { id: "p0000002", topic: "lang-pl/words", domain: "lang-pl" },
+  ]);
+  const events = reviewedLog(["a0000001", "b0000001", "x0000001", "p0000001"]);
+  const inRuntime = (item: string): boolean => /^[ab]/.test(item);
+
+  it("asks only the entries of its topics, in the order of the whole day's queue", async () => {
+    const context = await contextOf(config);
+    const full = startSession(context, {
+      deck,
+      events,
+      mode: { kind: "full" },
+      now: NOW,
+    });
+    const scoped = startSession(context, {
+      deck,
+      events,
+      mode: { kind: "full", scope: RUNTIME },
+      now: NOW,
+    });
+    expect(items(scoped)).toEqual(items(full).filter(inRuntime));
+    expect(items(scoped)).toEqual([
+      "b0000001:main",
+      "a0000001:main",
+      "a0000002:main",
+      "b0000002:main",
+    ]);
+  });
+
+  it("leaves the main queue as it was, without what it answered, within the same limits", async () => {
+    const context = await contextOf(config);
+    const before = startSession(context, {
+      deck,
+      events,
+      mode: { kind: "full" },
+      now: NOW,
+    });
+    let state = startSession(context, {
+      deck,
+      events,
+      mode: { kind: "full", scope: RUNTIME },
+      now: NOW,
+    });
+    const written: ReviewEvent[] = [...events];
+    while (state.current !== undefined) {
+      const step = rate(context, state, { rating: 4 }, later(MINUTE));
+      state = step.state;
+      written.push(...step.events);
+    }
+    expect(written.slice(events.length).every((e) => e.writer === "web")).toBe(
+      true,
+    );
+    const after = startSession(context, {
+      deck,
+      events: written,
+      mode: { kind: "full" },
+      now: later(2 * MINUTE),
+    });
+    // Reviews interleave the domains that still have some, so only their set is compared.
+    const split = (state: SessionState) => {
+      const entries = [
+        ...(state.current === undefined ? [] : [state.current]),
+        ...state.queue,
+      ].filter((entry) => !inRuntime(entry.item));
+      return {
+        reviews: entries
+          .filter((entry) => entry.kind !== "new")
+          .map((entry) => entry.item)
+          .sort(),
+        fresh: entries
+          .filter((entry) => entry.kind === "new")
+          .map((entry) => entry.item),
+      };
+    };
+    expect(items(after).some(inRuntime)).toBe(false);
+    expect(split(after)).toEqual(split(before));
+    expect(split(after)).toEqual({
+      reviews: ["p0000001:main", "x0000001:main"],
+      fresh: ["p0000002:main"],
+    });
+  });
+
+  it("takes a scope only with the whole day's queue", () => {
+    const minutes: SessionMode = {
+      kind: "minutes",
+      minutes: 5,
+      // @ts-expect-error: the time cut runs before narrowing, so a scoped "5 minutes" could come back empty.
+      scope: RUNTIME,
+    };
+    expect(minutes.kind).toBe("minutes");
+  });
+
+  it("keeps its scope when the deck is rebuilt and takes in a card added to one of its topics", async () => {
+    // Decks built the way the app builds them, so the added card takes its real place in the order.
+    const context = await contextOf();
+    const topics = [
+      topic("dotnet/async-await", "2026-11-20"),
+      topic("architecture/backpressure", "2026-11-10"),
+      topic("architecture/other", "2026-11-25"),
+    ];
+    const cards = [
+      card("a0000001", "dotnet/async-await", "2026-11-20"),
+      card("a0000002", "dotnet/async-await", "2026-11-21"),
+      card("b0000001", "architecture/backpressure", "2026-11-10"),
+      card("x0000001", "architecture/other", "2026-11-25"),
+    ];
+    const start = deckFromBundle({ topics, cards });
+    const state = startSession(context, {
+      deck: start,
+      events,
+      mode: { kind: "full", scope: RUNTIME },
+      now: NOW,
+    });
+    expect(items(state)).not.toContain("a0000003:main");
+    const rebuilt = deckFromBundle({
+      topics,
+      cards: [
+        ...cards,
+        card("a0000003", "dotnet/async-await", "2026-11-26"),
+        card("x0000003", "architecture/other", "2026-11-26"),
+      ],
+    });
+    const next = refresh(
+      context,
+      state,
+      { deck: rebuilt, events },
+      later(1000),
+    );
+    expect(next.scope).toEqual(RUNTIME);
+    expect(items(next)).toContain("a0000003:main");
+    expect(items(next).every(inRuntime)).toBe(true);
+    expect(next.current?.item).toBe(state.current?.item);
   });
 });

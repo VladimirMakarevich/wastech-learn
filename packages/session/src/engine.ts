@@ -27,10 +27,18 @@ import {
 } from "./log.js";
 import { previewIntervals, type IntervalPreview } from "./preview.js";
 
-/** "5 minutes" (any length) takes no new cards and stops when time is up; "full" is the whole day's queue. */
+/**
+ * "5 minutes" (any length) takes no new cards and stops when time is up; "full" is the whole day's queue,
+ * or its part in the topics of a module or a goal. Only "full" takes a scope: the time cut runs over the
+ * whole queue before narrowing, so a scoped "5 minutes" could come back empty.
+ */
 export type SessionMode =
   | { readonly kind: "minutes"; readonly minutes: number }
-  | { readonly kind: "full" };
+  | {
+      readonly kind: "full";
+      /** Topic paths to narrow the day's queue to, as `goalScopeTopics` gives them; leave out for the whole day. */
+      readonly scope?: readonly string[] | undefined;
+    };
 
 export interface SessionContext extends ReplayContext {
   readonly origin: EventOrigin;
@@ -70,6 +78,11 @@ export interface SessionState {
   /** Cards hidden until the session ends; nothing is written for them. */
   readonly buried: ReadonlySet<string>;
   readonly answers: readonly SessionAnswer[];
+  /**
+   * Topic paths of a session over a module or a goal, from its mode; `undefined` for the whole day. Paths
+   * rather than card ids, so the scope survives a rebuilt deck and takes in a card added to one of its topics.
+   */
+  readonly scope: readonly string[] | undefined;
 }
 
 export interface Transition {
@@ -139,7 +152,21 @@ const queueMode = (state: SessionState, now: Date): QueueMode => {
   };
 };
 
-/** The day's queue from the replayed state, without what is on screen or waiting as a learning step. */
+const inScope = (
+  scope: ReadonlySet<string>,
+  deck: SessionDeck,
+  cardId: string,
+): boolean => {
+  const topic = deck.topicOf.get(cardId);
+  return topic !== undefined && scope.has(topic);
+};
+
+/**
+ * The day's queue from the replayed state, without what is on screen or waiting as a learning step. A
+ * scoped session takes the entries of its topics from the whole day's queue, in its order: limits, the
+ * backlog pause and sibling burial are per domain and per day, as in the chat quiz, so the main queue
+ * after the session is the one it would have been.
+ */
 const dayQueue = (
   context: SessionContext,
   state: SessionState,
@@ -149,6 +176,7 @@ const dayQueue = (
     ...(state.current === undefined ? [] : [state.current.item]),
     ...state.pending.map((step) => step.entry.item),
   ]);
+  const scope = state.scope === undefined ? undefined : new Set(state.scope);
   const estimates = estimateDurations(
     prepareEvents(state.log.events),
     state.deck.cards,
@@ -157,7 +185,10 @@ const dayQueue = (
     mode: queueMode(state, now),
     estimates,
   }).entries.filter(
-    (entry) => !taken.has(entry.item) && isAskable(state, entry.item),
+    (entry) =>
+      !taken.has(entry.item) &&
+      isAskable(state, entry.item) &&
+      (scope === undefined || inScope(scope, state.deck, entry.cardId)),
   );
 };
 
@@ -183,6 +214,7 @@ export const startSession = (
     pending: [],
     buried: new Set(),
     answers: [],
+    scope: start.mode.kind === "full" ? start.mode.scope : undefined,
   };
   return advance(
     { ...state, queue: dayQueue(context, state, start.now) },

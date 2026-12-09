@@ -2,7 +2,7 @@
 
 [⌂ plan](index.md) · [спека](../index.md)
 
-- **Статус:** ☐
+- **Статус:** ☑
 - **Зависит от:** 04
 - **Даёт:** `ordered()` с фокусом, `scope` в состоянии сессии
 
@@ -32,5 +32,5 @@ Replay и состояние items не зависят от порядка ка�
 
 ## Приёмка фазы
 
-- [ ] AC-F17a (unit), AC-F17b, AC-F19a, AC-F19b проходят.
-- [ ] `npm run lint` и `npm test` зелёные.
+- [x] AC-F17a (unit), AC-F17b, AC-F19a, AC-F19b проходят.
+- [x] `npm run lint` и `npm test` зелёные.
