@@ -11,6 +11,8 @@ const ROUTES = [
   "/",
   "/review?mode=all",
   "/topic/architecture/backpressure",
+  "/goals",
+  "/goal/interview-prep",
   "/browser",
   "/stats",
   "/settings",

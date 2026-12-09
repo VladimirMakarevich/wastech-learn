@@ -59,9 +59,16 @@ test.describe("settings", () => {
     await page.evaluate(() => Object.assign(window, { stillHere: true }));
     const nav = page.locator("nav .nav-item");
     const expected = {
-      RU: ["Главная", "Повторение", "Карточки", "Статистика", "Настройки"],
-      EN: ["Home", "Review", "Cards", "Statistics", "Settings"],
-      PL: ["Start", "Powtórka", "Karty", "Statystyki", "Ustawienia"],
+      RU: [
+        "Главная",
+        "Повторение",
+        "Цели",
+        "Карточки",
+        "Статистика",
+        "Настройки",
+      ],
+      EN: ["Home", "Review", "Goals", "Cards", "Statistics", "Settings"],
+      PL: ["Start", "Powtórka", "Cele", "Karty", "Statystyki", "Ustawienia"],
     } as const;
     for (const lang of ["RU", "EN", "PL"] as const) {
       await page

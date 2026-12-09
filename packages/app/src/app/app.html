@@ -12,7 +12,9 @@
       [routerLinkActiveOptions]="{ exact: item.path === '/' }"
       ariaCurrentWhenActive="page"
     >
-      <wl-icon [name]="item.icon" />{{ item.label | t }}
+      <wl-icon [name]="item.icon" /><span class="nav-label"
+        >{{ item.label | t }}</span
+      >
     </a>
     }
   </nav>

@@ -1,0 +1,200 @@
+.goal-head {
+  margin-bottom: 24px;
+}
+
+.goal-head h2 {
+  margin: 6px 0;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.goal-tags:empty {
+  display: none;
+}
+
+.goal-facts,
+.goal-forecast {
+  margin: 0;
+  color: var(--body);
+}
+
+.goal-forecast {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.goal-steps {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.goal-steps li + li {
+  margin-top: 2px;
+  color: var(--body);
+  font-weight: 500;
+}
+
+.goal-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 16px;
+  margin-top: 14px;
+}
+
+.goal-notes details {
+  max-width: 72ch;
+}
+
+.goal-notes details[open] {
+  flex-basis: 100%;
+}
+
+.goal-notes summary {
+  cursor: pointer;
+  color: var(--primary-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.goal-notes details .md {
+  margin-top: 6px;
+  color: var(--body);
+}
+
+/* The modules take the room, the chosen one sits in a panel beside them as the topic's cards do. */
+.goal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.goal-phases .glist:first-child {
+  margin-top: 0;
+}
+
+.module-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  gap: 8px 16px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  transition: background 0.18s var(--ease-out);
+}
+
+.module-row + .module-row {
+  border-top: 1px solid var(--border);
+}
+
+.module-row:hover {
+  background: var(--fill);
+}
+
+.module-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.module-row.selected {
+  background: var(--primary-weak);
+}
+
+.module-row.draft .t-title,
+.module-row.draft .memstrip {
+  opacity: 0.6;
+}
+
+.module-no {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.module-memory {
+  min-width: 72px;
+  font-size: 13.5px;
+  color: var(--body);
+  text-align: right;
+}
+
+.goal-panel .panel-no {
+  margin: 0;
+  font-size: 13px;
+}
+
+.goal-panel .panel-title {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.panel-topic .btn {
+  flex: none;
+}
+
+.goal-exercises {
+  padding: 0;
+  list-style: none;
+}
+
+.goal-exercise {
+  justify-content: flex-start;
+  align-items: baseline;
+}
+
+.goal-exercise-mark {
+  flex: none;
+  width: 14px;
+  color: var(--body);
+  font-weight: 700;
+}
+
+.goal-exercise-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.goal-exercise-text > p {
+  margin: 0;
+}
+
+.goal-exercise small {
+  flex: none;
+}
+
+@media (width <= 1180px) {
+  .goal-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 760px) {
+  .module-row {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+  }
+
+  .module-row .memstrip {
+    grid-column: 2;
+    flex-wrap: wrap;
+  }
+
+  .module-memory {
+    min-width: 0;
+  }
+
+  .panel-topic {
+    flex-wrap: wrap;
+  }
+}

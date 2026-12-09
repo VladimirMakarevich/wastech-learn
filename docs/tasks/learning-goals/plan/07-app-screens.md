@@ -2,7 +2,7 @@
 
 [⌂ plan](index.md) · [спека](../index.md)
 
-- **Статус:** ☐
+- **Статус:** ☑
 - **Зависит от:** 04
 - **Даёт:** Список целей и экран цели только для чтения
 
@@ -33,5 +33,5 @@ Vitest модели (группы, черновики, выбор, шаги, т�
 
 ## Приёмка фазы
 
-- [ ] AC-F10, AC-F11, AC-F12 проходят.
-- [ ] `npm run lint`, `npm test`, `npm run build` и `npm run test:e2e` зелёные.
+- [x] AC-F10, AC-F11, AC-F12 проходят.
+- [x] `npm run lint`, `npm test`, `npm run build` и `npm run test:e2e` зелёные.

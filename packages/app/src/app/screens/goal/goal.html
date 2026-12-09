@@ -1,0 +1,253 @@
+<div class="screen goal" data-screen="goal">
+  @if (view(); as view) {
+  <header class="goal-head" [attr.lang]="view.goal.lang">
+    <div class="row goal-tags">
+      @if (view.goal.focus) {
+      <span class="chip" [attr.lang]="i18n.lang()"
+        >{{ "goals.focus" | tg }}</span
+      >
+      } @switch (view.goal.status) { @case ("draft") {
+      <span class="chip" [attr.lang]="i18n.lang()"
+        >{{ "goal.draft" | tg }}</span
+      >
+      } @case ("done") {
+      <span class="chip" [attr.lang]="i18n.lang()"
+        >{{ "goals.status.done" | tg }}</span
+      >
+      } @case ("archived") {
+      <span class="chip" [attr.lang]="i18n.lang()"
+        >{{ "goals.status.archived" | tg }}</span
+      >
+      } }
+    </div>
+    <h2>{{ view.goal.title }}</h2>
+    <p class="goal-facts tnum" [attr.lang]="i18n.lang()" data-goal-facts>
+      {{ facts() }}
+    </p>
+    @if (forecast(); as forecast) {
+    <p class="goal-forecast tnum" [attr.lang]="i18n.lang()" data-goal-forecast>
+      {{ forecast }}
+    </p>
+    }
+    <ul class="goal-steps" data-goal-steps [attr.lang]="i18n.lang()">
+      @for (line of steps(); track $index) {
+      <li>{{ line }}</li>
+      }
+    </ul>
+    <div class="goal-notes">
+      @if (view.goal.whyHtml !== "") {
+      <details data-goal-note="why">
+        <summary [attr.lang]="i18n.lang()">{{ "goal.why" | tg }}</summary>
+        <div class="md" [wlBundleHtml]="view.goal.whyHtml"></div>
+      </details>
+      } @if (view.goal.readyWhenHtml !== "") {
+      <details data-goal-note="ready-when">
+        <summary [attr.lang]="i18n.lang()">
+          {{ "goal.ready-when" | tg }}
+        </summary>
+        <div class="md" [wlBundleHtml]="view.goal.readyWhenHtml"></div>
+      </details>
+      } @if (view.goal.rhythmHtml !== "") {
+      <details data-goal-note="rhythm">
+        <summary [attr.lang]="i18n.lang()">{{ "goal.rhythm" | tg }}</summary>
+        <div class="md" [wlBundleHtml]="view.goal.rhythmHtml"></div>
+      </details>
+      } @if (goalHref(); as href) {
+      <a class="btn sm" data-goal-vscode [href]="href" [attr.lang]="i18n.lang()"
+        >{{ "goal.vscode-goal" | tg }}</a
+      >
+      }
+    </div>
+  </header>
+  <div class="goal-layout">
+    <div
+      class="goal-phases"
+      role="group"
+      [attr.aria-label]="'goal.modules' | tg"
+      [attr.lang]="view.goal.lang"
+    >
+      @for (phase of view.phases; track phase.id) {
+      <section class="glist" [attr.data-phase]="phase.id ?? ''">
+        <h3 class="group-h">
+          <span
+            >@if (phase.title !== null) { {{ phase.title }} } @else {
+            <span [attr.lang]="i18n.lang()">{{ "goal.no-phase" | tg }}</span>
+            }</span
+          >
+          @if (phase.parallel) {
+          <span [attr.lang]="i18n.lang()">{{ "goal.parallel" | tg }}</span>
+          }
+        </h3>
+        <div class="group-body">
+          @for (module of phase.modules; track module.id) {
+          <button
+            type="button"
+            class="module-row"
+            [class.selected]="module.id === selected()?.id"
+            [class.draft]="module.draft"
+            [attr.aria-pressed]="module.id === selected()?.id"
+            [attr.data-module]="module.id"
+            (click)="select(module.id)"
+          >
+            <span class="module-no tnum" aria-hidden="true"
+              >{{ module.order }}</span
+            >
+            <span class="t-main">
+              <span class="t-title"
+                ><span class="sr-only" [attr.lang]="i18n.lang()"
+                  >{{ "goal.module-number" | tg: { number: module.order } }}
+                </span>
+                {{ module.title }}</span
+              >
+              <span class="t-meta tnum" [attr.lang]="i18n.lang()"
+                >{{ moduleFacts(module) }} @if (module.draft) { · {{
+                "goal.draft" | tg }} }</span
+              >
+            </span>
+            <span class="memstrip" aria-hidden="true">
+              @for (topic of module.topics; track topic.path) {
+              <wl-memory-point
+                size="small"
+                [retrievability]="topic.retrievability"
+                [planned]="!topic.captured"
+                [attr.data-topic-point]="topic.path"
+              />
+              }
+            </span>
+            <span class="module-memory tnum" [attr.lang]="i18n.lang()"
+              >{{ moduleMemory(module) }}</span
+            >
+          </button>
+          }
+        </div>
+      </section>
+      } @empty {
+      <p class="muted" [attr.lang]="i18n.lang()">
+        {{ "goal.no-modules" | tg }}
+      </p>
+      }
+    </div>
+    @if (selected(); as module) {
+    <aside
+      class="context goal-panel"
+      data-module-panel
+      [attr.data-panel-module]="module.id"
+      [attr.lang]="view.goal.lang"
+    >
+      <div>
+        <p class="panel-no muted tnum" [attr.lang]="i18n.lang()">
+          {{ "goal.module-number" | tg: { number: module.order } }} @if
+          (module.draft) { · {{ "goal.draft" | tg }} }
+        </p>
+        <h3 class="panel-title">{{ module.title }}</h3>
+      </div>
+      @if (module.outcomeHtml !== "") {
+      <section data-panel-outcome>
+        <h4 class="group-h" [attr.lang]="i18n.lang()">
+          {{ "goal.outcome" | tg }}
+        </h4>
+        <div
+          class="group-body pad md"
+          [wlBundleHtml]="module.outcomeHtml"
+        ></div>
+      </section>
+      }
+      <section data-panel-topics>
+        <h4 class="group-h" [attr.lang]="i18n.lang()">
+          {{ "goal.topics" | tg }}<span class="tnum"
+            >{{ module.topics.length }}</span
+          >
+        </h4>
+        <div class="group-body">
+          @for (topic of module.topics; track topic.path) { @if (topic.captured)
+          {
+          <a
+            class="g-row g-action panel-topic"
+            [attr.data-panel-topic]="topic.path"
+            [routerLink]="['/topic', ...topic.path.split('/')]"
+          >
+            <span class="cr-main">
+              <span>{{ topic.title }}</span>
+              <small [attr.lang]="i18n.lang()">{{ topicState(topic) }}</small>
+            </span>
+            <span class="r-cell" [attr.lang]="i18n.lang()">
+              <wl-memory-point
+                size="small"
+                [retrievability]="topic.retrievability"
+              />
+              {{ topicPercent(topic) ?? "" }}
+            </span>
+          </a>
+          } @else {
+          <div class="g-row panel-topic" [attr.data-panel-topic]="topic.path">
+            <span class="cr-main">
+              <span>{{ topic.title }}</span>
+              <small [attr.lang]="i18n.lang()">{{ topicState(topic) }}</small>
+            </span>
+            @if (topic.captureCommand; as command) {
+            <button
+              class="btn sm"
+              type="button"
+              data-copy-capture
+              [attr.lang]="i18n.lang()"
+              (click)="copy(command)"
+            >
+              {{ "goal.copy-capture" | tg }}
+            </button>
+            }
+          </div>
+          } } @empty {
+          <p class="g-row muted" [attr.lang]="i18n.lang()">
+            {{ "goal.topics-none" | tg }}
+          </p>
+          }
+        </div>
+      </section>
+      <section data-panel-exercises>
+        <h4 class="group-h" [attr.lang]="i18n.lang()">
+          {{ "goal.exercises-h" | tg }}<span class="tnum"
+            >{{ module.exercisesDone }}/{{ module.exercises.length }}</span
+          >
+        </h4>
+        <ul class="group-body goal-exercises">
+          @for (exercise of module.exercises; track $index) {
+          <li class="g-row goal-exercise" [class.done]="exercise.done">
+            <span class="goal-exercise-mark" aria-hidden="true"
+              >{{ exercise.done ? "✓" : "" }}</span
+            >
+            <div
+              class="goal-exercise-text"
+              [wlBundleHtml]="exercise.html"
+            ></div>
+            <small class="muted" [attr.lang]="i18n.lang()"
+              >{{ exerciseState(exercise) }}</small
+            >
+          </li>
+          } @empty {
+          <li class="g-row muted" [attr.lang]="i18n.lang()">
+            {{ "goal.exercises-none" | tg }}
+          </li>
+          }
+        </ul>
+      </section>
+      @if (moduleHref(); as href) {
+      <div class="row">
+        <a
+          #moduleVscode
+          class="btn"
+          data-module-vscode
+          aria-keyshortcuts="Shift+E"
+          [href]="href"
+          [attr.lang]="i18n.lang()"
+          >{{ "goal.vscode-module" | tg }} <kbd>⇧E</kbd></a
+        >
+      </div>
+      }
+    </aside>
+    }
+  </div>
+  } @else if (missing()) {
+  <p class="muted" data-goal-missing>{{ "goal.missing" | tg }}</p>
+  <p><a routerLink="/goals">{{ "goal.back" | tg }}</a></p>
+  }
+</div>

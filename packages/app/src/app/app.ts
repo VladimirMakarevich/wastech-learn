@@ -49,6 +49,7 @@ interface NavItem {
 const NAV: readonly NavItem[] = [
   { path: "/", label: "nav.home", icon: "home" },
   { path: "/review", label: "nav.review", icon: "review" },
+  { path: "/goals", label: "nav.goals", icon: "goal" },
   { path: "/browser", label: "nav.browser", icon: "cards" },
   { path: "/stats", label: "nav.stats", icon: "stats" },
   { path: "/settings", label: "nav.settings", icon: "settings" },

@@ -1,0 +1,65 @@
+.goals .glist:first-child {
+  margin-top: 0;
+}
+
+.rest-h {
+  margin-top: 16px;
+}
+
+/* A topic row's grammar: title over muted facts, then the chips, the memory figure and a chevron. */
+.goal-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 10px 20px;
+  align-items: center;
+  padding: 12px 14px;
+  color: var(--ink);
+  transition: background 0.18s var(--ease-out);
+}
+
+.goal-row + .goal-row {
+  border-top: 1px solid var(--border);
+}
+
+.goal-row:hover {
+  background: var(--fill);
+  text-decoration: none;
+}
+
+.goal-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.goal-chevron {
+  display: flex;
+  color: var(--muted);
+}
+
+.goal-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.goal-memory {
+  font-size: 13.5px;
+  color: var(--body);
+  text-align: right;
+}
+
+@media (width <= 760px) {
+  .goal-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .goal-chips,
+  .goal-memory {
+    grid-column: 1;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .goal-chevron {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
