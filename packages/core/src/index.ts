@@ -35,7 +35,13 @@ export type { SkillsLock, SkillsLockEntry } from "./schema/skills-lock.js";
 export {
   CARD_STATUSES,
   CARD_TYPES,
+  GOAL_MODULE_STATUSES,
+  GOAL_STATUSES,
   cardFrontMatterSchema,
+  goalIndexFrontMatterSchema,
+  goalModuleFrontMatterSchema,
+  goalPhaseSchema,
+  goalTopicEntrySchema,
   materialsFrontMatterSchema,
   summaryFrontMatterSchema,
   topicIndexFrontMatterSchema,
@@ -44,6 +50,12 @@ export type {
   CardFrontMatter,
   CardStatus,
   CardType,
+  GoalIndexFrontMatter,
+  GoalModuleFrontMatter,
+  GoalModuleStatus,
+  GoalPhase,
+  GoalStatus,
+  GoalTopicEntry,
   MaterialsFrontMatter,
   SummaryFrontMatter,
   TopicIndexFrontMatter,
@@ -52,12 +64,19 @@ export type {
 export { RULE_IDS, compareFindings } from "./finding.js";
 export type { Finding, FindingParams, RuleId, Severity } from "./finding.js";
 
+export { goalFallbackInput, goalFallbacks } from "./goal-fallbacks.js";
+export type { GoalFallbackInput, GoalFallbacks } from "./goal-fallbacks.js";
+
 export { contentHash, sha256Hex } from "./hash.js";
 
 export type {
   Card,
   ContentModel,
   Diagram,
+  Goal,
+  GoalExercise,
+  GoalModule,
+  GoalTopicRef,
   ParsedContent,
   Topic,
   TopicDoc,
@@ -107,13 +126,22 @@ export type {
   CardEntry,
   ContentBundle,
   DomainMeta,
+  GoalExerciseMeta,
+  GoalMeta,
+  GoalModuleMeta,
+  GoalPhaseMeta,
+  GoalTopicMeta,
   RubricItem,
   SummarySection,
   TopicMeta,
 } from "./bundle/types.js";
 
 export { checkContent } from "./check/check.js";
-export type { CheckInput, CheckResult } from "./check/check.js";
+export type {
+  CheckInput,
+  CheckResult,
+  PlannedGoalTopics,
+} from "./check/check.js";
 export { changedWordShare } from "./check/rules/active-edit.js";
 export { markerHash, sourceMarker } from "./check/rules/diagram-fresh.js";
 export {
@@ -199,9 +227,12 @@ export type {
   CardPatch,
   CardSource,
   CreateTopicInput,
+  MarkExerciseInput,
   MaterialItem,
   PretestItem,
   SaveDiagramInput,
+  SaveGoalInput,
+  SaveGoalModule,
   SaveMaterialsInput,
   SaveSummaryInput,
   SearchInput,
@@ -216,7 +247,9 @@ export type {
 } from "./schema/mcp/package.js";
 export { QUIZ_MODES } from "./schema/mcp/quiz.js";
 export type {
+  GoalStatusInput,
   QuizNextInput,
+  QuizScope,
   RecordReviewInput,
   RevealInput,
   UndoLastInput,
@@ -224,8 +257,10 @@ export type {
 
 export {
   frontMatterText,
+  frontMatterBlock,
   readDocument,
   sectionMarkdown,
+  withFrontMatterBlock,
   withFrontMatterValue,
   withSection,
   writeDocument,
@@ -252,6 +287,22 @@ export {
   withoutCardLink,
 } from "./serialize/topic.js";
 export type { CardLink, TopicIndexInput } from "./serialize/topic.js";
+export { GOAL_MODULE_FILE } from "./parse/goals.js";
+export {
+  goalModuleDocument,
+  goalPassportDocument,
+  withAddedExercises,
+  withExerciseMark,
+  withGoalModule,
+  withGoalPassport,
+  withModuleLinks,
+  withModuleTopics,
+} from "./serialize/goal.js";
+export type {
+  ExerciseMark,
+  GoalPassportPatch,
+  ModuleLink,
+} from "./serialize/goal.js";
 export {
   mergeSummary,
   summaryDocument,
@@ -310,6 +361,8 @@ export {
   gitStateSchema,
   gitSyncBodySchema,
   gitSyncResultSchema,
+  goalExerciseBodySchema,
+  goalFocusBodySchema,
   isSyncedArea,
   kebabParamSchema,
   parseAppBody,
@@ -332,5 +385,7 @@ export type {
   GitState,
   GitSyncBody,
   GitSyncResult,
+  GoalExerciseBody,
+  GoalFocusBody,
   TopicStatusBody,
 } from "./schema/app.js";

@@ -4,6 +4,9 @@ import type { Message } from "./types.js";
 export const cliPl: Readonly<Record<CliMessageKey, Message>> = {
   "cli.check.summary": "{files}, {errors}, {warnings}",
   "cli.check.clean": "Sprawdzono: {cards}, bez uwag",
+  "cli.check.goals.planned": "Cele: zaplanowane tematy, których jeszcze nie ma",
+  "cli.check.goals.captured": "Cele: wszystkie zaplanowane tematy już są",
+  "cli.check.goals.goal": "{goal}: {topics}",
   "cli.build.written": "Bundle zapisany w {file}: {topics}, {cards}",
   "cli.build.blocked":
     "Bundle nie został zapisany: popraw błędy powyżej i uruchom ponownie",

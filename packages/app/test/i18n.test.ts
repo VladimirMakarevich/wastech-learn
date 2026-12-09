@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { en, type MessageKey } from "../src/app/i18n/en";
-import { CATALOGS, translate } from "../src/app/i18n/format";
+import { en } from "../src/app/i18n/en";
+import { CATALOGS, translate, type Catalogs } from "../src/app/i18n/format";
 import { UI_LANGS, type Message } from "../src/app/i18n/message";
+import { GOAL_CATALOGS } from "../src/app/screens/goal/goal-messages";
 
 /** Every text of a message: the sentence, or each of its plural forms. */
 const textsOf = (message: Message): readonly string[] =>
@@ -26,20 +27,28 @@ const placeholders = (message: Message): string[] => {
   ].sort();
 };
 
-const keys = Object.keys(en) as MessageKey[];
+// The main catalog and the goal screens' own one, loaded with those screens; both follow the same rules.
+const SETS: readonly (readonly [string, Catalogs<string>])[] = [
+  ["main", CATALOGS],
+  ["goals", GOAL_CATALOGS],
+];
 
-describe("catalog parity", () => {
+describe.each(SETS)("%s catalog parity", (_name, catalogs) => {
+  const reference = catalogs.en;
+  const keys = Object.keys(reference);
+
   it("every language has exactly the English keys", () => {
     for (const lang of UI_LANGS)
-      expect(Object.keys(CATALOGS[lang]).sort()).toEqual([...keys].sort());
+      expect(Object.keys(catalogs[lang]).sort()).toEqual([...keys].sort());
   });
 
   it("every message keeps the English placeholders", () => {
     for (const lang of UI_LANGS)
       for (const key of keys)
-        expect(placeholders(CATALOGS[lang][key]), `${lang} ${key}`).toEqual(
-          placeholders(en[key]),
-        );
+        expect(
+          placeholders(catalogs[lang][key] ?? ""),
+          `${lang} ${key}`,
+        ).toEqual(placeholders(reference[key] ?? ""));
   });
 
   it("a plural message has every CLDR form its language uses, and a sentence stays a sentence", () => {
@@ -47,9 +56,9 @@ describe("catalog parity", () => {
       const categories = new Intl.PluralRules(lang).resolvedOptions()
         .pluralCategories;
       for (const key of keys) {
-        const message = CATALOGS[lang][key];
-        expect(typeof message, `${lang} ${key}`).toBe(typeof en[key]);
-        if (typeof message === "string") continue;
+        const message = catalogs[lang][key];
+        expect(typeof message, `${lang} ${key}`).toBe(typeof reference[key]);
+        if (typeof message !== "object") continue;
         for (const category of categories)
           expect(
             category === "zero" || category in message,
@@ -57,6 +66,14 @@ describe("catalog parity", () => {
           ).toBe(true);
       }
     }
+  });
+});
+
+describe("goal catalog", () => {
+  it("shares no key with the main catalog", () => {
+    expect(Object.keys(GOAL_CATALOGS.en).filter((key) => key in en)).toEqual(
+      [],
+    );
   });
 });
 
@@ -121,14 +138,15 @@ const FORBIDDEN: Readonly<
 };
 
 describe("tone", () => {
-  it("no catalog carries guilt, streaks or debt", () => {
-    for (const lang of UI_LANGS)
-      for (const key of keys) {
-        const message = CATALOGS[lang][key];
-        const texts = textsOf(message);
-        for (const text of texts)
-          for (const pattern of FORBIDDEN[lang])
-            expect(pattern.test(text), `${lang} ${key}: ${text}`).toBe(false);
-      }
-  });
+  it.each(SETS)(
+    "the %s catalog carries no guilt, streaks or debt",
+    (_name, catalogs) => {
+      for (const lang of UI_LANGS)
+        for (const [key, message] of Object.entries(catalogs[lang])) {
+          for (const text of textsOf(message))
+            for (const pattern of FORBIDDEN[lang])
+              expect(pattern.test(text), `${lang} ${key}: ${text}`).toBe(false);
+        }
+    },
+  );
 });

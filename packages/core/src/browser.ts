@@ -21,16 +21,29 @@ export type {
   UiLanguage,
 } from "./schema/config.js";
 
-export { CARD_STATUSES, CARD_TYPES } from "./schema/front-matter.js";
+export {
+  CARD_STATUSES,
+  CARD_TYPES,
+  GOAL_MODULE_STATUSES,
+  GOAL_STATUSES,
+} from "./schema/front-matter.js";
+export type { GoalModuleStatus, GoalStatus } from "./schema/front-matter.js";
 export type { CardStatus, CardType } from "./schema/front-matter.js";
 
 export { RULE_IDS } from "./finding.js";
 export type { Finding, FindingParams, RuleId, Severity } from "./finding.js";
 
+export { goalFallbackInput, goalFallbacks } from "./goal-fallbacks.js";
+export type { GoalFallbackInput, GoalFallbacks } from "./goal-fallbacks.js";
+
 export type {
   Card,
   ContentModel,
   Diagram,
+  Goal,
+  GoalExercise,
+  GoalModule,
+  GoalTopicRef,
   ParsedContent,
   Topic,
   TopicDoc,
@@ -40,6 +53,11 @@ export type {
   CardEntry,
   ContentBundle,
   DomainMeta,
+  GoalExerciseMeta,
+  GoalMeta,
+  GoalModuleMeta,
+  GoalPhaseMeta,
+  GoalTopicMeta,
   RubricItem,
   SummarySection,
   TopicMeta,
@@ -99,6 +117,8 @@ export {
   gitStateSchema,
   gitSyncBodySchema,
   gitSyncResultSchema,
+  goalExerciseBodySchema,
+  goalFocusBodySchema,
   isSyncedArea,
   kebabParamSchema,
   parseAppBody,
@@ -120,6 +140,8 @@ export type {
   GitState,
   GitSyncBody,
   GitSyncResult,
+  GoalExerciseBody,
+  GoalFocusBody,
   TopicStatusBody,
 } from "./schema/app.js";
 

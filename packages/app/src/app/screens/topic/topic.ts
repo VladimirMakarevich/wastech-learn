@@ -32,6 +32,7 @@ import { SourceEditor, type EditorFile } from "../../edit/source-editor";
 import { flipCards } from "../flip/flip-model";
 import { Icon } from "../../ui/icon";
 import { MemoryPoint } from "../../ui/memory-point";
+import { topicGoals } from "./topic-goals";
 
 const SELF_CHECK = "Self-check";
 
@@ -175,6 +176,21 @@ export class Topic {
   protected readonly shownMeta = computed(
     () => this.meta() ?? this.editing()?.topic,
   );
+
+  /** The goals and modules this topic is part of, each a way to its Roadmap. */
+  protected readonly goals = computed(() =>
+    topicGoals(
+      this.data.bundle()?.goals ?? [],
+      `${this.domain()}/${this.topic()}`,
+    ),
+  );
+
+  protected modulesLabel(modules: readonly number[]): string {
+    return this.i18n.t("topic.goal-modules", {
+      count: modules.length,
+      list: modules.join(", "),
+    });
+  }
 
   private readonly editButton =
     viewChild<ElementRef<HTMLButtonElement>>("editButton");

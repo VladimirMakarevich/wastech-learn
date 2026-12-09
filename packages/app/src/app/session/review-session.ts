@@ -46,6 +46,12 @@ const cryptoRandom = (): number =>
 /** What a transition did, for the screen to say it in a toast. */
 export type Notice = "undone" | "suspended" | "buried" | "leech" | "reset";
 
+/** The goal, or one of its modules, a session was narrowed to, as the link named it. */
+export interface ScopeGoal {
+  readonly goal: string;
+  readonly module: string | undefined;
+}
+
 /**
  * The review session of the app as signals over the pure session engine. It feeds the engine the bundle,
  * the log and the clock, hands the events it returns to the review store, and keeps what only the screen
@@ -69,10 +75,17 @@ export class ReviewSession {
   /** The summary of the session that ended last, for the end screen. */
   readonly summary = signal<SessionSummary | undefined>(undefined);
   /**
+   * Which goal or module the session on screen is narrowed to. The engine keeps the topic paths, which
+   * survive a rebuilt bundle; the screen needs the names to say where the learner is.
+   */
+  readonly scopeGoal = signal<ScopeGoal | undefined>(undefined);
+  /**
    * The session that just ended, kept until the next one starts: the last card's rating ends the session at
    * once, and the learner must still be able to take that rating back.
    */
   private readonly ended = signal<SessionState | undefined>(undefined);
+  /** The session the end screen sums up, for what the summary does not carry (the goal in focus's share). */
+  readonly lastEnded = this.ended.asReadonly();
   readonly canUndoEnded = computed(
     () => (this.ended()?.answers.length ?? 0) > 0,
   );
@@ -204,8 +217,11 @@ export class ReviewSession {
     });
   }
 
-  /** Starts a session over the day's queue; `false` while the content, the log or the scheduler is loading. */
-  start(mode: SessionMode): boolean {
+  /**
+   * Starts a session over the day's queue, narrowed to `mode.scope` if it has one, which `scope` names;
+   * `false` while the content, the log or the scheduler is loading.
+   */
+  start(mode: SessionMode, scope?: ScopeGoal): boolean {
     const context = this.context();
     const bundle = this.data.bundle();
     if (
@@ -216,6 +232,7 @@ export class ReviewSession {
       return false;
     this.summary.set(undefined);
     this.ended.set(undefined);
+    this.scopeGoal.set(scope);
     this.state.set(
       startSession(context, {
         deck: deckFromBundle(bundle),

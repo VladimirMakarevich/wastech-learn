@@ -6,6 +6,23 @@
         <span class="chip">{{ topic.domain }}</span>
         <span class="chip">{{ topic.lang.toUpperCase() }}</span>
         <span class="chip">{{ topic.familiarity }}</span>
+        @if (goals().length > 0) {
+        <span
+          class="row topic-goals"
+          role="group"
+          [attr.aria-label]="'topic.goals' | t"
+        >
+          @for (goal of goals(); track goal.slug) {
+          <a
+            class="chip"
+            [attr.data-topic-goal]="goal.slug"
+            [routerLink]="['/goal', goal.slug]"
+            ><span [attr.lang]="goal.lang">{{ goal.title }}</span> · {{
+            modulesLabel(goal.modules) }}</a
+          >
+          }
+        </span>
+        }
       </div>
       <h2 [attr.lang]="topic.lang">{{ topic.title }}</h2>
       <div

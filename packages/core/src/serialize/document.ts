@@ -171,36 +171,76 @@ export const withSection = (
 const TOP_LEVEL_KEY = /^([A-Za-z_][\w-]*)\s*:/;
 
 /**
- * The document with one top-level front matter key set, or removed when `value` is `undefined`. Only that
- * key's lines change: comments and the order of the other keys stay as the author left them.
+ * The lines of one top-level key: a block list or a folded scalar continues on indented lines and `- `
+ * items, and a blank line or a comment between them does not end it, or an item after it would be
+ * missed. Blank lines and comments after the last item stay outside: they lead to the next key.
  */
+const keyLines = (
+  lines: readonly string[],
+  key: string,
+): { readonly start: number; readonly end: number } | undefined => {
+  const start = lines.findIndex(
+    (line) => TOP_LEVEL_KEY.exec(line)?.[1] === key,
+  );
+  if (start === -1) return undefined;
+  let end = start + 1;
+  for (let at = start + 1; at < lines.length; at++) {
+    const line = lines[at] ?? "";
+    if (/^(\s+\S|-(\s|$))/.test(line)) end = at + 1;
+    else if (line.trim() !== "" && !line.startsWith("#")) break;
+  }
+  return { start, end };
+};
+
+const frontMatterLines = (document: ContentDocument): string[] =>
+  document.frontMatter === "" ? [] : document.frontMatter.split("\n");
+
+/** The YAML of one top-level front matter key as written, its continuation lines included. */
+export const frontMatterBlock = (
+  document: ContentDocument,
+  key: string,
+): string | undefined => {
+  const lines = frontMatterLines(document);
+  const range = keyLines(lines, key);
+  return range === undefined
+    ? undefined
+    : lines.slice(range.start, range.end).join("\n");
+};
+
+/**
+ * The document with one top-level front matter key replaced by `block`, YAML that starts with the key, or
+ * removed when `block` is `undefined`. A missing key is added at the end. Only that key's lines change:
+ * comments and the order of the other keys stay as the author left them.
+ */
+export const withFrontMatterBlock = (
+  document: ContentDocument,
+  key: string,
+  block: string | undefined,
+): ContentDocument => {
+  const lines = frontMatterLines(document);
+  const replacement = block === undefined ? [] : [block];
+  const range = keyLines(lines, key);
+  return {
+    ...document,
+    frontMatter: (range === undefined
+      ? [...lines, ...replacement]
+      : [
+          ...lines.slice(0, range.start),
+          ...replacement,
+          ...lines.slice(range.end),
+        ]
+    ).join("\n"),
+  };
+};
+
+/** The document with one top-level front matter key set to a scalar or flat list, or removed. */
 export const withFrontMatterValue = (
   document: ContentDocument,
   key: string,
   value: FrontMatterValue | undefined,
-): ContentDocument => {
-  const lines =
-    document.frontMatter === "" ? [] : document.frontMatter.split("\n");
-  const start = lines.findIndex(
-    (line) => TOP_LEVEL_KEY.exec(line)?.[1] === key,
+): ContentDocument =>
+  withFrontMatterBlock(
+    document,
+    key,
+    value === undefined ? undefined : frontMatterText([[key, value]]),
   );
-  const replacement =
-    value === undefined ? [] : [frontMatterText([[key, value]])];
-  if (start === -1) {
-    return {
-      ...document,
-      frontMatter: [...lines, ...replacement].join("\n"),
-    };
-  }
-  // A block-style list or a folded scalar continues on indented lines (or `- ` items) under its key.
-  let end = start + 1;
-  while (end < lines.length && /^(\s|-\s)/.test(lines[end] ?? "")) end++;
-  return {
-    ...document,
-    frontMatter: [
-      ...lines.slice(0, start),
-      ...replacement,
-      ...lines.slice(end),
-    ].join("\n"),
-  };
-};

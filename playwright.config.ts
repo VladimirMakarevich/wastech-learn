@@ -5,7 +5,11 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "packages/app/e2e",
   testMatch: "**/*.spec.ts",
-  globalSetup: "./packages/app/e2e/global-setup.ts",
+  // The guard fails the run if a scenario wrote into fixtures/ instead of the served copy.
+  globalSetup: [
+    "./scripts/fixtures-guard.mjs",
+    "./packages/app/e2e/global-setup.ts",
+  ],
   fullyParallel: false,
   workers: 1,
   forbidOnly: process.env.CI !== undefined,

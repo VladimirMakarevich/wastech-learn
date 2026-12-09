@@ -9,13 +9,15 @@ import {
 import { Router, RouterLink } from "@angular/router";
 import { Library } from "../../data/library";
 import { percent } from "../../format/duration";
+import type { MessageKey } from "../../i18n/en";
 import { I18n } from "../../i18n/i18n";
+import type { MessageParams } from "../../i18n/message";
 import { TPipe } from "../../i18n/t.pipe";
 import { Keyboard } from "../../keys/keyboard";
 import { Preferences } from "../../prefs/preferences";
 import { Icon } from "../../ui/icon";
 import { MemoryPoint } from "../../ui/memory-point";
-import { homeModel, type TopicRow } from "./home-model";
+import { homeModel, type FocusGoalRow, type TopicRow } from "./home-model";
 
 /**
  * Home, after the prototype: how much today holds and three ways in, the week ahead, then the topics by
@@ -89,6 +91,25 @@ export class Home {
       return true;
     });
     inject(DestroyRef).onDestroy(release);
+  }
+
+  /** Coverage and the next step in one line; the goal's title stands apart in its own language. */
+  protected goalMeta(goal: FocusGoalRow): string {
+    const t = (key: MessageKey, params?: MessageParams): string =>
+      this.i18n.t(key, params);
+    const coverage = t("home.goal-coverage", {
+      captured: goal.coverage.captured,
+      count: goal.coverage.total,
+    });
+    if (goal.step === null) return `${coverage} · ${t("home.goal-through")}`;
+    const step =
+      goal.step.kind === "capture"
+        ? t("home.goal-capture", { topic: goal.step.topic })
+        : t("home.goal-exercise", { text: goal.step.text });
+    return `${coverage} · ${t(
+      goal.line === "main" ? "home.goal-next" : "home.goal-alongside",
+      { step },
+    )}`;
   }
 
   protected topicLabel(row: TopicRow): string {

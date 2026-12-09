@@ -1,5 +1,11 @@
 import { Injectable, inject } from "@angular/core";
-import { formatFinding, type AppTopicStatus } from "@wastech-learn/core";
+import {
+  CONTENT_WRITE_FAILURE_CODES,
+  formatFinding,
+  type AppTopicStatus,
+  type ContentWriteFailureCode,
+  type GoalExerciseBody,
+} from "@wastech-learn/core";
 import type { MessageKey } from "../i18n/en";
 import { I18n } from "../i18n/i18n";
 import { Toasts } from "../ui/toast";
@@ -7,17 +13,26 @@ import { GitStatus } from "./git-state";
 import { ApiError } from "./api";
 import type { WriteAnswer } from "./write-api";
 
-const REFUSALS: Readonly<Record<string, MessageKey>> = {
+// Every code the server may refuse a write with has its own sentence; a new code fails the type check here.
+const REFUSALS: Readonly<Record<ContentWriteFailureCode, MessageKey>> = {
   "content-changed": "write.content-changed",
   "card-not-found": "write.card-not-found",
   "topic-not-found": "write.topic-not-found",
   "nothing-to-restore": "write.nothing-to-restore",
+  "goal-not-found": "write.goal-not-found",
+  "module-not-found": "write.module-not-found",
+  "exercise-changed": "write.exercise-changed",
+  "goal-inactive": "write.goal-inactive",
 };
 
+const isWriteFailure = (code: string): code is ContentWriteFailureCode =>
+  (CONTENT_WRITE_FAILURE_CODES as readonly string[]).includes(code);
+
 /**
- * Archiving, returning, deleting and restoring cards and archiving topics, the same from every screen:
- * one call to the server, one calm message about what happened, and a way back where there is one. The
- * screens update when the server announces the rebuilt content, not from guesses here.
+ * Archiving, returning, deleting and restoring cards, archiving topics, ticking a goal's exercises and moving
+ * its focus, the same from every screen: one call to the server, one calm message about what happened, and a
+ * way back where there is one. The screens update when the server announces the rebuilt content, not from
+ * guesses here.
  */
 @Injectable({ providedIn: "root" })
 export class CardActions {
@@ -82,6 +97,18 @@ export class CardActions {
   }
 
   /**
+   * A refusal is told here like any other; what a done write says belongs to the goal screen, whose
+   * sentences load with it and not with the shell.
+   */
+  setExercise(goal: string, exercise: GoalExerciseBody): Promise<boolean> {
+    return this.attempt(() => this.git.api.setExercise(goal, exercise));
+  }
+
+  setFocus(goal: string, focus: boolean): Promise<boolean> {
+    return this.attempt(() => this.git.api.setFocus(goal, focus));
+  }
+
+  /**
    * `true` when the write is on disk. Otherwise the learner hears why nothing changed, also when the
    * server is gone, and the git state is reread: a refusal often means it was stale.
    */
@@ -113,9 +140,12 @@ export class CardActions {
       return false;
     }
     this.toasts.show(
-      this.i18n.t(REFUSALS[answer.code] ?? "write.failed", {
-        code: answer.code,
-      }),
+      this.i18n.t(
+        isWriteFailure(answer.code) ? REFUSALS[answer.code] : "write.failed",
+        {
+          code: answer.code,
+        },
+      ),
     );
     return false;
   }

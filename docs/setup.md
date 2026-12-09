@@ -58,7 +58,7 @@ npm ci
 npm run build
 ```
 
-Предупреждения на этом шаге ожидаемы и ничего не требуют: `npm warn install-scripts …` (одобрять ничего не нужно, сборка работает без этих скриптов), `low severity vulnerabilities` от `npm audit` и `bundle initial exceeded maximum budget` от сборки приложения. Линтеры, тесты и e2e нужны только для разработки фреймворка - в [README](../README.md#разработка).
+Предупреждения на этом шаге ожидаемы и ничего не требуют: `npm warn install-scripts …` (одобрять ничего не нужно, сборка работает без этих скриптов) и `low severity vulnerabilities` от `npm audit`. Линтеры, тесты и e2e нужны только для разработки фреймворка - в [README](../README.md#разработка).
 
 ## 3а. Новый контент-репозиторий
 
@@ -70,7 +70,7 @@ git init -b main
 npm install
 ```
 
-`init` создаёт папку из шаблона `templates/content-repo/`: конфиги, MCP для Claude Code и Codex, hook, CI, пустые `content/`, `inbox/`, `journal/`, `reviews/`. Он вписывает пояс и язык в `learn.config.json`, имя компьютера в `learn.local.json` (он в `.gitignore`), кладёт skills `learn-capture`, `learn-import` и `learn-quiz` в `.claude/skills/` и `.agents/skills/` и фиксирует их в `skills-lock.json`. Существующие файлы `init` не перезаписывает, а в папку с посторонними файлами не пишет вовсе. Остальные параметры конфига - в [repo-layout](content/repo-layout.md).
+`init` создаёт папку из шаблона `templates/content-repo/`: конфиги, MCP для Claude Code и Codex, hook, CI, пустые `content/`, `inbox/`, `journal/`, `reviews/`. Он вписывает пояс и язык в `learn.config.json`, имя компьютера в `learn.local.json` (он в `.gitignore`), кладёт skills `learn-capture`, `learn-goal`, `learn-import` и `learn-quiz` в `.claude/skills/` и `.agents/skills/` и фиксирует их в `skills-lock.json`. Существующие файлы `init` не перезаписывает, а в папку с посторонними файлами не пишет вовсе. Остальные параметры конфига - в [repo-layout](content/repo-layout.md).
 
 Если пользователь хочет сразу посмотреть приложение на готовых темах, скопируй эталон: `cp -r ../wastech-learn/fixtures/golden/content/. content/`.
 
@@ -134,7 +134,7 @@ kill "$SERVE"
 ## 6. Каждый день
 
 - **Приложение:** `npx wastech-learn serve` в папке контента. Сервер слушает только `127.0.0.1:4747` и сам открывает браузер; другой порт - `--port 4848`.
-- **Несколько компьютеров:** в начале «Получить», в конце «Синхронизировать» - коммит `content/`, `reviews/`, `inbox/`, `pull --rebase` и push. Остальное (`AGENTS.md`, `.claude/`, `skills-lock.json`) коммитишь сам. Подробности - в [sync](architecture/sync.md).
+- **Несколько компьютеров:** в начале «Получить», в конце «Синхронизировать» - коммит `content/`, `goals/`, `reviews/`, `inbox/`, `pull --rebase` и push. Остальное (`AGENTS.md`, `.claude/`, `skills-lock.json`) коммитишь сам. Подробности - в [sync](architecture/sync.md).
 - **Обновить фреймворк:** `git pull && npm ci && npm run build` в `wastech-learn`, затем `npx wastech-learn init` и `doctor` в контенте. Перезапусти `serve` и сессии агентов: MCP-сервер и hook читают новую сборку только при старте. Обновлённые skills и `skills-lock.json` закоммить.
 
 ## Частые проблемы

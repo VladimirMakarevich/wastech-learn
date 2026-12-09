@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   flipCards,
   keepOrder,
+  scopeFlipCards,
   shuffle,
   step,
 } from "../src/app/screens/flip/flip-model";
@@ -50,6 +51,32 @@ const topic = (cards: string[]): TopicMeta => ({
 });
 
 describe("flip model", () => {
+  it("lines up a scope's topics in the order of the modules, without planned or archived topics, each card once", () => {
+    const at = (
+      path: string,
+      cards: string[],
+      status: TopicMeta["status"] = "active",
+    ): TopicMeta => ({ ...topic(cards), path, status });
+    const topics = [
+      at("arch/flow", ["c1", "c2"]),
+      at("net/async", ["c3", "c4"]),
+      at("old/gone", ["c5"], "archived"),
+      // A card listed by two topics is shown with the first.
+      at("net/again", ["c3", "c6"]),
+    ];
+    const cards = ["c1", "c2", "c3", "c4", "c5", "c6"].map((id) =>
+      card(id, id === "c4" ? "draft" : "active"),
+    );
+    expect(
+      scopeFlipCards(
+        ["net/async", "arch/flow", "planned/topic", "old/gone", "net/again"],
+        topics,
+        cards,
+      ).map((entry) => entry.id),
+    ).toEqual(["c3", "c1", "c2", "c6"]);
+    expect(scopeFlipCards([], topics, cards)).toEqual([]);
+  });
+
   it("keeps the topic's active cards in its order, once per card", () => {
     const cards = [
       card("c3"),
@@ -69,9 +96,11 @@ describe("flip model", () => {
     fc.assert(
       fc.property(
         fc.array(fc.integer(), { maxLength: 40 }),
-        fc.array(fc.double({ min: 0, max: 1, maxExcluded: true }), {
-          minLength: 1,
-        }),
+        // A random source returns a number in [0, 1); NaN is outside that contract, not a case to shuffle.
+        fc.array(
+          fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true }),
+          { minLength: 1 },
+        ),
         (list, draws) => {
           let at = 0;
           const random = (): number => draws[at++ % draws.length] ?? 0;
@@ -79,6 +108,8 @@ describe("flip model", () => {
           expect([...result].sort()).toEqual([...list].sort());
         },
       ),
+      // A fixed seed keeps the suite deterministic; widen the search locally by changing it.
+      { seed: 20_261_209 },
     );
   });
 

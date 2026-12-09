@@ -23,7 +23,16 @@
           {{ card.domain }}<wl-icon name="chevron" />{{ topic()?.title }}
         </span>
         <span class="meta-tags">
-          @if (session.changed()) {
+          @if (scope(); as area) {
+          <a
+            class="chip"
+            data-review-scope
+            [attr.lang]="area.lang"
+            [routerLink]="area.back"
+            [queryParams]="area.query"
+            >{{ area.title }}</a
+          >
+          } @if (session.changed()) {
           <span class="chip status-changed">
             <wl-icon name="pencil" />{{ "review.changed" | t }}
           </span>
@@ -261,7 +270,24 @@
 } @else if (started()) {
 <section class="end">
   <p class="today-sub">{{ "review.empty" | t }}</p>
-  @if (session.state()?.mode?.kind !== "full" && newWaiting() > 0) {
+  @if (scopeLater(); as later) {
+  <p class="today-sub" data-review-scope-later>{{ later }}</p>
+  } @if (scope(); as area) {
+  <div class="row" data-review-scope-empty>
+    <a class="btn primary" [routerLink]="area.flip" [queryParams]="area.query"
+      >{{ area.flipLabel }}</a
+    >
+    <a class="btn" [routerLink]="area.back" [queryParams]="area.query"
+      >{{ area.backLabel }}</a
+    >
+  </div>
+  } @else if (staleBack(); as back) {
+  <div class="row" data-review-scope-empty>
+    <a class="btn primary" data-review-stale-back [routerLink]="back.link"
+      >{{ back.label }}</a
+    >
+  </div>
+  } @if (session.state()?.mode?.kind !== "full" && newWaiting() > 0) {
   <p class="today-sub" data-new-waiting>
     {{ "review.new-waiting" | t: { cards: i18n.t("count.cards", { count:
     newWaiting() }) } }}

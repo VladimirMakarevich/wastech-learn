@@ -14,7 +14,7 @@
 | FR-106 | Захват завершается мини-квизом из 3 новых карточек; ответы пишутся как события `review` (learning step) | MVP | accepted | LP-01, LP-11 | J-01 |
 | FR-107 | Stdio MCP-сервер `wastech-learn-mcp` предоставляет инструменты `create_topic`, `add_cards`, `update_card`, `save_summary`, `save_materials`, `save_diagram`, `validate`, `search`, `import_package`, `archive_package` | MVP | done | LP-12 | J-01, J-02 |
 | FR-108 | Каждая запись через MCP проходит mdlint и `check`; при ошибках файл не пишется, находки возвращаются ИИ для исправления | MVP | done | LP-13 | J-01, J-02 |
-| FR-109 | Hook `PostToolUse` в контент-репозитории запускает lint и `check` для изменённых файлов `content/**` | MVP | accepted | LP-13 | J-01 |
+| FR-109 | Hook `PostToolUse` в контент-репозитории запускает lint и `check` для изменённых файлов `content/**` и `goals/**` ([ADR-0018](../adr/0018-learning-goals.md)) | MVP | accepted | LP-13 | J-01 |
 | FR-110 | Универсальный промпт экспорта (ru/en/pl) выдаёт learning package; `learn-import` раскладывает пакет из `inbox/` по файлам темы с отбором карточек | MVP | accepted | LP-06 | J-02 |
 | FR-111 | `save_diagram` принимает Mermaid, рендерит SVG, вписывает хэш источника, проверяет синтаксис и alt-текст | MVP | done | LP-12 | J-01 |
 | FR-112 | Remote MCP (HTTPS + OAuth) с тем же набором инструментов для claude.ai и ChatGPT developer mode; запись через ветку или PR - вне скоупа, [ADR-0016](../adr/0016-local-only.md) | Later | dropped | LP-06 | J-02 |
@@ -23,6 +23,9 @@
 | FR-115 | У темы есть `familiarity` (`new`/`familiar`); тьютор начинает с worked example или с задачи соответственно | MVP | accepted | LP-14 | J-01 |
 | FR-116 | Мутирующие MCP-инструменты идемпотентны по `requestId` и поддерживают `dryRun` | MVP | done | - | J-01, J-09 |
 | FR-117 | Квиз-инструменты не раскрывают ответ до попытки: `quiz_next` возвращает только вопрос, ответ отдаёт `reveal` | MVP | done | LP-01, LP-15 | J-09 |
+| FR-118 | Цель из разговора: skill `learn-goal` и инструмент `save_goal` создают или дополняют цель с модулями, подключают уже захваченные темы и ставят остальные в план; запись только после подтверждения черновика. Спека - [learning-goals](../tasks/learning-goals/index.md) | MVP | accepted | LP-09, LP-06 | J-10 |
+| FR-119 | Захват темы в модуль цели: `create_topic` с целью и модулем пишет тему и модуль одной записью, запланированная тема становится захваченной. Спека - [learning-goals](../tasks/learning-goals/index.md) | MVP | done | LP-09 | J-01, J-10 |
+| FR-120 | Квиз и задания по цели в чате: область `goal` и `module` у `quiz_next`, отметка задания `mark_exercise`, статус цели `goal_status`. Спека - [learning-goals](../tasks/learning-goals/index.md) | MVP | done | LP-01, LP-07 | J-09, J-10 |
 
 ## Критерии приёмки MVP
 

@@ -20,9 +20,12 @@ import { Keyboard } from "../../keys/keyboard";
 import { vscodeLink } from "../../shell/vscode";
 import { Icon } from "../../ui/icon";
 import { Segmented, type Segment } from "../../ui/segmented";
+import { goalScope } from "../../session/goal-scope";
+import { translateGoal } from "../goal/goal-messages";
 import {
   flipCards,
   keepOrder,
+  scopeFlipCards,
   shuffle,
   step,
   type FlipOrder,
@@ -31,10 +34,20 @@ import {
 /** No card has gap 0, so every gap reads as filled text: the whole answer is on screen at once. */
 const ALL_GAPS_OPEN: ClozeView = { asked: 0, revealed: true };
 
+/** What the look-through is over, with the way back to where it was opened. */
+interface FlipHeading {
+  readonly title: string;
+  readonly lang: string;
+  readonly back: readonly string[];
+  readonly backQuery: Readonly<Record<string, string>>;
+  readonly backLabel: string;
+  readonly emptyText: string;
+}
+
 /**
- * A quick look through a topic's cards before an interview or an exam: one card at a time with its
- * question and answer together, in the topic's order or shuffled. It is reading, not recall, so it writes
- * nothing: no event reaches the log and the schedule stays exactly as it was.
+ * A quick look through the cards of a topic, or of a goal's module or the whole goal, before an interview
+ * or an exam: one card at a time with its question and answer together, in order or shuffled. It is
+ * reading, not recall, so it writes nothing: no event reaches the log and the schedule stays as it was.
  */
 @Component({
   selector: "wl-flip",
@@ -43,8 +56,12 @@ const ALL_GAPS_OPEN: ClozeView = { asked: 0, revealed: true };
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Flip {
-  readonly domain = input.required<string>();
-  readonly topic = input.required<string>();
+  /** A topic's look-through: `topic/:domain/:topic/flip`. */
+  readonly domain = input<string | undefined>(undefined);
+  readonly topic = input<string | undefined>(undefined);
+  /** A goal's: `goal/:slug/flip`, narrowed to one module by `?module=`. */
+  readonly slug = input<string | undefined>(undefined);
+  readonly module = input<string | undefined>(undefined);
 
   protected readonly data = inject(AppData);
   protected readonly i18n = inject(I18n);
@@ -52,29 +69,77 @@ export class Flip {
   protected readonly clozeView = ALL_GAPS_OPEN;
 
   protected readonly meta = computed(() => {
-    const path = `${this.domain()}/${this.topic()}`;
+    const domain = this.domain();
+    const topic = this.topic();
+    if (domain === undefined || topic === undefined) return undefined;
+    const path = `${domain}/${topic}`;
     return this.data
       .bundle()
       ?.topics.find((candidate) => candidate.path === path);
   });
 
-  protected readonly topicLink = computed(() => [
-    "/topic",
-    this.domain(),
-    this.topic(),
-  ]);
+  private readonly scope = computed(() => {
+    const slug = this.slug();
+    return slug === undefined
+      ? undefined
+      : goalScope(this.data.bundle()?.goals, slug, this.module());
+  });
 
-  /** The topic's cards in its own order; a reload of the content keeps the look-through going. */
-  private readonly ordered = computed((): readonly CardEntry[] => {
+  protected readonly heading = computed((): FlipHeading | undefined => {
+    const lang = this.i18n.lang();
     const meta = this.meta();
+    if (meta !== undefined)
+      return {
+        title: meta.title,
+        lang: meta.lang,
+        back: ["/topic", ...meta.path.split("/")],
+        backQuery: {},
+        backLabel: this.i18n.t("flip.back"),
+        emptyText: this.i18n.t("flip.empty"),
+      };
+    const scope = this.scope();
+    if (scope === undefined) return undefined;
+    return {
+      title:
+        scope.module === undefined
+          ? scope.goal.title
+          : `${scope.goal.title} · ${scope.module.title}`,
+      lang: scope.goal.lang,
+      back: ["/goal", scope.goal.slug],
+      backQuery: scope.module === undefined ? {} : { module: scope.module.id },
+      backLabel: translateGoal(lang, "goal.open"),
+      emptyText: translateGoal(lang, "goal.flip-empty"),
+    };
+  });
+
+  /** What the screen says when the topic or the goal it was opened on is not in the content. */
+  protected readonly missingText = computed(() => {
+    const slug = this.slug();
+    if (slug === undefined) return this.i18n.t("topic.missing");
+    const goalThere = this.data
+      .bundle()
+      ?.goals?.some((goal) => goal.slug === slug);
+    return translateGoal(
+      this.i18n.lang(),
+      goalThere === true ? "goal.module-missing" : "goal.missing",
+    );
+  });
+
+  /** The cards in their own order; a reload of the content keeps the look-through going. */
+  private readonly ordered = computed((): readonly CardEntry[] => {
     const bundle = this.data.bundle();
-    return meta === undefined || bundle === undefined
+    if (bundle === undefined) return [];
+    const meta = this.meta();
+    if (meta !== undefined) return flipCards(meta, bundle.cards);
+    const scope = this.scope();
+    return scope === undefined
       ? []
-      : flipCards(meta, bundle.cards);
+      : scopeFlipCards(scope.topics, bundle.topics, bundle.cards);
   });
 
   protected readonly order = linkedSignal<string, FlipOrder>({
-    source: () => `${this.domain()}/${this.topic()}`,
+    source: () =>
+      [this.domain(), this.topic(), this.slug(), this.module()].join("/"),
     computation: () => "topic",
   });
 
@@ -154,7 +219,8 @@ export class Flip {
   }
 
   private onKey(name: string): boolean {
-    if (this.meta() === undefined) return false;
+    const heading = this.heading();
+    if (heading === undefined) return false;
     switch (name) {
       case "ArrowRight":
       case "Space":
@@ -182,7 +248,9 @@ export class Flip {
         return this.vscode() !== undefined;
       case "Escape":
       case "o":
-        void this.router.navigate(this.topicLink());
+        void this.router.navigate(heading.back, {
+          queryParams: heading.backQuery,
+        });
         return true;
       default:
         return false;

@@ -88,7 +88,20 @@
       </div>
     </section>
   </div>
-  @for (domain of model.domains; track domain.id) {
+  @if (model.focusGoal; as goal) {
+  <section class="glist" aria-labelledby="focus-goal-h" data-home-goal>
+    <h2 class="group-h" id="focus-goal-h">{{ "home.goal-h" | t }}</h2>
+    <div class="group-body">
+      <a class="t-row" [routerLink]="['/goal', goal.slug]">
+        <span class="t-main">
+          <span class="t-title" [attr.lang]="goal.lang">{{ goal.title }}</span>
+          <span class="t-meta" data-home-goal-meta>{{ goalMeta(goal) }}</span>
+        </span>
+        <wl-icon name="chevron" />
+      </a>
+    </div>
+  </section>
+  } @for (domain of model.domains; track domain.id) {
   <section class="glist">
     <h2 class="group-h">
       {{ domain.id }}<span class="tnum">{{ domain.topics.length }}</span>

@@ -1,4 +1,4 @@
-import { glob, readFile } from "node:fs/promises";
+import { glob, readFile, realpath } from "node:fs/promises";
 import { hostname as osHostname } from "node:os";
 import { join } from "node:path";
 import {
@@ -12,14 +12,18 @@ import {
   type LearnConfig,
   type UiLanguage,
 } from "@wastech-learn/core";
+import { listedInside } from "./confine.js";
 import { isMissing, toPosix } from "./fs-utils.js";
 
 export const CONFIG_FILE = "learn.config.json";
 export const LOCAL_FILE = "learn.local.json";
 export const MDLINT_CONFIG_FILE = "wastech-mdlint.config.json";
 
-/** Text files that make up the content: Markdown, diagram sources and their rendered SVGs. */
-const CONTENT_GLOB = "content/**/*.{md,mmd,svg}";
+/**
+ * Text files that make up the content: Markdown, diagram sources and their rendered SVGs, and the
+ * learning goals, which live beside `content/` because a goal is not a domain.
+ */
+const CONTENT_GLOBS = ["content/**/*.{md,mmd,svg}", "goals/**/*.md"];
 
 /** A repository file as text, or `undefined` when it does not exist; any other failure stops the work. */
 export const readText = async (
@@ -149,7 +153,7 @@ export const loadDevice = async (
 export const loadContentFiles = async (root: string): Promise<ContentFiles> => {
   const paths: string[] = [];
   try {
-    for await (const path of glob(CONTENT_GLOB, { cwd: root }))
+    for await (const path of glob(CONTENT_GLOBS, { cwd: root }))
       paths.push(toPosix(path));
   } catch (error) {
     throw new LearnError(
@@ -160,8 +164,12 @@ export const loadContentFiles = async (root: string): Promise<ContentFiles> => {
     );
   }
   paths.sort();
+  const realRoot = await realpath(root);
   const files = new Map<string, string>();
-  for (const path of paths) files.set(path, (await readText(root, path)) ?? "");
+  for (const path of paths) {
+    if (!(await listedInside(realRoot, join(root, path)))) continue;
+    files.set(path, (await readText(root, path)) ?? "");
+  }
   const mdlintConfig = await readText(root, MDLINT_CONFIG_FILE);
   if (mdlintConfig !== undefined) files.set(MDLINT_CONFIG_FILE, mdlintConfig);
   return files;

@@ -70,6 +70,7 @@ export interface Workspace {
 // (root documents, inbox, journal) is not written by tools and only matters for its own findings.
 const STAMP_GLOBS = [
   "content/**/*.{md,mmd,svg}",
+  "goals/**/*.md",
   "*.md",
   "inbox/*.md",
   "journal/*.md",

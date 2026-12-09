@@ -10,6 +10,10 @@ const PATHS = {
   home: ["M3 11 12 4l9 7", "M5 10v10h14V10"],
   review: ["M4 5h16v14H4z", "M8 10h8M8 14h5"],
   cards: ["M3 7h14v12H3z", "M7 4h12a2 2 0 0 1 2 2v10"],
+  goal: [
+    "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18",
+    "M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8",
+  ],
   stats: ["M4 20V10M10 20V4M16 20v-7M22 20H2"],
   settings: [
     "M4 7h10M18 7h2M4 17h4M12 17h8",

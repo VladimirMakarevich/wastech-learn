@@ -34,6 +34,21 @@ export const routes: Routes = [
     loadComponent: () => import("./screens/flip/flip").then((m) => m.Flip),
   },
   {
+    path: "goals",
+    data: { [TITLE_KEY]: "title.goals" },
+    loadComponent: () => import("./screens/goals/goals").then((m) => m.Goals),
+  },
+  {
+    path: "goal/:slug",
+    data: { [TITLE_KEY]: "title.goal" },
+    loadComponent: () => import("./screens/goal/goal").then((m) => m.Goal),
+  },
+  {
+    path: "goal/:slug/flip",
+    data: { [TITLE_KEY]: "title.flip" },
+    loadComponent: () => import("./screens/flip/flip").then((m) => m.Flip),
+  },
+  {
     path: "browser",
     canDeactivate: [unsavedGuard],
     data: { [TITLE_KEY]: "title.browser" },

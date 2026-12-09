@@ -1,0 +1,51 @@
+<div class="screen goals" data-screen="goals">
+  @if (model() !== undefined) { @for (group of groups(); track group.id) {
+  <section class="glist" [attr.data-goal-group]="group.id">
+    @if (group.folded) {
+    <button
+      class="btn sm"
+      type="button"
+      data-show-rest
+      [attr.aria-expanded]="showRest()"
+      (click)="showRest.set(!showRest())"
+    >
+      {{ (showRest() ? "goals.more-hide" : "goals.more-show") | tg: { count:
+      group.rows.length } }}
+    </button>
+    } @if (!group.folded || showRest()) {
+    <h2 class="group-h" [class.rest-h]="group.folded">
+      {{ group.key | tg }}<span class="tnum">{{ group.rows.length }}</span>
+    </h2>
+    <div class="group-body">
+      @for (row of group.rows; track row.slug) {
+      <a
+        class="goal-row"
+        [routerLink]="['/goal', row.slug]"
+        [attr.data-goal]="row.slug"
+      >
+        <span class="t-main">
+          <span class="t-title" [attr.lang]="row.lang">{{ row.title }}</span>
+          <span class="t-meta">{{ meta(row) }}</span>
+        </span>
+        <span class="goal-chips">
+          @if (row.focus && row.status === "active") {
+          <span class="chip">{{ "goals.focus" | tg }}</span>
+          } @switch (row.status) { @case ("draft") {
+          <span class="chip">{{ "goal.draft" | tg }}</span>
+          } @case ("done") {
+          <span class="chip">{{ "goals.status.done" | tg }}</span>
+          } @case ("archived") {
+          <span class="chip">{{ "goals.status.archived" | tg }}</span>
+          } }
+        </span>
+        <span class="goal-memory tnum">{{ memory(row) }}</span>
+        <span class="goal-chevron"><wl-icon name="chevron" /></span>
+      </a>
+      }
+    </div>
+    }
+  </section>
+  } @empty {
+  <p class="muted" data-goals-empty>{{ "goals.empty" | tg }}</p>
+  } }
+</div>

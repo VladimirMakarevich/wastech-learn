@@ -1,10 +1,11 @@
-import { z } from "zod";
+import * as z from "zod";
 import {
   CARD_ID_PATTERN,
   CONTENT_LANGS,
   ORIGINS,
   isoDateSchema,
   kebabSchema,
+  topicPathSchema,
 } from "./common.js";
 
 /**
@@ -95,3 +96,60 @@ export const materialsFrontMatterSchema = z.object({
   updated: isoDateSchema,
 });
 export type MaterialsFrontMatter = z.infer<typeof materialsFrontMatterSchema>;
+
+export const GOAL_STATUSES = ["draft", "active", "done", "archived"] as const;
+export type GoalStatus = (typeof GOAL_STATUSES)[number];
+
+// A module is either being planned or part of the plan; finishing is a property of the goal, not of one
+// of its modules.
+export const GOAL_MODULE_STATUSES = ["draft", "active"] as const;
+export type GoalModuleStatus = (typeof GOAL_MODULE_STATUSES)[number];
+
+export const goalPhaseSchema = z.object({
+  id: kebabSchema,
+  title: z.string().min(1),
+  parallel: z.boolean().optional(),
+});
+export type GoalPhase = z.infer<typeof goalPhaseSchema>;
+
+export const goalIndexFrontMatterSchema = z.object({
+  title: z.string().min(1),
+  lang: z.enum(CONTENT_LANGS),
+  status: z.enum(GOAL_STATUSES),
+  focus: z.boolean().optional(),
+  created: isoDateSchema,
+  horizon: isoDateSchema.optional(),
+  origin: z.enum(ORIGINS),
+  // Modules name their phase by id, so two phases with one id would make a module's place ambiguous; the
+  // error points at the second one, the line to change.
+  phases: z.array(goalPhaseSchema).superRefine((phases, ctx) => {
+    phases.forEach((phase, index) => {
+      if (phases.findIndex((other) => other.id === phase.id) !== index)
+        ctx.addIssue({
+          code: "custom",
+          message: `Phase id ${phase.id} is used twice`,
+          path: [index, "id"],
+        });
+    });
+  }),
+});
+export type GoalIndexFrontMatter = z.infer<typeof goalIndexFrontMatterSchema>;
+
+/**
+ * A topic of a module: its path alone, or with the title to show while the topic is only planned. Both
+ * forms are accepted because a plan is mostly written before the topics exist, and a path alone reads
+ * badly on the screen.
+ */
+export const goalTopicEntrySchema = z.union([
+  topicPathSchema,
+  z.object({ path: topicPathSchema, title: z.string().min(1) }),
+]);
+export type GoalTopicEntry = z.infer<typeof goalTopicEntrySchema>;
+
+export const goalModuleFrontMatterSchema = z.object({
+  phase: kebabSchema,
+  status: z.enum(GOAL_MODULE_STATUSES),
+  // A module may consist of exercises only, such as a weekly mock interview.
+  topics: z.array(goalTopicEntrySchema).default([]),
+});
+export type GoalModuleFrontMatter = z.infer<typeof goalModuleFrontMatterSchema>;

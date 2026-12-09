@@ -3,7 +3,7 @@
 Контент проверяется на двух уровнях ([ADR-0012](../adr/0012-two-tier-validation.md)).
 
 1. **wastech-mdlint** - размеры, front matter, секции, ссылки и картинки, заглушки. Работает в редакторе, в hook Claude Code, в MCP `validate` и в CI.
-2. **`wastech-learn check`** - то, чего mdlint не умеет или не должен: число слов в вопросе и ответе, число пропусков cloze, уникальность `id` между файлами, свежесть SVG, ссылки карточки на summary.
+2. **`wastech-learn check`** - то, чего mdlint не умеет или не должен: число слов в вопросе и ответе, число пропусков cloze, уникальность `id` между файлами, свежесть SVG, ссылки карточки на summary, согласованность файлов цели.
 
 ## Лимиты (SIZE-001)
 
@@ -17,22 +17,19 @@
 | Материалы | `content/*/*/materials.md` | 120 / 200 | 10240 / 16384 |
 | Learning package | `inbox/*.md` | 400 / 600 | 40960 / 61440 |
 | Журнал рефлексии | `journal/*.md` | 200 / 300 | 16384 / 24576 |
+| Паспорт цели | `goals/*/index.md` | 60 / 90 | 4096 / 6144 |
+| Модуль цели | `goals/*/modules/*.md` | 40 / 60 | 3072 / 4608 |
 
 ## Пресет для `wastech-learn-content`
 
-Ключи опций сверены со схемой `@wastech-mdlint/cli@0.4.1`. Ниже - сокращённая версия. Каноничный пресет («версия пресета 1») - файл `packages/core/preset/content.mdlint.jsonc` фреймворка, он поставляется с CLI. Его копия лежит в `wastech-mdlint.config.json` контент-репозитория и 2026-11-25 проверена на golden sample. Расхождение копии ловит `check`: каждое правило пресета (ключ - `rule` или `id` custom-правила) должно быть в копии с теми же опциями и severity, описания могут быть на языке контента. По сравнению с первым черновиком в неё добавлено:
-
-- секция `Pretest` в `index.md`;
-- порядок секций summary (SEC-002);
-- допустимые `lang` и `langPair` у карточки;
-- шаблон для `related` у темы.
+Ключи опций сверены со схемой `@wastech-mdlint/cli@0.4.1`. Ниже - сокращённая версия. Каноничный пресет («версия пресета 1») - файл `packages/core/preset/content.mdlint.jsonc` фреймворка, он поставляется с CLI. Его копия лежит в `wastech-mdlint.config.json` контент-репозитория и 2026-11-25 проверена на golden sample. Расхождение копии ловит `check`: каждое правило пресета (ключ - `rule` или `id` custom-правила) должно быть в копии с теми же опциями и severity, описания могут быть на языке контента. По сравнению с первым черновиком в неё добавлены секция `Pretest` в `index.md`, порядок секций summary (SEC-002), допустимые `lang` и `langPair` у карточки, шаблон `related` у темы и, с [ADR-0018](../adr/0018-learning-goals.md), правила файлов целей `goals/**/*.md` (FM-001, SEC-001, лимиты; в сокращённой версии ниже их нет).
 
 Все правила срабатывают на заведомо плохих карточках. Дубль `id` mdlint не ловит, это задача `check`.
 
 ```jsonc
 {
   "$schema": "./node_modules/@wastech-mdlint/cli/schema.json",
-  "include": ["content/**/*.md", "inbox/*.md", "journal/*.md", "./*.md"],
+  "include": ["content/**/*.md", "goals/**/*.md", "inbox/*.md", "journal/*.md", "./*.md"],
   "rules": [
     { "rule": "FM-001", "options": {
         "files": ["content/**/cards/*.md"],
@@ -102,16 +99,17 @@
 | Diagram | SVG лежит рядом, `source-sha256` в нём совпадает с хэшем `.mmd` | `diagram-svg-missing`, `diagram-stale` |
 | Привязка | В `Sources` карточки есть ссылка на `../summary.md#…` | `summary-link` |
 | Правка `active` | Предупреждение, если в Question или Answer изменилось больше 40% слов по сравнению с последним коммитом (Q-05) | `active-edit` |
+| Цели | Фаза модуля есть в паспорте; `NN` и id модулей разные; модули и `## Modules` совпадают; `focus` у одной активной цели, у неактивной - предупреждение | `goal-phase-unknown`, `goal-module-duplicate`, `goal-module-unlisted`, `goal-module-link-missing`, `goal-focus-multiple`, `goal-focus-inactive` |
 | Пресет mdlint | Предупреждение, если правило пресета из CLI пропало или изменилось в `wastech-mdlint.config.json`; свои дополнительные правила разрешены | `preset-drift`, `preset-invalid` |
 
-Словами считается то, что читает человек: блоки кода, разметка cloze и одиночные знаки препинания не считаются. Находка называет файл, строку и правило, но не цитирует текст карточки. Ошибки `check` блокируют запись через MCP (`validate`) и падают в CI, предупреждения только показываются.
+Словами считается то, что читает человек: блоки кода, разметка cloze и одиночные знаки препинания не считаются. Находка называет файл, строку и правило, но не цитирует текст карточки. Ошибки `check` блокируют запись через MCP (`validate`) и падают в CI, предупреждения только показываются. Ошибки `goal-*` не останавливают сборку bundle ([правила на случай ошибки](../content/goals.md#ошибки)); запланированные темы - не находки, а блок «Цели» вывода, код выхода от него не зависит.
 
 ## Где запускается
 
 | Где | Что |
 | --- | --- |
 | MCP: каждая запись и `validate` | Корпус mdlint из `@wastech-mdlint/core` с наложенными новыми файлами (`lintContext` по заменённым документам) + `check` до записи |
-| Hook Claude Code `PostToolUse` | `wastech-learn hook post-tool-use`: mdlint и `check` по изменённому файлу `content/**` |
+| Hook Claude Code `PostToolUse` | `wastech-learn hook post-tool-use`: mdlint и `check` по изменённому файлу `content/**` или `goals/**` |
 | CI контент-репозитория | `lint`, `check` и свежесть SVG на каждый push и pull request; фреймворк для `check` workflow берёт соседним checkout (`FRAMEWORK_REPOSITORY`, `FRAMEWORK_REF`) |
 | VS Code | Задача `lint:content`; MCP mdlint доступен ИИ в редакторе |
 

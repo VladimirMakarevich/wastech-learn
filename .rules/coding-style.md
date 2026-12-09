@@ -15,6 +15,7 @@ Formatting is Prettier's job and correctness is ESLint's ([eslint.config.js](../
 ## Boundaries and validation
 
 - **Validate at the edge, trust inside.** Front matter, `learn.config.json`, review events, learning packages, HTTP bodies and MCP inputs are parsed with the Zod schemas in `core` exactly once, where they enter. Inside, rely on the types.
+- **Import Zod as a namespace** - `import * as z from "zod"`. The named `z` is an object the bundler cannot tree-shake and carries every Zod locale into the app's initial bundle; ESLint rejects it, and a default import, in `core`, `session` and the app.
 - One schema per shape, owned by `core`. Never a second, hand-written type for the same thing.
 
 ## Pure core, deterministic results

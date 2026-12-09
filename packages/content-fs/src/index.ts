@@ -44,6 +44,13 @@ export {
 export type { ArchivedPackage, ImportedPackage } from "./inbox.js";
 export { REQUESTS_FILE, inputHash, runIdempotent } from "./requests.js";
 export type { RequestCall, RequestRecord, WriteOutcome } from "./requests.js";
+export type {
+  GoalStatusEntry,
+  GoalStatusExercise,
+  GoalStatusModule,
+  GoalStatusReport,
+  GoalStatusStep,
+} from "./goal-status.js";
 export { MCP_WRITER, createStudy } from "./study.js";
 export type {
   QueueStatus,
@@ -81,6 +88,13 @@ export { createTopic, setTopicStatus } from "./write/topic.js";
 export type { CreatedTopic } from "./write/topic.js";
 export { deleteCard, restoreCard, setCardStatus } from "./write/card-life.js";
 export type { ChangedCard } from "./write/card-life.js";
+export { saveGoal, setExercise, setFocus } from "./write/goal.js";
+export type {
+  ChangedGoal,
+  ExerciseInput,
+  FocusInput,
+  SavedGoal,
+} from "./write/goal.js";
 export { validateEdited, validateFiles } from "./validate-files.js";
 export { watchRepository } from "./watch.js";
 export type {

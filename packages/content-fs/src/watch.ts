@@ -6,7 +6,7 @@ import { isMissing, toPosix } from "./fs-utils.js";
 import { CONFIG_FILE, LOCAL_FILE } from "./repo.js";
 
 /**
- * What changed: the content (cards, topics, diagrams), the review log, the configuration, or any other
+ * What changed: the content (cards, topics, diagrams, goals), the review log, the configuration, or any other
  * file of the work tree, which matters only to the git state the app shows.
  */
 export type ChangeKind = "content" | "reviews" | "config" | "other";
@@ -54,7 +54,9 @@ const kindOf = (path: string): ChangeKind | undefined => {
     )
   )
     return undefined;
-  if (path.startsWith("content/")) return "content";
+  // A goal is compiled into the bundle like a topic, so its edit must rebuild the bundle just the same.
+  if (path.startsWith("content/") || path.startsWith("goals/"))
+    return "content";
   if (path.startsWith("reviews/") && path.endsWith(".jsonl")) return "reviews";
   if (path === CONFIG_FILE || path === LOCAL_FILE) return "config";
   return "other";

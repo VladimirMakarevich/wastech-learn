@@ -44,14 +44,22 @@ interface NavItem {
   readonly path: string;
   readonly label: MessageKey;
   readonly icon: IconName;
+  /** Six tabs do not fit a narrow tab bar: this item moves to a link beside language and theme. */
+  readonly inHeaderWhenNarrow?: true;
 }
 
 const NAV: readonly NavItem[] = [
   { path: "/", label: "nav.home", icon: "home" },
   { path: "/review", label: "nav.review", icon: "review" },
+  { path: "/goals", label: "nav.goals", icon: "goal" },
   { path: "/browser", label: "nav.browser", icon: "cards" },
   { path: "/stats", label: "nav.stats", icon: "stats" },
-  { path: "/settings", label: "nav.settings", icon: "settings" },
+  {
+    path: "/settings",
+    label: "nav.settings",
+    icon: "settings",
+    inHeaderWhenNarrow: true,
+  },
 ];
 
 /**

@@ -20,7 +20,9 @@ const HOOK_EXIT = {
 
 const contentPath = (root: string, file: string): string | undefined => {
   const rel = relative(root, file).split(sep).join("/");
-  return rel.startsWith("content/") ? rel : undefined;
+  return rel.startsWith("content/") || rel.startsWith("goals/")
+    ? rel
+    : undefined;
 };
 
 const report = (ctx: CommandContext, result: ValidationReport): void => {
@@ -44,10 +46,10 @@ const report = (ctx: CommandContext, result: ValidationReport): void => {
 };
 
 /**
- * `wastech-learn hook post-tool-use`: run after an agent's Write or Edit. A file under `content/` is checked
- * by mdlint and `check`: its own errors, and errors the edit caused in other files compared with the
+ * `wastech-learn hook post-tool-use`: run after an agent's Write or Edit. A file under `content/` or `goals/` is
+ * checked by mdlint and `check`: its own errors, and errors the edit caused in other files compared with the
  * committed state, go back to the agent; any other file passes untouched, so the hook costs nothing
- * outside the content.
+ * outside the content and the goals.
  */
 export const runHook = async (ctx: CommandContext): Promise<ExitCode> => {
   let event;

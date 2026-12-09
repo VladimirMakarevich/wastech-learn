@@ -4,7 +4,13 @@
   // `wastech-learn check` warns when a rule of this preset is missing from the copy or has other options.
   // The copy may add rules of its own, and its descriptions may be in the content's language.
   "$schema": "./node_modules/@wastech-mdlint/cli/schema.json",
-  "include": ["content/**/*.md", "inbox/*.md", "journal/*.md", "./*.md"],
+  "include": [
+    "content/**/*.md",
+    "goals/**/*.md",
+    "inbox/*.md",
+    "journal/*.md",
+    "./*.md",
+  ],
 
   "rules": [
     // Front matter, per family of files.
@@ -99,6 +105,30 @@
         "required": ["updated"],
       },
     },
+    {
+      "rule": "FM-001",
+      "options": {
+        "files": ["goals/*/index.md"],
+        "required": ["title", "lang", "status", "created", "origin", "phases"],
+        "allowed": {
+          "lang": ["en", "ru", "pl"],
+          "status": ["draft", "active", "done", "archived"],
+          "origin": ["claude-code", "codex", "chatgpt", "manual", "import"],
+        },
+        "patterns": {
+          "created": "^\\d{4}-\\d{2}-\\d{2}$",
+          "horizon": "^\\d{4}-\\d{2}-\\d{2}$",
+        },
+      },
+    },
+    {
+      "rule": "FM-001",
+      "options": {
+        "files": ["goals/*/modules/*.md"],
+        "required": ["phase", "status"],
+        "allowed": { "status": ["draft", "active"] },
+      },
+    },
 
     // Required sections and their order.
     {
@@ -189,6 +219,20 @@
         "sections": ["Materials"],
       },
     },
+    {
+      "rule": "SEC-001",
+      "options": {
+        "files": ["goals/*/index.md"],
+        "sections": ["Why", "Ready when", "Modules"],
+      },
+    },
+    {
+      "rule": "SEC-001",
+      "options": {
+        "files": ["goals/*/modules/*.md"],
+        "sections": ["Outcome", "Exercises"],
+      },
+    },
 
     // Size. For Russian and Polish the byte budget is the one that bites: a chars/4 token estimate
     // undercounts Cyrillic two to three times.
@@ -216,6 +260,16 @@
             "pattern": "content/*/*/materials.md",
             "lines": { "warn": 120, "error": 200 },
             "bytes": { "warn": 10240, "error": 16384 },
+          },
+          {
+            "pattern": "goals/*/index.md",
+            "lines": { "warn": 60, "error": 90 },
+            "bytes": { "warn": 4096, "error": 6144 },
+          },
+          {
+            "pattern": "goals/*/modules/*.md",
+            "lines": { "warn": 40, "error": 60 },
+            "bytes": { "warn": 3072, "error": 4608 },
           },
           {
             "pattern": "inbox/*.md",

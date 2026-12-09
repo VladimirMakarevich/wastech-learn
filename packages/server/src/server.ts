@@ -231,18 +231,15 @@ const routes = ({
   });
 
   api.route("/git", gitRoutes({ options, workspace, hub }));
+  const lastBundle = async () => {
+    await ready;
+    return holder.served()?.bundle;
+  };
   api.route(
     "/source",
-    sourceRoutes({
-      workspace,
-      bundle: async () => {
-        await ready;
-        return holder.served()?.bundle;
-      },
-      refresh,
-    }),
+    sourceRoutes({ workspace, bundle: lastBundle, refresh }),
   );
-  api.route("/", contentRoutes({ workspace, hub }));
+  api.route("/", contentRoutes({ workspace, hub, bundle: lastBundle }));
 
   api.get("/changes", (c) =>
     streamSSE(c, async (stream) => {

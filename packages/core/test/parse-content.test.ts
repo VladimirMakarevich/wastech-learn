@@ -40,6 +40,21 @@ describe("parseContent", () => {
     ]);
   });
 
+  it("points a wrong array element at the line of its top-level key", async () => {
+    const { findings } = await parseContent(
+      repoWith([{ id: "7k2m9xqd", extraFrontMatter: "tags: [ok, Not Kebab]" }]),
+    );
+    expect(findings).toEqual([
+      {
+        ruleId: "front-matter-schema",
+        severity: "error",
+        file: "content/arch/flow/cards/7k2m9xqd.md",
+        line: 9,
+        params: { field: "tags[1]" },
+      },
+    ]);
+  });
+
   it("points a wrong front matter value at the line of its key", async () => {
     const { findings } = await parseContent(
       repoWith([{ id: "7k2m9xqd", status: "bogus" }]),

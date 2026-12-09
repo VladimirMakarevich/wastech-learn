@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { mutationShape, repoPathSchema, requireRequestId } from "./common.js";
 
 export const importPackageInputSchema = z.strictObject({

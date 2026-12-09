@@ -11,6 +11,7 @@ import {
   type GitFailure,
   type GitState,
   type GitSyncResult,
+  type GoalExerciseBody,
   type SourceFile,
   type SourceSaveAnswer,
   type SourceSaveBody,
@@ -23,7 +24,7 @@ export type SyncAnswer =
   | { readonly ok: false; readonly failure: GitFailure };
 
 /**
- * A card or topic write: on disk, stopped by the checks with their findings, or not tried for a reason
+ * A card, topic or goal write: on disk, stopped by the checks with their findings, or not tried for a reason
  * the server names by code (the file changed meanwhile, the card is gone, nothing to bring back).
  */
 export type WriteAnswer = ContentWriteAnswer;
@@ -42,6 +43,13 @@ export interface WriteApi {
     topic: string,
     status: AppTopicStatus,
   ) => Promise<WriteAnswer>;
+  /** Ticks or unticks an exercise named by its module, its place from zero and the text the screen shows. */
+  readonly setExercise: (
+    goal: string,
+    exercise: GoalExerciseBody,
+  ) => Promise<WriteAnswer>;
+  /** Puts a goal in focus, taking it from the goal that had it, or takes it out of focus. */
+  readonly setFocus: (goal: string, focus: boolean) => Promise<WriteAnswer>;
   /** A topic or card file as text, with the version a save names; a file the app may not edit is a 404. */
   readonly source: (path: string) => Promise<SourceFile>;
   readonly saveSource: (body: SourceSaveBody) => Promise<SourceSaveAnswer>;
@@ -95,7 +103,7 @@ export const parseSyncAnswer = (status: number, raw: unknown): SyncAnswer => {
 };
 
 /**
- * The calls that change the content repository: Sync, Pull and the card and topic writes. Every one is a
+ * The calls that change the content repository: Sync, Pull and the card, topic and goal writes. Every one is a
  * JSON body from this page, which is what the server's guard lets through.
  */
 export const createWriteApi = (fetcher: Fetch): WriteApi => {
@@ -197,6 +205,14 @@ export const createWriteApi = (fetcher: Fetch): WriteApi => {
         );
       return parseSaveAnswer(response.status, await bodyOf(response));
     },
+    setExercise: (goal, exercise) =>
+      write(
+        `/api/goals/${encodeURIComponent(goal)}/exercise`,
+        "POST",
+        exercise,
+      ),
+    setFocus: (goal, focus) =>
+      write(`/api/goals/${encodeURIComponent(goal)}/focus`, "POST", { focus }),
     topicStatus: (topic, status) => {
       const [domain = "", name = ""] = topic.split("/");
       return write(

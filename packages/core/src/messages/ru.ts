@@ -13,6 +13,20 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     "В теме нет {name}: добавь его рядом с index.md",
   "finding.topic-missing":
     "Карточка вне темы: content/{topic}/index.md нет или он неверен",
+  "finding.goal-missing":
+    "Модуль вне цели: goals/{goal}/index.md нет или он неверен",
+  "finding.goal-phase-unknown":
+    "Фазы {phase} нет среди фаз цели: добавь её в index.md или поменяй фазу модуля",
+  "finding.goal-module-duplicate":
+    "У {other} тот же номер или id: переименуй один из двух файлов",
+  "finding.goal-module-unlisted":
+    "Модуля нет в ## Modules в {index}: добавь ссылку на него",
+  "finding.goal-module-link-missing":
+    "{link} в ## Modules не ведёт к файлу: поправь ссылку или добавь модуль",
+  "finding.goal-focus-multiple":
+    "В фокусе уже {goal}: оставь focus: true у одной активной цели",
+  "finding.goal-focus-inactive":
+    "focus действует только у активной цели, а у этой статус {status}: убери его или сделай цель активной",
   "finding.question-words": {
     count: "count",
     one: "Вопрос {count} слово, для {type} не больше {limit}",
@@ -157,6 +171,12 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     "Индекс поиска в content bundle не читается этой версией",
   "error.id-unavailable":
     "Не удалось создать новый id: источник случайности или часы дали {subject}",
+  "error.goal-not-found": "Цели {subject} нет",
+  "error.module-not-found": "Модуля {subject} нет в этой цели",
+  "error.goal-inactive":
+    "Цель {subject} не активна, поэтому не может быть в фокусе; фокус остался прежним",
+  "error.exercise-changed":
+    "Задания модуля {subject} изменились в файле; ничего не записано",
   "error.input-invalid": "Поле входа {field} неверно",
   "error.tool-unknown": "Инструмента {subject} нет",
   "error.config-invalid": "{file}: поле {field} неверно",
@@ -197,6 +217,13 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     "Пересобери bundle командой wastech-learn build или перезапусти wastech-learn serve",
   "hint.id-unavailable":
     "Проверьте часы компьютера и повторите вызов; если это повторится, это ошибка wastech-learn",
+  "hint.goal-not-found":
+    "Передай имя папки цели в goals/; активные цели перечисляет goal_status",
+  "hint.module-not-found":
+    "Возьми id модуля из goal_status или из имени его файла - часть после NN-",
+  "hint.goal-inactive": "Сначала поставь цели статус active, потом - фокус",
+  "hint.exercise-changed":
+    "Вызови goal_status заново и возьми текущие позицию и текст задания",
   "hint.input-invalid": "Исправь это поле и вызови инструмент снова",
   "hint.tool-unknown":
     "Запроси список инструментов, чтобы увидеть, что есть у сервера",

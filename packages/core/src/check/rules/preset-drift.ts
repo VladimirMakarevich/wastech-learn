@@ -1,5 +1,5 @@
 import { parse, type ParseError } from "jsonc-parser";
-import { z } from "zod";
+import * as z from "zod";
 import { LearnError } from "../../errors.js";
 import type { Finding } from "../../finding.js";
 

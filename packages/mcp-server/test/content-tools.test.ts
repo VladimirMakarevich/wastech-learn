@@ -230,6 +230,7 @@ describe("add_cards", () => {
     expect(reused.body).toMatchObject({ code: "REQUEST_ID_REUSED" });
   });
 
+  // Six validated writes in a row: under a full parallel run they outlast the default five seconds.
   it("answers writes briefly: under 2 KB and without the text of the files", async () => {
     const root = await goldenCopy();
     const session = await connect(root);
@@ -302,7 +303,7 @@ describe("add_cards", () => {
       expect(result.text).not.toContain("request(n) tell the publisher");
       expect(result.text).not.toContain("never sends more than");
     }
-  });
+  }, 30_000);
 });
 
 describe("parallel writes", () => {

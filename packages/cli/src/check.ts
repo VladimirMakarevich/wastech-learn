@@ -1,8 +1,11 @@
 import { checkRepository } from "@wastech-learn/content-fs";
 import { EXIT, type CommandContext, type ExitCode } from "./context.js";
-import { printFindings, printSummary } from "./report.js";
+import { printFindings, printPlannedTopics, printSummary } from "./report.js";
 
-/** `wastech-learn check`: errors fail the run, warnings are shown and let it pass. */
+/**
+ * `wastech-learn check`: errors fail the run, warnings are shown and let it pass, and the topics goals
+ * plan but the content lacks are listed after them without touching the exit code.
+ */
 export const runCheck = async (ctx: CommandContext): Promise<ExitCode> => {
   const result = await checkRepository(ctx.root);
   if (result.findings.length === 0) {
@@ -11,10 +14,12 @@ export const runCheck = async (ctx: CommandContext): Promise<ExitCode> => {
         cards: ctx.t("count.cards", { count: result.model.cards.length }),
       }),
     );
+    printPlannedTopics(ctx, result);
     return EXIT.clean;
   }
   printFindings(ctx, result.findings);
   ctx.io.out("");
   printSummary(ctx, result.findings);
+  printPlannedTopics(ctx, result);
   return result.errorCount > 0 ? EXIT.findings : EXIT.clean;
 };

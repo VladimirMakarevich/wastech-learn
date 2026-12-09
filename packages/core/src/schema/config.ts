@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 export const UI_LANGUAGES = ["ru", "en", "pl"] as const;
 export type UiLanguage = (typeof UI_LANGUAGES)[number];

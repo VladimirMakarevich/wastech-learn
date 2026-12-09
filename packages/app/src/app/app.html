@@ -7,12 +7,15 @@
     @for (item of nav; track item.path) {
     <a
       class="nav-item"
+      [class.nav-prefs]="item.inHeaderWhenNarrow === true"
       [routerLink]="item.path"
       routerLinkActive="active"
       [routerLinkActiveOptions]="{ exact: item.path === '/' }"
       ariaCurrentWhenActive="page"
     >
-      <wl-icon [name]="item.icon" />{{ item.label | t }}
+      <wl-icon [name]="item.icon" /><span class="nav-label"
+        >{{ item.label | t }}</span
+      >
     </a>
     }
   </nav>
@@ -45,7 +48,20 @@
         >{{ (dark() ? "shell.theme-light" : "shell.theme-dark") | t }}</span
       >
     </button>
-    <button class="ghost-btn" type="button" (click)="refresh()">
+    <a
+      class="prefs-link"
+      routerLink="/settings"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [attr.aria-label]="'nav.settings' | t"
+      ><wl-icon name="settings"
+    /></a>
+    <button
+      class="ghost-btn"
+      type="button"
+      [attr.aria-label]="'shell.refresh' | t"
+      (click)="refresh()"
+    >
       <wl-icon name="refresh" />
       <span class="label">{{ "shell.refresh" | t }}</span>
     </button>

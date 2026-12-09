@@ -1,7 +1,9 @@
 import { deckFromBundle } from "@wastech-learn/session";
 import { describe, expect, it } from "vitest";
+import type { ContentBundle } from "@wastech-learn/core";
 import { homeModel } from "../src/app/screens/home/home-model";
-import { review, snapshotAt } from "./snapshot";
+import { exercise, goal, PREP, snapshot } from "./goal-fixtures";
+import { BUNDLE, review, snapshotAt } from "./snapshot";
 
 describe("home model", () => {
   it("counts the day's queue, new cards by domain and what each topic has due", async () => {
@@ -101,5 +103,49 @@ describe("an archived topic's memory", () => {
     const row = model.archived.find((topic) => topic.path === "arch/flow");
     expect(row?.points[0]).toEqual(expect.any(Number));
     expect(row?.due).toBe(0);
+  });
+});
+
+describe("the goal in focus on Home", () => {
+  it("is one line with the coverage and the main step, and is gone without a focus", async () => {
+    const row = homeModel(await snapshot([PREP])).focusGoal;
+    expect(row).toEqual({
+      slug: "prep",
+      title: "Prep",
+      lang: "en",
+      coverage: { captured: 2, total: 3 },
+      step: { kind: "capture", topic: "Capacity" },
+      line: "main",
+    });
+    expect(
+      homeModel(await snapshot([{ ...PREP, focus: false }])).focusGoal,
+    ).toBeUndefined();
+    expect(homeModel(await snapshot([])).focusGoal).toBeUndefined();
+  });
+
+  it("names the parallel step when the main line is through, by its plain text", async () => {
+    const done = goal({
+      ...PREP,
+      modules: PREP.modules.map((entry) => ({
+        ...entry,
+        topics: entry.topics.map((topic) => ({ ...topic, captured: true })),
+        exercises:
+          entry.id === "defense"
+            ? [exercise("Mock **interview**", false, "Mock interview")]
+            : entry.exercises.map((item) => ({ ...item, done: true })),
+      })),
+    });
+    const base = await snapshot([done]);
+    const bundle = {
+      ...base.bundle,
+      topics: [
+        ...base.bundle.topics,
+        { ...BUNDLE.topics[0], path: "arch/capacity", cards: [] },
+      ] as ContentBundle["topics"],
+    };
+    expect(homeModel({ ...base, bundle }).focusGoal).toMatchObject({
+      step: { kind: "exercise", text: "Mock interview" },
+      line: "parallel",
+    });
   });
 });

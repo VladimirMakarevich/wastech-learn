@@ -11,6 +11,10 @@ const ROUTES = [
   "/",
   "/review?mode=all",
   "/topic/architecture/backpressure",
+  "/goals",
+  "/goal/interview-prep",
+  "/goal/interview-prep?module=defense",
+  "/goal/old-exam",
   "/browser",
   "/stats",
   "/settings",
@@ -32,6 +36,39 @@ const screenReady = async (page: Page): Promise<void> => {
   ).toBeVisible();
 };
 
+/** Fails on any serious or critical WCAG A or AA violation on the page as it is now. */
+const axeClean = async (page: Page, where: string): Promise<void> => {
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const serious = result.violations
+    .filter(
+      (violation) =>
+        violation.impact === "serious" || violation.impact === "critical",
+    )
+    .map(
+      (violation) =>
+        `${where}: ${violation.id} (${String(violation.nodes.length)}) ${violation.nodes[0]?.target.join(" ") ?? ""} ${violation.nodes.map((node) => node.any[0]?.message ?? "").join(" | ")}`,
+    );
+  expect(serious).toEqual([]);
+};
+
+/** The goal list with its done and archived goals open, a state no route reaches by itself. */
+const goalsExpanded = async (page: Page): Promise<void> => {
+  await page.goto("/goals");
+  await page.locator("[data-show-rest]").click();
+  await expect(
+    page.locator('[data-goal-group="rest"] [data-goal]'),
+  ).toHaveCount(2);
+};
+
+const horizontalOverflow = async (page: Page): Promise<number> =>
+  page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+
 test.describe("quality", () => {
   for (const scheme of ["dark", "light"] as const) {
     test(`no serious or critical accessibility violation on any screen, ${scheme} theme`, async ({
@@ -39,21 +76,7 @@ test.describe("quality", () => {
     }) => {
       // Without motion: the tray fades in, and a contrast measured mid-fade is not the contrast on screen.
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
-      const check = async (where: string): Promise<void> => {
-        const result = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-          .analyze();
-        const serious = result.violations
-          .filter(
-            (violation) =>
-              violation.impact === "serious" || violation.impact === "critical",
-          )
-          .map(
-            (violation) =>
-              `${where}: ${violation.id} (${String(violation.nodes.length)}) ${violation.nodes[0]?.target.join(" ") ?? ""} ${violation.nodes.map((node) => node.any[0]?.message ?? "").join(" | ")}`,
-          );
-        expect(serious).toEqual([]);
-      };
+      const check = (where: string): Promise<void> => axeClean(page, where);
       for (const route of ROUTES) {
         await page.goto(route);
         await screenReady(page);
@@ -64,6 +87,8 @@ test.describe("quality", () => {
       await page.keyboard.press("Space");
       await expect(page.locator(".ratings")).toBeVisible();
       await check("/review answer");
+      await goalsExpanded(page);
+      await check("/goals with done and archived");
       await sessionSummary(page);
       await check("/session-end");
     });
@@ -71,19 +96,99 @@ test.describe("quality", () => {
 
   test("no horizontal scroll at 360 px on any screen", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
-    const overflow = async (): Promise<number> =>
-      page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-      );
     for (const route of ROUTES) {
       await page.goto(route);
       await screenReady(page);
-      expect(await overflow(), route).toBeLessThanOrEqual(0);
+      expect(await horizontalOverflow(page), route).toBeLessThanOrEqual(0);
     }
+    await goalsExpanded(page);
+    expect(
+      await horizontalOverflow(page),
+      "/goals with done and archived",
+    ).toBeLessThanOrEqual(0);
     await sessionSummary(page);
-    expect(await overflow(), "/session-end").toBeLessThanOrEqual(0);
+    expect(await horizontalOverflow(page), "/session-end").toBeLessThanOrEqual(
+      0,
+    );
+  });
+
+  test("the narrow layout, its header row and tab bar, has no serious or critical accessibility violation", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const route of ["/", "/goal/interview-prep"]) {
+      await page.goto(route);
+      await screenReady(page);
+      await axeClean(page, `360 px ${route}`);
+    }
+  });
+
+  test("the goal screens keep to 360 px in Russian and Polish, the longest labels", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    for (const lang of ["ru", "pl"] as const) {
+      await page.addInitScript((value) => {
+        localStorage.setItem("wastech-learn.lang", value);
+      }, lang);
+      for (const route of [
+        "/",
+        "/topic/architecture/backpressure",
+        "/goals",
+        "/goal/interview-prep",
+      ]) {
+        await page.goto(route);
+        await screenReady(page);
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        expect(
+          await horizontalOverflow(page),
+          `${lang} ${route}`,
+        ).toBeLessThanOrEqual(0);
+      }
+      // Five tabs at the bottom, Settings beside language and theme: no tab label is cut short.
+      await expect(page.locator("nav .nav-label:visible")).toHaveCount(5);
+      expect(
+        await page
+          .locator("nav .nav-label:visible")
+          .evaluateAll((labels) =>
+            labels
+              .filter((label) => label.scrollWidth > label.clientWidth)
+              .map((label) => label.textContent),
+          ),
+        `${lang} tab labels`,
+      ).toEqual([]);
+      await expect(page.locator(".prefs-link")).toBeVisible();
+    }
+  });
+
+  test("the goal line on Home and the goal badge on Topic lead to the Roadmap from the keyboard", async ({
+    page,
+  }) => {
+    const tabTo = async (target: string): Promise<void> => {
+      for (let step = 0; step < 60; step += 1) {
+        await page.keyboard.press("Tab");
+        if (
+          await page.evaluate(
+            (selector) => document.activeElement?.matches(selector) ?? false,
+            target,
+          )
+        )
+          return;
+      }
+      throw new Error(`Tab never reached ${target}`);
+    };
+    await page.goto("/");
+    await expect(page.locator("[data-home-goal]")).toBeVisible();
+    await tabTo("[data-home-goal] a");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/goal\/interview-prep$/);
+
+    await page.goto("/topic/architecture/backpressure");
+    await expect(page.locator("[data-topic-goal]")).toBeVisible();
+    await tabTo('[data-topic-goal="interview-prep"]');
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/goal\/interview-prep$/);
   });
 
   test("reduced motion turns off the reveal animation", async ({ page }) => {

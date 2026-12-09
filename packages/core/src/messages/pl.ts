@@ -14,6 +14,20 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     "Temat nie ma pliku {name}: dodaj go obok index.md",
   "finding.topic-missing":
     "Karta jest poza tematem: brak content/{topic}/index.md lub jest niepoprawny",
+  "finding.goal-missing":
+    "Moduł jest poza celem: brak goals/{goal}/index.md lub jest niepoprawny",
+  "finding.goal-phase-unknown":
+    "Fazy {phase} nie ma wśród faz celu: dodaj ją w index.md lub zmień fazę modułu",
+  "finding.goal-module-duplicate":
+    "{other} ma ten sam numer lub id: zmień nazwę jednego z dwóch plików",
+  "finding.goal-module-unlisted":
+    "Modułu nie ma w ## Modules w {index}: dodaj do niego link",
+  "finding.goal-module-link-missing":
+    "{link} w ## Modules nie prowadzi do pliku: popraw link lub dodaj moduł",
+  "finding.goal-focus-multiple":
+    "W centrum uwagi jest już {goal}: zostaw focus: true w jednym aktywnym celu",
+  "finding.goal-focus-inactive":
+    "focus działa tylko w aktywnym celu, a ten ma status {status}: usuń go lub ustaw cel jako aktywny",
   "finding.question-words": {
     count: "count",
     one: "Pytanie ma {count} słowo, limit dla {type} to {limit}",
@@ -157,6 +171,12 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     "Indeks wyszukiwania w content bundle jest nieczytelny dla tej wersji",
   "error.id-unavailable":
     "Nie udało się utworzyć nowego id: źródło losowości lub zegar dały {subject}",
+  "error.goal-not-found": "Cel {subject} nie istnieje",
+  "error.module-not-found": "Modułu {subject} nie ma w tym celu",
+  "error.goal-inactive":
+    "Cel {subject} nie jest aktywny, więc nie może być w fokusie; fokus został tam, gdzie był",
+  "error.exercise-changed":
+    "Zadania modułu {subject} zmieniły się w pliku; nic nie zapisano",
   "error.input-invalid": "Pole wejścia {field} jest niepoprawne",
   "error.tool-unknown": "Nie ma narzędzia o nazwie {subject}",
   "error.config-invalid": "{file}: pole {field} jest niepoprawne",
@@ -197,6 +217,13 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     "Przebuduj bundle poleceniem wastech-learn build albo uruchom ponownie wastech-learn serve",
   "hint.id-unavailable":
     "Sprawdź zegar komputera i wywołaj ponownie; jeśli to się powtórzy, to błąd wastech-learn",
+  "hint.goal-not-found":
+    "Podaj nazwę folderu celu w goals/; aktywne cele wymienia goal_status",
+  "hint.module-not-found":
+    "Weź id modułu z goal_status albo z nazwy jego pliku - część po NN-",
+  "hint.goal-inactive": "Najpierw ustaw celowi status active, potem fokus",
+  "hint.exercise-changed":
+    "Wywołaj ponownie goal_status i użyj aktualnej pozycji i tekstu zadania",
   "hint.input-invalid": "Popraw to pole i wywołaj narzędzie ponownie",
   "hint.tool-unknown": "Pobierz listę narzędzi, by zobaczyć, co oferuje serwer",
   "hint.config-invalid": "Popraw wartość w pliku i wywołaj ponownie",

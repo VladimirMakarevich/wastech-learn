@@ -30,10 +30,13 @@ export interface TestRemote {
 
 /**
  * The golden sample as a git repository with an upstream, the shape a real content repository has.
- * Everything lives in fresh temp folders removed after the test.
+ * Everything lives in fresh temp folders removed after the test; `copy` lays out another sample first,
+ * such as golden with the test goals.
  */
-export const goldenRemote = async (): Promise<TestRemote> => {
-  const root = await goldenCopy();
+export const goldenRemote = async (
+  copy: () => Promise<string> = goldenCopy,
+): Promise<TestRemote> => {
+  const root = await copy();
   const bare = join(await tempDir(), "content.git");
   // As in a real content repository: the device name and the cache stay on this computer.
   await writeFile(join(root, ".gitignore"), "learn.local.json\n.cache/\n");

@@ -1,9 +1,14 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { cp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { LearnError, parseContent } from "@wastech-learn/core";
 import { describe, expect, it } from "vitest";
-import { loadConfig, loadDevice, loadRepository } from "../src/index.js";
-import { GOLDEN, goldenCopy, tempDir } from "./helpers.js";
+import {
+  loadConfig,
+  loadContentFiles,
+  loadDevice,
+  loadRepository,
+} from "../src/index.js";
+import { GOALS, GOLDEN, goldenCopy, tempDir } from "./helpers.js";
 
 describe("loadRepository on the golden sample", () => {
   it("names the device after the hostname when learn.local.json is missing", async () => {
@@ -116,5 +121,20 @@ describe("loadDevice", () => {
       file: "learn.local.json",
       field: "device",
     });
+  });
+});
+
+describe("content files behind symbolic links", () => {
+  it("skips a content folder linked out of the repository and keeps a link that stays inside", async () => {
+    const root = await goldenCopy();
+    const outside = await tempDir();
+    await cp(join(root, "content"), outside, { recursive: true });
+    await rm(join(root, "content"), { recursive: true });
+    await symlink(outside, join(root, "content"));
+    await cp(GOALS, join(root, "goals-real"), { recursive: true });
+    await symlink(join(root, "goals-real"), join(root, "goals"));
+    const paths = [...(await loadContentFiles(root)).keys()];
+    expect(paths.filter((path) => path.startsWith("content/"))).toEqual([]);
+    expect(paths).toContain("goals/interview-prep/index.md");
   });
 });

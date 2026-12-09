@@ -17,6 +17,20 @@ export const en = {
     "The topic has no {name}: add it next to index.md",
   "finding.topic-missing":
     "The card is outside a topic: content/{topic}/index.md is missing or invalid",
+  "finding.goal-missing":
+    "The module is outside a goal: goals/{goal}/index.md is missing or invalid",
+  "finding.goal-phase-unknown":
+    "Phase {phase} is not among the goal's phases: add it to index.md or change the module's phase",
+  "finding.goal-module-duplicate":
+    "{other} has the same number or id: rename one of the two files",
+  "finding.goal-module-unlisted":
+    "The module is not linked from ## Modules in {index}: add a link to it",
+  "finding.goal-module-link-missing":
+    "{link} in ## Modules leads to no file: fix the link or add the module",
+  "finding.goal-focus-multiple":
+    "{goal} is already in focus: keep focus: true in one active goal",
+  "finding.goal-focus-inactive":
+    "focus works only in an active goal, and this one is {status}: remove it or make the goal active",
   "finding.question-words": {
     count: "count",
     one: "Question has {count} word, limit {limit} for {type}",
@@ -132,6 +146,12 @@ export const en = {
     "The content bundle has a search index this version cannot read",
   "error.id-unavailable":
     "No new id could be made: the random source or the clock gave {subject}",
+  "error.goal-not-found": "Goal {subject} does not exist",
+  "error.module-not-found": "Module {subject} is not in this goal",
+  "error.goal-inactive":
+    "Goal {subject} is not active, so it cannot be in focus; the focus stays where it was",
+  "error.exercise-changed":
+    "The exercises of module {subject} changed in the file; nothing was written",
   "error.input-invalid": "Input field {field} is invalid",
   "error.tool-unknown": "There is no tool named {subject}",
   "error.config-invalid": "{file}: {field} is invalid",
@@ -172,6 +192,14 @@ export const en = {
     "Rebuild the bundle with wastech-learn build or restart wastech-learn serve",
   "hint.id-unavailable":
     "Check the computer's clock and call again; if it happens again, it is a bug in wastech-learn",
+  "hint.goal-not-found":
+    "Pass the goal's folder name under goals/; goal_status lists the active goals",
+  "hint.module-not-found":
+    "Take the module's id from goal_status or from its file name, the part after NN-",
+  "hint.goal-inactive":
+    "Set the goal's status to active first, then put it in focus",
+  "hint.exercise-changed":
+    "Call goal_status again and use the exercise's current index and text",
   "hint.input-invalid": "Fix that field and call the tool again",
   "hint.tool-unknown": "List the tools to see what this server offers",
   "hint.config-invalid": "Fix the value in the file and call again",

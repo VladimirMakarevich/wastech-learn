@@ -338,9 +338,9 @@ const prepare = async (
 };
 
 /**
- * Sync: commits what is not committed under `content/`, `reviews/` and `inbox/` with the owner's message,
- * pulls with rebase and pushes. Only those paths enter the commit, even when the owner staged something
- * else by hand. Any failure before the pull finishes puts the commit and the index back where the press
+ * Sync: commits what is not committed under `content/`, `goals/`, `reviews/` and `inbox/` with the
+ * owner's message, pulls with rebase and pushes. Only those paths enter the commit, even when the owner
+ * staged something else by hand. Any failure before the pull finishes puts the commit and the index back where the press
  * found them. Once the pull brought commits in, undoing it would turn them into edits of the work tree,
  * so a failed push, or edits that wait in the stash, keep the local commit for the next press; the
  * owner's hooks run as they would in a terminal.

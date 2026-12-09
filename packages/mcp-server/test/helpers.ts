@@ -59,6 +59,21 @@ export const goldenCopy = async (): Promise<string> => {
   return dir;
 };
 
+const GOALS = fileURLToPath(
+  new URL("../../../fixtures/goals", import.meta.url),
+);
+
+/**
+ * A golden copy with the test goals under `goals/`. The goals have their own fixture: golden is a byte
+ * copy of the content repository, and a goal in focus there would change the order of new cards in every
+ * other test.
+ */
+export const goalsCopy = async (): Promise<string> => {
+  const dir = await goldenCopy();
+  await cp(GOALS, join(dir, "goals"), { recursive: true });
+  return dir;
+};
+
 /** Edits a JSON file of the copy, such as learn.config.json, in place. */
 export const editJson = async (
   root: string,

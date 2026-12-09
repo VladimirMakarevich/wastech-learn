@@ -7,79 +7,27 @@ import type {
   Diagram,
   ParsedContent,
   Topic,
-  TopicDoc,
 } from "../model.js";
-import { firstIssue } from "../schema/common.js";
 import {
   cardFrontMatterSchema,
   materialsFrontMatterSchema,
   summaryFrontMatterSchema,
   topicIndexFrontMatterSchema,
 } from "../schema/front-matter.js";
-import { frontMatterFieldLine, splitFrontMatter } from "./front-matter.js";
-import { findSection, readSections } from "./sections.js";
+import { parseDoc, sortedPaths, type ContentFiles } from "./doc.js";
+import { parseGoals } from "./goals.js";
+import { findSection } from "./sections.js";
 import { variantsFor } from "./variants.js";
 
 const TOPIC_FILE = /^content\/([^/]+)\/([^/]+)\/(index|summary|materials)\.md$/;
 const CARD_FILE = /^content\/([^/]+)\/([^/]+)\/cards\/[^/]+\.md$/;
 const DIAGRAM_SOURCE = /^content\/.+\/diagrams\/[^/]+\.mmd$/;
 
-/** Repository files as `path → text`: the only way content reaches the pure core. */
-export type ContentFiles = ReadonlyMap<string, string>;
-
-type DocResult<FrontMatter> =
-  | { readonly ok: true; readonly doc: TopicDoc<FrontMatter> }
-  | { readonly ok: false; readonly finding: Finding };
-
-const parseDoc = <FrontMatter>(
-  file: string,
-  text: string,
-  schema: z.ZodType<FrontMatter>,
-): DocResult<FrontMatter> => {
-  const split = splitFrontMatter(text);
-  if (!split.ok) {
-    const finding: Finding =
-      split.reason === "missing"
-        ? {
-            ruleId: "front-matter-missing",
-            severity: "error",
-            file,
-            line: 1,
-            params: {},
-          }
-        : {
-            ruleId: "front-matter-yaml",
-            severity: "error",
-            file,
-            line: split.line,
-            params: {},
-          };
-    return { ok: false, finding };
-  }
-  const parsed = schema.safeParse(split.data);
-  if (!parsed.success) {
-    const { field } = firstIssue(parsed.error);
-    return {
-      ok: false,
-      finding: {
-        ruleId: "front-matter-schema",
-        severity: "error",
-        file,
-        line: frontMatterFieldLine(text, field),
-        params: { field },
-      },
-    };
-  }
-  const { title, sections } = readSections(split.body, split.bodyLine);
-  return { ok: true, doc: { file, frontMatter: parsed.data, title, sections } };
-};
-
-const sortedPaths = (files: ContentFiles, pattern: RegExp): string[] =>
-  [...files.keys()].filter((path) => pattern.test(path)).sort();
+export type { ContentFiles } from "./doc.js";
 
 /**
  * Turns the content files into the typed model every later step works on: topics, cards with their
- * review items and content hash, diagrams. A file that fails its schema stays out of the model and comes
+ * review items and content hash, diagrams, learning goals. A file that fails its schema stays out of the model and comes
  * back as a finding naming the file and the field, so one broken card never hides the rest.
  */
 export const parseContent = async (
@@ -198,10 +146,14 @@ export const parseContent = async (
     },
   );
 
+  const parsedGoals = parseGoals(files);
+  findings.push(...parsedGoals.findings);
+
   const model: ContentModel = {
     topics: [...topics.values()],
     cards,
     diagrams,
+    goals: parsedGoals.goals,
   };
   return { model, findings: findings.sort(compareFindings) };
 };

@@ -17,6 +17,8 @@ describe("MCP tool input schemas", () => {
         "save_summary",
         "save_materials",
         "save_diagram",
+        "save_goal",
+        "mark_exercise",
         "validate",
         "search",
         "import_package",
@@ -26,6 +28,7 @@ describe("MCP tool input schemas", () => {
         "reveal",
         "record_review",
         "undo_last",
+        "goal_status",
       ].sort(),
     );
     expect(isToolName("suspend")).toBe(false);
@@ -59,6 +62,53 @@ describe("MCP tool input schemas", () => {
     expect(TOOL_INPUT_SCHEMAS.quiz_next.safeParse({ limt: 3 }).success).toBe(
       false,
     );
+  });
+
+  it("take a goal module only with its goal, in a quiz scope and in create_topic", () => {
+    const scope = (value: Record<string, unknown>) =>
+      TOOL_INPUT_SCHEMAS.quiz_next.safeParse({ scope: value }).success;
+    expect(scope({ goal: "interview-prep", module: "runtime" })).toBe(true);
+    expect(scope({ goal: "interview-prep", domain: "dotnet" })).toBe(true);
+    expect(scope({ module: "runtime" })).toBe(false);
+    const topic = {
+      domain: "architecture",
+      topic: "load-shedding",
+      title: "Load shedding",
+      lang: "en",
+      familiarity: "new",
+      keyIdea: "Drop some requests on purpose.",
+      dryRun: true,
+    };
+    const create = (extra: Record<string, unknown>) =>
+      TOOL_INPUT_SCHEMAS.create_topic.safeParse({ ...topic, ...extra }).success;
+    expect(create({})).toBe(true);
+    expect(create({ goal: "interview-prep", module: "runtime" })).toBe(true);
+    expect(create({ goal: "interview-prep" })).toBe(false);
+    expect(create({ module: "runtime" })).toBe(false);
+  });
+
+  it("address an exercise by its place from zero and its text, ticking by default", () => {
+    expect(
+      TOOL_INPUT_SCHEMAS.mark_exercise.parse({
+        goal: "interview-prep",
+        module: "runtime",
+        index: 0,
+        text: "  Walk through a bounded channel ",
+        requestId: "m-1",
+      }),
+    ).toMatchObject({
+      index: 0,
+      text: "Walk through a bounded channel",
+      done: true,
+    });
+    expect(
+      TOOL_INPUT_SCHEMAS.mark_exercise.safeParse({
+        goal: "interview-prep",
+        module: "runtime",
+        index: 0,
+        text: "Walk through a bounded channel",
+      }).success,
+    ).toBe(false);
   });
 
   it("cap a quiz batch at ten items and default to five", () => {

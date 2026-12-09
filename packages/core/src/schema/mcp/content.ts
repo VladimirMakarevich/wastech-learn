@@ -1,8 +1,10 @@
-import { z } from "zod";
+import * as z from "zod";
 import {
   CARD_ID_PATTERN,
   CONTENT_LANGS,
   ORIGINS,
+  goalSlugSchema,
+  isoDateSchema,
   kebabSchema,
   topicPathSchema,
 } from "../common.js";
@@ -10,8 +12,12 @@ import {
   BLOOM_LEVELS,
   CARD_TYPES,
   FAMILIARITIES,
+  GOAL_MODULE_STATUSES,
+  GOAL_STATUSES,
   GRADINGS,
   LANG_PAIRS,
+  goalPhaseSchema,
+  goalTopicEntrySchema,
 } from "../front-matter.js";
 import {
   MATERIAL_KINDS,
@@ -72,8 +78,19 @@ export const createTopicInputSchema = z
     tags: z.array(kebabSchema).optional(),
     related: z.array(topicPathSchema).optional(),
     origin: z.enum(ORIGINS).default("claude-code"),
+    /** With `module`: the topic joins that module of an existing goal in the same write. */
+    goal: goalSlugSchema.optional(),
+    module: kebabSchema.optional(),
     ...mutationShape,
   })
+  .refine(
+    (input) => (input.goal === undefined) === (input.module === undefined),
+    {
+      // A goal plans topics only inside its modules, so one without the other names no place.
+      error: "Pass goal and module together",
+      path: ["module"],
+    },
+  )
   .superRefine(requireRequestId);
 export type CreateTopicInput = z.infer<typeof createTopicInputSchema>;
 
@@ -184,6 +201,119 @@ export const saveDiagramInputSchema = z
   })
   .superRefine(requireRequestId);
 export type SaveDiagramInput = z.infer<typeof saveDiagramInputSchema>;
+
+const lineSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(120)
+  .refine((text) => !/[\r\n]/.test(text), {
+    error: "Keep it on one line",
+  });
+
+/**
+ * One exercise as the text after `- [ ] `. A line break or a checkbox of its own would make the
+ * item read back as another text, and the exercise could no longer be addressed by it.
+ */
+const exerciseTextSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(300)
+  .refine((text) => !/[\r\n]/.test(text), { error: "Keep it on one line" })
+  .refine((text) => !/^\[[ xX]\]/.test(text), {
+    error: "Write the exercise without a checkbox",
+  });
+
+const topicEntryPath = (entry: z.infer<typeof goalTopicEntrySchema>): string =>
+  typeof entry === "string" ? entry : entry.path;
+
+/**
+ * A module named by its id. A new id creates the file `NN-<id>.md`; for a module already there only the
+ * fields given change, topics and exercises are only added to or, for topics, taken out by path.
+ */
+export const saveGoalModuleSchema = z
+  .strictObject({
+    id: kebabSchema,
+    /** `NN` of a new module's file name; left out, after every number taken, the input's own included. */
+    order: z.int().min(1).max(99).optional(),
+    title: lineSchema.optional(),
+    phase: kebabSchema.optional(),
+    status: z.enum(GOAL_MODULE_STATUSES).optional(),
+    outcome: sectionMarkdownSchema.optional(),
+    addTopics: z.array(goalTopicEntrySchema).max(30).optional(),
+    removeTopics: z.array(topicPathSchema).max(30).optional(),
+    addExercises: z.array(exerciseTextSchema).max(30).optional(),
+  })
+  .superRefine((module, ctx) => {
+    const removed = new Set(module.removeTopics ?? []);
+    (module.addTopics ?? []).forEach((entry, index) => {
+      if (removed.has(topicEntryPath(entry)))
+        ctx.addIssue({
+          code: "custom",
+          path: ["addTopics", index],
+          message: "A topic is either added or removed, not both",
+        });
+    });
+  });
+export type SaveGoalModule = z.infer<typeof saveGoalModuleSchema>;
+
+export const saveGoalInputSchema = z
+  .strictObject({
+    /** The folder name under `goals/`: a new one creates the goal. */
+    goal: kebabSchema,
+    title: lineSchema.optional(),
+    lang: z.enum(CONTENT_LANGS).optional(),
+    status: z.enum(GOAL_STATUSES).optional(),
+    /** `null` takes the horizon off. */
+    horizon: isoDateSchema.nullable().optional(),
+    /** The whole list of phases in their order; it replaces the list in the file. */
+    phases: z.array(goalPhaseSchema.strict()).min(1).max(12).optional(),
+    why: sectionMarkdownSchema.optional(),
+    readyWhen: sectionMarkdownSchema.optional(),
+    rhythm: sectionMarkdownSchema.optional(),
+    /** `true` takes the focus off any other goal in the same write; `false` takes it off this one and, if it held it, off any other. */
+    focus: z.boolean().optional(),
+    origin: z.enum(ORIGINS).default("claude-code"),
+    modules: z.array(saveGoalModuleSchema).max(30).default([]),
+    ...mutationShape,
+  })
+  .superRefine((input, ctx) => {
+    input.modules.forEach((module, index) => {
+      if (input.modules.findIndex((other) => other.id === module.id) !== index)
+        ctx.addIssue({
+          code: "custom",
+          path: ["modules", index, "id"],
+          message: `Module ${module.id} is named twice`,
+        });
+    });
+    (input.phases ?? []).forEach((phase, index) => {
+      if (input.phases?.findIndex((other) => other.id === phase.id) !== index)
+        ctx.addIssue({
+          code: "custom",
+          path: ["phases", index, "id"],
+          message: `Phase id ${phase.id} is used twice`,
+        });
+    });
+  })
+  .superRefine(requireRequestId);
+export type SaveGoalInput = z.infer<typeof saveGoalInputSchema>;
+
+/**
+ * Ticks or unticks one exercise. It has no id, so it is named by its place among the module's exercises
+ * (from zero) and the text `goal_status` showed there: a list edited since is refused, not guessed.
+ */
+export const markExerciseInputSchema = z
+  .strictObject({
+    goal: goalSlugSchema,
+    module: kebabSchema,
+    index: z.int().nonnegative().max(999),
+    text: z.string().trim().min(1).max(4000),
+    done: z.boolean().default(true),
+    ...mutationShape,
+  })
+  .superRefine(requireRequestId);
+export type MarkExerciseInput = z.infer<typeof markExerciseInputSchema>;
 
 export const draftFileSchema = z.strictObject({
   path: repoPathSchema,

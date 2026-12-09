@@ -4,6 +4,7 @@ import {
   type ForecastDay,
   type RetentionCount,
 } from "@wastech-learn/srs";
+import { narrowToTopics } from "./deck.js";
 import type { SessionContext, SessionState } from "./engine.js";
 
 /** What the end screen shows: what was done, how recall went, and what tomorrow holds. No streaks. */
@@ -65,3 +66,20 @@ export const summarize = (
     tomorrow,
   };
 };
+
+/**
+ * Distinct items answered in the session whose card belongs to one of `topics`: how much of it went to a
+ * goal, counted like `cards`. The topic is read from the session's current deck, so a card deleted
+ * meanwhile no longer counts.
+ */
+export const answeredInTopics = (
+  state: Pick<SessionState, "answers" | "deck">,
+  topics: readonly string[],
+): number =>
+  new Set(
+    narrowToTopics(
+      state.answers.map((answer) => answer.entry),
+      state.deck,
+      topics,
+    ).map((entry) => entry.item),
+  ).size;

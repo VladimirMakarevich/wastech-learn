@@ -6,7 +6,7 @@
 
 | Клиент | Механизм | Фаза |
 | --- | --- | --- |
-| Claude Code (CLI, Desktop Code) | Skills `learn-capture`/`learn-import`/`learn-quiz` + stdio MCP `wastech-learn-mcp` + MCP `wastech-mdlint` + hook | MVP |
+| Claude Code (CLI, Desktop Code) | Skills `learn-capture`/`learn-import`/`learn-quiz`/`learn-goal` + stdio MCP `wastech-learn-mcp` + MCP `wastech-mdlint` + hook | MVP |
 | Codex (приложение ChatGPT на десктопе, CLI) | Те же skills из `.agents/skills` + тот же stdio MCP через `.codex/config.toml` контент-репозитория; hook нет - правки через `apply_patch` проверяют только инструменты MCP и `check` | MVP |
 | Чаты в браузере (chatgpt.com, Gemini и другие) без MCP | Промпт экспорта → один MD-файл [learning package](learning-package.md) → `inbox/` → `learn-import` в Claude Code | MVP |
 | Claude Desktop (чат) | Тот же stdio MCP через `claude_desktop_config.json` | Later |
@@ -27,6 +27,7 @@ Skills лежат в `wastech-learn/skills/<name>/SKILL.md` и ставятся 
 | [`learn-capture`](../../skills/learn-capture/SKILL.md) | «разберём тему X», «сохрани тему» | Ведёт цикл [study-process](../learning/study-process.md): pre-questions → диалог → brain dump → кандидаты → визуал → запись → мини-квиз | Файлы темы записаны, `validate` чистый, мини-квиз пройден |
 | [`learn-import`](../../skills/learn-import/SKILL.md) | «импортируй из inbox», файл в `inbox/` | Разбирает learning package, показывает кандидатов на отбор, раскладывает по файлам, валидирует, переносит пакет через `archive_package` | Пакет разложен, исходник перемещён в `inbox/done/` |
 | [`learn-quiz`](../../skills/learn-quiz/SKILL.md) | «погоняй меня», «квиз 10 минут» | Квиз по due review items с самооценкой или ИИ-оценкой | Батч пройден, события записаны |
+| [`learn-goal`](../../skills/learn-goal/SKILL.md) | «составь план подготовки», «добавь модуль в цель» | Превращает разговор о плане в [цель](../content/goals.md) или дополняет существующую: паспорт, фазы, модули; через `search` отмечает темы «уже есть» и ставит остальные «в план»; черновик правит пользователь, затем `save_goal` с `dryRun` и запись; фокус - только по просьбе | Черновик подтверждён, `save_goal` ответил `written`, назван следующий шаг |
 | `learn-fix` | «починим leech» | Разбор fix list | Later |
 | `learn-journal` | «рефлексия» | Три вопроса рефлексии → `journal/YYYY-MM.md` | Later |
 
@@ -41,9 +42,13 @@ Skills лежат в `wastech-learn/skills/<name>/SKILL.md` и ставятся 
 7. **Мини-квиз:** 3 только что созданные карточки через `quiz_next` и `record_review`.
 8. Короткий итог: что создано, сколько карточек, сколько времени займёт первое повторение.
 
+Захват в модуль цели: приложение копирует команду `/learn-capture <domain>/<topic> goal=<slug> module=<id>`, и `learn-capture` берёт путь темы из неё, а не придумывает новый: тема с другим slug осталась бы запланированной. Без команды путь запланированной темы берётся из `goal_status`. `create_topic` с `goal` и `module` пишет тему и модуль одной записью; уже существующую тему skill дополняет, а в модуль добавляет через `save_goal` с согласия пользователя.
+
+`learn-quiz` берёт цель или модуль как область `quiz_next`, на «что дальше» отвечает шагами из `goal_status`, а после разбора кейса или устной защиты предлагает отметить задание через `mark_exercise`. Отметка задания - часть плана, а не оценка: карточка из батча, в том числе в `mode: practice`, задание не отмечает.
+
 ## Hook и проверки
 
-`.claude/settings.json` контент-репозитория содержит hook `PostToolUse` на `Write|Edit`. Он запускает одну команду, `wastech-learn hook post-tool-use`: она читает JSON события Claude Code из stdin, пропускает файлы вне `content/**` и проверяет изменённый файл mdlint и `check` по всему репозиторию. В ответ попадают ошибки самого файла и ошибки, которые правка вызвала в других файлах по сравнению с закоммиченным состоянием (например, переименованный заголовок summary ломает якорь в карточке). Ошибки уходят в stderr с кодом `2`, и Claude Code возвращает их агенту; чистый файл и файл вне `content/` дают `0`, а событие или командная строка, которые не удалось прочитать, - `1` (видно человеку, агента не останавливает). Для правки `.mmd` проверяется и SVG рядом: устаревший рендер - тоже находка. MCP-инструменты валидируют и сами, а hook подстраховывает ручные правки, которые ИИ делает через Edit.
+`.claude/settings.json` контент-репозитория содержит hook `PostToolUse` на `Write|Edit`. Он запускает одну команду, `wastech-learn hook post-tool-use`: она читает JSON события Claude Code из stdin, пропускает файлы вне `content/**` и `goals/**` и проверяет изменённый файл mdlint и `check` по всему репозиторию. В ответ попадают ошибки самого файла и ошибки, которые правка вызвала в других файлах по сравнению с закоммиченным состоянием (например, переименованный заголовок summary ломает якорь в карточке). Ошибки уходят в stderr с кодом `2`, и Claude Code возвращает их агенту; чистый файл и файл вне `content/` и `goals/` дают `0`, а событие или командная строка, которые не удалось прочитать, - `1` (видно человеку, агента не останавливает). Для правки `.mmd` проверяется и SVG рядом: устаревший рендер - тоже находка. MCP-инструменты валидируют и сами, а hook подстраховывает ручные правки, которые ИИ делает через Edit.
 
 ```jsonc
 // .claude/settings.json

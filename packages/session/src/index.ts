@@ -1,4 +1,4 @@
-export { deckFromBundle } from "./deck.js";
+export { deckFromBundle, narrowToTopics } from "./deck.js";
 export type { SessionDeck } from "./deck.js";
 export {
   bury,
@@ -32,6 +32,26 @@ export {
   unsuspendEvent,
 } from "./event.js";
 export type { EventOrigin, RatingInput } from "./event.js";
+export {
+  bundleGoalContent,
+  bundleGoalSource,
+  goalProgress,
+  goalScopeTopics,
+  toGoalContent,
+  toGoalSource,
+} from "./goal.js";
+export type {
+  GoalContent,
+  GoalCoverage,
+  GoalMemory,
+  GoalModuleProgress,
+  GoalModuleSource,
+  GoalProgress,
+  GoalSource,
+  GoalStep,
+  GoalSteps,
+  GoalTopicProgress,
+} from "./goal.js";
 export { crossesLeechThreshold } from "./leech.js";
 export { createLogState, lastAnsweredHash, withEvents } from "./log.js";
 export type { LogState, ReplayContext } from "./log.js";
@@ -45,5 +65,5 @@ export {
 } from "./ports.js";
 export { suggestRating } from "./rubric.js";
 export type { AnswerPace, RubricMark } from "./rubric.js";
-export { summarize } from "./summary.js";
+export { answeredInTopics, summarize } from "./summary.js";
 export type { SessionSummary } from "./summary.js";

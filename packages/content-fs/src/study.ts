@@ -6,18 +6,22 @@ import {
   revealFor,
   type Card,
   type LearnConfig,
+  type GoalStatusInput,
   type QuizNextInput,
+  type QuizScope,
   type RecordReviewInput,
   type ReviewEvent,
   type RevealInput,
 } from "@wastech-learn/core";
 import {
   crossesLeechThreshold,
+  goalScopeTopics,
   ratingEvent,
   ratingGroup,
   suspendEvent,
   toQueueCards,
   toReplayEvents,
+  toGoalSource,
   toSrsConfig,
   undoEvents,
   type EventOrigin,
@@ -35,8 +39,10 @@ import {
   type Scheduler,
 } from "@wastech-learn/srs";
 import { isMissing, toPosix } from "./fs-utils.js";
+import { goalStatusReport, type GoalStatusReport } from "./goal-status.js";
 import { appendReviewEvents, logFileOf } from "./log-append.js";
 import { readReviewLog } from "./log-read.js";
+import { requireGoal, requireModule } from "./write/goal.js";
 import type { Snapshot, Workspace } from "./workspace.js";
 
 /** The writer name of events recorded through MCP: its own log file per device and month. */
@@ -101,6 +107,7 @@ export interface Study {
   readonly reveal: (input: RevealInput) => Promise<Revealed>;
   readonly record: (input: RecordReviewInput) => Promise<RecordedReview>;
   readonly undoLast: () => Promise<UndoneEvents>;
+  readonly goalStatus: (input: GoalStatusInput) => Promise<GoalStatusReport>;
 }
 
 const LOG_GLOB = "reviews/**/*.jsonl";
@@ -141,12 +148,28 @@ const cardOfItem = (snapshot: Snapshot, item: string): Card | undefined => {
 
 const variantOf = (item: string): string => item.slice(item.indexOf(":") + 1);
 
+/**
+ * The topic paths a goal or one of its modules covers, by the same rule as the app's sessions; `undefined`
+ * when the scope names no goal. A goal or module that is not there is an error, not an empty quiz.
+ */
+const goalTopics = (
+  snapshot: Snapshot,
+  scope: QuizScope | undefined,
+): ReadonlySet<string> | undefined => {
+  if (scope?.goal === undefined) return undefined;
+  const goal = requireGoal(snapshot, scope.goal);
+  if (scope.module !== undefined) requireModule(goal, scope.module);
+  return new Set(goalScopeTopics(toGoalSource(goal), scope.module));
+};
+
 const inScope = (
   card: Card,
   snapshot: Snapshot,
-  scope: QuizNextInput["scope"],
+  scope: QuizScope | undefined,
+  topics: ReadonlySet<string> | undefined,
 ): boolean => {
   if (scope === undefined) return true;
+  if (topics !== undefined && !topics.has(card.topic)) return false;
   if (scope.domain !== undefined && card.domain !== scope.domain) return false;
   if (scope.topic !== undefined && card.topic !== scope.topic) return false;
   if (scope.tag !== undefined) {
@@ -315,9 +338,10 @@ export const createStudy = (workspace: Workspace): Study => {
     next: async (input) => {
       const snapshot = await workspace.snapshot();
       const now = workspace.options.now();
+      const topics = goalTopics(snapshot, input.scope);
       const scoped = new Set(
         snapshot.parsed.model.cards
-          .filter((card) => inScope(card, snapshot, input.scope))
+          .filter((card) => inScope(card, snapshot, input.scope, topics))
           .map((card) => card.id),
       );
       const all = toQueueCards(snapshot.parsed.model);
@@ -406,6 +430,19 @@ export const createStudy = (workspace: Workspace): Study => {
         lapses: state?.lapses ?? 0,
         suspended: suspend,
       };
+    },
+
+    goalStatus: async (input) => {
+      const snapshot = await workspace.snapshot();
+      const now = workspace.options.now();
+      return goalStatusReport(
+        snapshot,
+        input,
+        await fullState(snapshot, now),
+        await scheduler(snapshot.config),
+        toSrsConfig(snapshot.config),
+        now,
+      );
     },
 
     undoLast: async () => {

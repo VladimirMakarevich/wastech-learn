@@ -23,3 +23,4 @@
 | [0015](0015-session-package.md) | Пакет `session` на `core` и `srs`; replay в клиенте без кэша `node:sqlite` | accepted |
 | [0016](0016-local-only.md) | Только локальный запуск на компьютере, без облака и мобильной версии | accepted |
 | [0017](0017-app-server-writes-and-git.md) | Сервер приложения пишет контент и запускает git | accepted |
+| [0018](0018-learning-goals.md) | Цели обучения в контент-репозитории: `goals/`, вычисляемый прогресс, фокус, Sync `goals/` | accepted |

@@ -1,8 +1,10 @@
-import { z } from "zod";
+import * as z from "zod";
 import {
   addCardsInputSchema,
   createTopicInputSchema,
+  markExerciseInputSchema,
   saveDiagramInputSchema,
+  saveGoalInputSchema,
   saveMaterialsInputSchema,
   saveSummaryInputSchema,
   searchInputSchema,
@@ -14,6 +16,7 @@ import {
   importPackageInputSchema,
 } from "./package.js";
 import {
+  goalStatusInputSchema,
   queueStatusInputSchema,
   quizNextInputSchema,
   recordReviewInputSchema,
@@ -32,6 +35,8 @@ export const TOOL_INPUT_SCHEMAS = {
   save_summary: saveSummaryInputSchema,
   save_materials: saveMaterialsInputSchema,
   save_diagram: saveDiagramInputSchema,
+  save_goal: saveGoalInputSchema,
+  mark_exercise: markExerciseInputSchema,
   validate: validateInputSchema,
   search: searchInputSchema,
   import_package: importPackageInputSchema,
@@ -41,6 +46,7 @@ export const TOOL_INPUT_SCHEMAS = {
   reveal: revealInputSchema,
   record_review: recordReviewInputSchema,
   undo_last: undoLastInputSchema,
+  goal_status: goalStatusInputSchema,
 } as const;
 
 export type ToolName = keyof typeof TOOL_INPUT_SCHEMAS;
@@ -63,6 +69,8 @@ export const MUTATING_TOOLS: ReadonlySet<ToolName> = new Set([
   "save_summary",
   "save_materials",
   "save_diagram",
+  "save_goal",
+  "mark_exercise",
   "archive_package",
   "record_review",
   "undo_last",

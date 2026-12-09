@@ -117,6 +117,9 @@ describe("classifying paths", () => {
       area: "reviews",
     });
     expect(classifyPath("inbox/pkg.md")).toEqual({ area: "inbox" });
+    expect(classifyPath("goals/interview-prep/modules/02-runtime.md")).toEqual({
+      area: "goal",
+    });
     expect(classifyPath(".codex/config.toml")).toEqual({ area: "other" });
   });
 });
@@ -168,6 +171,20 @@ describe("the suggested commit message", () => {
         "laptop",
       ),
     ).toBe("chore: reviews, 2 topics and inbox from laptop");
+  });
+
+  it("counts goals once each, whichever of their files changed", () => {
+    expect(
+      suggestCommitMessage(
+        [
+          { path: "reviews/x.jsonl", change: "modified", area: "reviews" },
+          { path: "goals/a/index.md", change: "modified", area: "goal" },
+          { path: "goals/b/index.md", change: "modified", area: "goal" },
+          { path: "goals/a/modules/01-x.md", change: "modified", area: "goal" },
+        ],
+        "desk1",
+      ),
+    ).toBe("chore: reviews and 2 goals from desk1");
   });
 
   it("falls back to a plain sync when nothing will be committed", () => {

@@ -31,6 +31,11 @@ export interface ItemState {
    * `unsuspend` after the rewrite brings it back.
    */
   readonly leech: boolean;
+  /**
+   * The scheduler's own memory of the item. The fields above do not determine recall for every model
+   * (FSRS-7 also keeps a fast trace), so a retrievability at another moment is read from this.
+   */
+  readonly memory: MemoryCard;
 }
 
 /**
@@ -50,6 +55,18 @@ export interface ReplayState {
   readonly items: ReadonlyMap<string, ItemState>;
   readonly history: ReadonlyMap<string, readonly HistorySegment[]>;
 }
+
+/**
+ * The probability of recall of an item at any moment, from its replayed memory: a forecast reads the same
+ * memory at a later date without replaying the log again. `null` while the item was never reviewed, as
+ * in `ItemState.retrievability`.
+ */
+export const retrievabilityAt = (
+  scheduler: Scheduler,
+  item: ItemState,
+  at: Date,
+): number | null =>
+  item.dueAt === null ? null : scheduler.retrievability(item.memory, at);
 
 /**
  * One applied review with the item as it stood just before the answer. True retention asks whether an
@@ -176,6 +193,7 @@ export const createReplayer = (
         lapses: card.lapses,
         suspended: memory.suspended,
         leech: card.lapses >= leechThreshold,
+        memory: card,
       });
       history.set(item, [...memory.segments]);
     }

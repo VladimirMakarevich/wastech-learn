@@ -2,7 +2,7 @@
   // Пресет контента из wastech-learn: docs/quality/mdlint-policy.md (версия пресета 1).
   // В mdlint нет `extends`, поэтому пресет копируется; расхождение с пресетом из CLI покажет `wastech-learn check`.
   "$schema": "./node_modules/@wastech-mdlint/cli/schema.json",
-  "include": ["content/**/*.md", "inbox/*.md", "journal/*.md", "./*.md"],
+  "include": ["content/**/*.md", "goals/**/*.md", "inbox/*.md", "journal/*.md", "./*.md"],
 
   "rules": [
     // Front matter по семействам файлов.
@@ -45,6 +45,20 @@
     },
     { "rule": "FM-001", "options": { "files": ["content/*/*/summary.md"], "required": ["status", "updated"] } },
     { "rule": "FM-001", "options": { "files": ["content/*/*/materials.md"], "required": ["updated"] } },
+    {
+      "rule": "FM-001",
+      "options": {
+        "files": ["goals/*/index.md"],
+        "required": ["title", "lang", "status", "created", "origin", "phases"],
+        "allowed": {
+          "lang": ["en", "ru", "pl"],
+          "status": ["draft", "active", "done", "archived"],
+          "origin": ["claude-code", "codex", "chatgpt", "manual", "import"]
+        },
+        "patterns": { "created": "^\\d{4}-\\d{2}-\\d{2}$", "horizon": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    { "rule": "FM-001", "options": { "files": ["goals/*/modules/*.md"], "required": ["phase", "status"], "allowed": { "status": ["draft", "active"] } } },
 
     // Обязательные секции и их порядок.
     { "rule": "SEC-001", "options": { "files": ["content/**/cards/*.md"], "sections": ["Question", "Answer"] } },
@@ -84,6 +98,8 @@
       }
     },
     { "rule": "SEC-001", "options": { "files": ["content/*/*/materials.md"], "sections": ["Materials"] } },
+    { "rule": "SEC-001", "options": { "files": ["goals/*/index.md"], "sections": ["Why", "Ready when", "Modules"] } },
+    { "rule": "SEC-001", "options": { "files": ["goals/*/modules/*.md"], "sections": ["Outcome", "Exercises"] } },
 
     // Размер. Для ru и pl основная метрика - байты: оценка токенов chars/4 занижает кириллицу.
     {
@@ -95,6 +111,8 @@
           { "pattern": "content/*/*/index.md", "lines": { "warn": 60, "error": 90 }, "bytes": { "warn": 4096, "error": 6144 } },
           { "pattern": "content/*/*/summary.md", "lines": { "warn": 150, "error": 220 }, "bytes": { "warn": 12288, "error": 18432 } },
           { "pattern": "content/*/*/materials.md", "lines": { "warn": 120, "error": 200 }, "bytes": { "warn": 10240, "error": 16384 } },
+          { "pattern": "goals/*/index.md", "lines": { "warn": 60, "error": 90 }, "bytes": { "warn": 4096, "error": 6144 } },
+          { "pattern": "goals/*/modules/*.md", "lines": { "warn": 40, "error": 60 }, "bytes": { "warn": 3072, "error": 4608 } },
           { "pattern": "inbox/*.md", "lines": { "warn": 400, "error": 600 }, "bytes": { "warn": 40960, "error": 61440 } },
           { "pattern": "journal/*.md", "lines": { "warn": 200, "error": 300 }, "bytes": { "warn": 16384, "error": 24576 } }
         ]

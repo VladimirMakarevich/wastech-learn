@@ -2,6 +2,8 @@ import {
   deleteCard,
   restoreCard,
   setCardStatus,
+  setExercise,
+  setFocus,
   setTopicStatus,
   type WriteOutcomeOf,
   type Workspace,
@@ -11,9 +13,13 @@ import {
   cardIdParamSchema,
   cardStatusBodySchema,
   emptyBodySchema,
+  goalExerciseBodySchema,
+  goalFocusBodySchema,
   isLearnError,
   kebabParamSchema,
   topicStatusBodySchema,
+  type ContentBundle,
+  type GoalMeta,
 } from "@wastech-learn/core";
 import { Hono, type Context } from "hono";
 import { parseBody } from "./body.js";
@@ -23,13 +29,31 @@ import { limitBody } from "./guard.js";
 export interface ContentRouteDeps {
   readonly workspace: Workspace;
   readonly hub: ChangeHub;
+  /** The last bundle that built, after the first build finished. */
+  readonly bundle: () => Promise<ContentBundle | undefined>;
 }
 
+// A missing card, topic, goal or module is a missing resource, as a malformed id in the URL is; the
+// other codes mean the request was fine but the repository's state stopped it.
+const NOT_FOUND_CODES: readonly string[] = [
+  "card-not-found",
+  "topic-not-found",
+  "goal-not-found",
+  "module-not-found",
+];
+
+const GOAL_NOT_FOUND = { code: "goal-not-found" } as const;
+
 /**
- * Archiving, returning and deleting a card, and archiving a topic, from the app: the same validated
- * writes the MCP tools use, queued with git. The watcher sees the files change and rebuilds the bundle.
+ * Archiving, returning and deleting a card, archiving a topic, ticking an exercise and moving a goal's
+ * focus, from the app: the same validated writes the MCP tools use, queued with git. The watcher sees
+ * the files change and rebuilds the bundle.
  */
-export const contentRoutes = ({ workspace, hub }: ContentRouteDeps): Hono => {
+export const contentRoutes = ({
+  workspace,
+  hub,
+  bundle,
+}: ContentRouteDeps): Hono => {
   const api = new Hono();
 
   // A content write from the app takes the same queue as git, and answers in the app's terms: written,
@@ -56,14 +80,35 @@ export const contentRoutes = ({ workspace, hub }: ContentRouteDeps): Hono => {
         isLearnError(error) &&
         CONTENT_WRITE_FAILURE_CODES.some((code) => code === error.code)
       )
-        // A card or topic that is not there is a missing resource, as a malformed id in the URL is; the
-        // other codes mean the request was fine but the repository's state stopped it.
         return c.json(
           { code: error.code },
-          error.code === "card-not-found" || error.code === "topic-not-found"
-            ? 404
-            : 409,
+          NOT_FOUND_CODES.includes(error.code) ? 404 : 409,
         );
+      throw error;
+    }
+  };
+
+  /**
+   * The goal a write names, only if the app was shown it: the server writes goal files the last bundle
+   * listed and nothing a crafted URL could point at.
+   */
+  const shownGoal = async (c: Context): Promise<GoalMeta | undefined> => {
+    // Matched exactly against the slugs the bundle holds, which come from folder names on disk: any
+    // folder name is a goal, and nothing outside that list can be named.
+    const slug = c.req.param("slug");
+    return (await bundle())?.goals?.find((goal) => goal.slug === slug);
+  };
+
+  // A goal folder that leads out of the repository through a link is, for the app, no goal at all.
+  const goalWrite = async (
+    c: Context,
+    write: () => Promise<WriteOutcomeOf<unknown>>,
+  ): Promise<Response> => {
+    try {
+      return await contentWrite(c, write);
+    } catch (error) {
+      if (isLearnError(error) && error.code === "path-outside-content")
+        return c.json(GOAL_NOT_FOUND, 404);
       throw error;
     }
   };
@@ -112,6 +157,28 @@ export const contentRoutes = ({ workspace, hub }: ContentRouteDeps): Hono => {
         `${domain.data}/${topic.data}`,
         body.value.status,
       ),
+    );
+  });
+
+  api.post("/goals/:slug/exercise", limitBody(), async (c) => {
+    const goal = await shownGoal(c);
+    if (goal === undefined) return c.json(GOAL_NOT_FOUND, 404);
+    const body = await parseBody(c, goalExerciseBodySchema);
+    if (!body.ok) return body.response;
+    if (!goal.modules.some((module) => module.id === body.value.module))
+      return c.json({ code: "module-not-found" }, 404);
+    return goalWrite(c, () =>
+      setExercise(workspace, { goal: goal.slug, ...body.value }),
+    );
+  });
+
+  api.post("/goals/:slug/focus", limitBody(), async (c) => {
+    const goal = await shownGoal(c);
+    if (goal === undefined) return c.json(GOAL_NOT_FOUND, 404);
+    const body = await parseBody(c, goalFocusBodySchema);
+    if (!body.ok) return body.response;
+    return goalWrite(c, () =>
+      setFocus(workspace, { goal: goal.slug, focus: body.value.focus }),
     );
   });
 

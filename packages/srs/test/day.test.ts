@@ -42,4 +42,15 @@ describe("study day", () => {
       "2026-06-02",
     );
   });
+
+  it("finds the day of a calendar date, starting at dayStartsAt in the zone", () => {
+    const day = warsaw.day("2027-02-15");
+    expect(day.key).toBe("2027-02-15");
+    expect(new Date(day.start).toISOString()).toBe("2027-02-15T03:00:00.000Z");
+    expect(warsaw.dayOf(day.start)).toEqual(day);
+    const summer = warsaw.day("2026-07-01");
+    expect(new Date(summer.start).toISOString()).toBe(
+      "2026-07-01T02:00:00.000Z",
+    );
+  });
 });

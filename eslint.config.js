@@ -34,6 +34,14 @@ const NODE_APIS = {
   paths: BARE_BUILTINS.map((name) => ({ name, message: NODE_MESSAGE })),
   patterns: [{ group: ["node:*"], message: NODE_MESSAGE }],
 };
+// The named `z` (or a default import) is a namespace object esbuild cannot tree-shake: it carries every Zod
+// locale (about 260 kB) into the app's initial bundle. The namespace import keeps only what the code uses.
+// Applies to every package the browser bundles: core, session and the app.
+const ZOD_NAMESPACE = {
+  selector:
+    "ImportDeclaration[source.value=/^zod(\\/|$)/][importKind!='type'] > :matches(ImportDefaultSpecifier, ImportSpecifier[importKind!='type'])",
+  message: 'Import Zod as a namespace: import * as z from "zod".',
+};
 const NODE_DYNAMIC_IMPORT = {
   selector: `ImportExpression[source.value=/^(node:.*|${BARE_BUILTINS.map((name) => name.replace("/", "\\/")).join("|")})$/]`,
   message: NODE_MESSAGE,
@@ -157,7 +165,12 @@ export default defineConfig(
         pkg("content-fs"),
         ...HOST_NAMES.map(pkg),
       ),
-      ...restrictSyntax(NO_ENUM, NO_DEFAULT_EXPORT, NODE_DYNAMIC_IMPORT),
+      ...restrictSyntax(
+        NO_ENUM,
+        NO_DEFAULT_EXPORT,
+        NODE_DYNAMIC_IMPORT,
+        ZOD_NAMESPACE,
+      ),
     },
   },
   {
@@ -178,7 +191,12 @@ export default defineConfig(
     files: ["packages/session/**"],
     rules: {
       ...restrictImports(NODE_APIS, pkg("content-fs"), ...HOST_NAMES.map(pkg)),
-      ...restrictSyntax(NO_ENUM, NO_DEFAULT_EXPORT, NODE_DYNAMIC_IMPORT),
+      ...restrictSyntax(
+        NO_ENUM,
+        NO_DEFAULT_EXPORT,
+        NODE_DYNAMIC_IMPORT,
+        ZOD_NAMESPACE,
+      ),
     },
   },
   {
@@ -204,7 +222,12 @@ export default defineConfig(
         pkg("content-fs"),
         ...["cli", "mcp-server", "server"].map(pkg),
       ),
-      ...restrictSyntax(NO_ENUM, NO_DEFAULT_EXPORT, NODE_DYNAMIC_IMPORT),
+      ...restrictSyntax(
+        NO_ENUM,
+        NO_DEFAULT_EXPORT,
+        NODE_DYNAMIC_IMPORT,
+        ZOD_NAMESPACE,
+      ),
     },
   },
 

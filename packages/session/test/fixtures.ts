@@ -1,4 +1,4 @@
-import type { ReviewEvent } from "@wastech-learn/core";
+import type { CardEntry, ReviewEvent, TopicMeta } from "@wastech-learn/core";
 import {
   createScheduler,
   seededRng,
@@ -59,6 +59,7 @@ export interface CardSpec {
   readonly status?: string;
   readonly idea?: string;
   readonly hash?: string;
+  readonly topic?: string;
 }
 
 /** A deck in introduction order, the way deckFromBundle hands it to a session. */
@@ -77,6 +78,12 @@ export const deckOf = (specs: readonly CardSpec[]): SessionDeck => {
     cards,
     byItem: new Map(cards.map((card) => [card.item, card])),
     contentHash: new Map(specs.map((spec) => [spec.id, spec.hash ?? HASH])),
+    topicOf: new Map(
+      specs.map((spec) => [
+        spec.id,
+        spec.topic ?? `${spec.domain ?? "arch"}/topic`,
+      ]),
+    ),
   };
 };
 
@@ -122,3 +129,50 @@ export const pastReview = (
 /** ULID-shaped ids that sort in creation order. */
 export const ulid = (index: number): string =>
   `01K${String(index).padStart(23, "0")}`;
+
+/** A bundle topic with only what the queue reads filled in. */
+export const topic = (
+  path: string,
+  created: string,
+  status = "active",
+): TopicMeta => ({
+  path,
+  domain: path.split("/")[0] ?? "",
+  title: path,
+  lang: "en",
+  status,
+  familiarity: "new",
+  created,
+  tags: [],
+  related: [],
+  keyIdeaHtml: "",
+  summary: [],
+  materialsHtml: "",
+  cards: [],
+});
+
+/** A bundle card with only what the queue and the deck read filled in. */
+export const card = (id: string, path: string, created: string): CardEntry => ({
+  id,
+  topic: path,
+  domain: path.split("/")[0] ?? "",
+  type: "basic",
+  status: "active",
+  bloom: "remember",
+  grading: "self",
+  idea: null,
+  tags: [],
+  created,
+  lang: "en",
+  langPair: null,
+  title: id,
+  variants: ["main"],
+  file: `content/${path}/cards/${id}.md`,
+  questionHtml: "",
+  reverseHtml: null,
+  answerHtml: "",
+  rubric: [],
+  explanationHtml: "",
+  sourcesHtml: "",
+  contentHash: "sha256:x",
+});

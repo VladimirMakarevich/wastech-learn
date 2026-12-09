@@ -1,5 +1,10 @@
-import { z } from "zod";
-import { CARD_ID_PATTERN, kebabSchema, topicPathSchema } from "../common.js";
+import * as z from "zod";
+import {
+  CARD_ID_PATTERN,
+  goalSlugSchema,
+  kebabSchema,
+  topicPathSchema,
+} from "../common.js";
 import { requestIdSchema } from "./common.js";
 
 const reviewItemSchema = z
@@ -10,11 +15,21 @@ const reviewItemSchema = z
 
 export const queueStatusInputSchema = z.strictObject({});
 
-export const quizScopeSchema = z.strictObject({
-  domain: kebabSchema.optional(),
-  topic: topicPathSchema.optional(),
-  tag: kebabSchema.optional(),
-});
+/** Every field given narrows the scope further: a goal with a domain asks the goal's topics of that domain. */
+export const quizScopeSchema = z
+  .strictObject({
+    domain: kebabSchema.optional(),
+    topic: topicPathSchema.optional(),
+    tag: kebabSchema.optional(),
+    goal: goalSlugSchema.optional(),
+    /** A module of `goal`, by the id after `NN-` in its file name. */
+    module: kebabSchema.optional(),
+  })
+  .refine((scope) => scope.module === undefined || scope.goal !== undefined, {
+    error: "A module needs its goal",
+    path: ["module"],
+  });
+export type QuizScope = z.infer<typeof quizScopeSchema>;
 
 /**
  * `review` asks what is due and moves the schedule; `practice` drills any active card without touching
@@ -29,6 +44,12 @@ export const quizNextInputSchema = z.strictObject({
   mode: z.enum(QUIZ_MODES).default("review"),
 });
 export type QuizNextInput = z.infer<typeof quizNextInputSchema>;
+
+/** Without `goal`, every active goal, the one in focus first. */
+export const goalStatusInputSchema = z.strictObject({
+  goal: goalSlugSchema.optional(),
+});
+export type GoalStatusInput = z.infer<typeof goalStatusInputSchema>;
 
 export const revealInputSchema = z.strictObject({ item: reviewItemSchema });
 export type RevealInput = z.infer<typeof revealInputSchema>;

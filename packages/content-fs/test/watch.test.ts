@@ -50,6 +50,17 @@ describe("watching a repository", () => {
     expect(errors).toEqual([]);
   });
 
+  it("reports an edited goal as a content change, so the bundle is rebuilt", async () => {
+    const { root, changes } = await watched();
+    const goal = "goals/plan/index.md";
+    await mkdir(join(root, "goals", "plan"), { recursive: true });
+    await pause(SETTLE_MS);
+    changes.splice(0);
+    await writeFile(join(root, goal), "---\n---\n");
+    await pause(SETTLE_MS);
+    expect(changes).toEqual([{ kinds: ["content"], paths: [goal] }]);
+  });
+
   it("reports another device's log lines and the config", async () => {
     const { root, changes } = await watched();
     await writeFile(join(root, "reviews/laptop/web-2026-11.jsonl"), "{}\n");

@@ -1,6 +1,12 @@
 import { loadForecast } from "@wastech-learn/srs";
 import { describe, expect, it } from "vitest";
-import { rate, startSession, summarize } from "../src/index.js";
+import {
+  answeredInTopics,
+  narrowToTopics,
+  rate,
+  startSession,
+  summarize,
+} from "../src/index.js";
 import {
   CONFIG,
   NOW,
@@ -95,5 +101,56 @@ describe("session summary", () => {
       retention: { passed: 0, total: 0, rate: null },
       confidentMisses: [],
     });
+  });
+
+  it("counts the distinct items answered in a goal's topics, and none for no topics", async () => {
+    const context = await contextOf();
+    const deck = deckOf([
+      { id: "c0000001", topic: "dotnet/async-await" },
+      { id: "c0000002", topic: "architecture/backpressure" },
+      { id: "c0000003", topic: "polish/verbs" },
+    ]);
+    let state = startSession(context, {
+      deck,
+      events: ["c0000001", "c0000002", "c0000003"].map((id, index) =>
+        pastReview(`${id}:main`, at(-40), 3, ulid(index)),
+      ),
+      mode: { kind: "full" },
+      now: NOW,
+    });
+    // The first answer forgets the card, so it comes back: two answers, one item.
+    const ratings = [1, 3, 3, 3] as const;
+    ratings.forEach((rating, index) => {
+      state = rate(
+        context,
+        state,
+        { rating },
+        new Date(NOW.getTime() + index * 11 * MINUTE),
+      ).state;
+    });
+    expect(state.answers).toHaveLength(4);
+    const goal = ["dotnet/async-await", "architecture/backpressure"];
+    expect(answeredInTopics(state, goal)).toBe(2);
+    expect(answeredInTopics(state, ["polish/verbs"])).toBe(1);
+    expect(answeredInTopics(state, [])).toBe(0);
+  });
+});
+
+describe("narrowing to topics", () => {
+  it("keeps the order, drops other topics and unknown cards, and keeps everything without a scope", () => {
+    const deck = deckOf([
+      { id: "c0000001", topic: "a/one" },
+      { id: "c0000002", topic: "b/two" },
+      { id: "c0000003", topic: "a/one" },
+    ]);
+    const entries = ["c0000003", "c0000002", "c0000009", "c0000001"].map(
+      (cardId) => ({ cardId }),
+    );
+    expect(narrowToTopics(entries, deck, ["a/one"])).toEqual([
+      { cardId: "c0000003" },
+      { cardId: "c0000001" },
+    ]);
+    expect(narrowToTopics(entries, deck, [])).toEqual([]);
+    expect(narrowToTopics(entries, deck, undefined)).toBe(entries);
   });
 });
