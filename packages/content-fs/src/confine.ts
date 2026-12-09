@@ -71,3 +71,21 @@ export const confinePath = async (
   }
   return { absolute: target, relative: toPosix(relative(realRoot, target)) };
 };
+
+/**
+ * Whether a file found by listing the repository really lies inside it. The listing follows a symbolic
+ * link in place of `content/` or `goals/`, which would bring text from elsewhere on the disk into the
+ * model and out through the chat tools; a link that stays inside the repository is kept. A file gone since the listing is kept,
+ * since reading it finds nothing either way.
+ */
+export const listedInside = async (
+  realRoot: string,
+  absolute: string,
+): Promise<boolean> => {
+  try {
+    return isInside(realRoot, await realpath(absolute));
+  } catch (error) {
+    if (isMissing(error)) return true;
+    throw error;
+  }
+};

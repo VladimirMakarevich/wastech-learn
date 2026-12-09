@@ -1,4 +1,4 @@
-import { glob, readFile } from "node:fs/promises";
+import { glob, readFile, realpath } from "node:fs/promises";
 import { hostname as osHostname } from "node:os";
 import { join } from "node:path";
 import {
@@ -12,6 +12,7 @@ import {
   type LearnConfig,
   type UiLanguage,
 } from "@wastech-learn/core";
+import { listedInside } from "./confine.js";
 import { isMissing, toPosix } from "./fs-utils.js";
 
 export const CONFIG_FILE = "learn.config.json";
@@ -163,8 +164,12 @@ export const loadContentFiles = async (root: string): Promise<ContentFiles> => {
     );
   }
   paths.sort();
+  const realRoot = await realpath(root);
   const files = new Map<string, string>();
-  for (const path of paths) files.set(path, (await readText(root, path)) ?? "");
+  for (const path of paths) {
+    if (!(await listedInside(realRoot, join(root, path)))) continue;
+    files.set(path, (await readText(root, path)) ?? "");
+  }
   const mdlintConfig = await readText(root, MDLINT_CONFIG_FILE);
   if (mdlintConfig !== undefined) files.set(MDLINT_CONFIG_FILE, mdlintConfig);
   return files;
