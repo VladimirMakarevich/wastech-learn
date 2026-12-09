@@ -62,6 +62,12 @@ describe("init", () => {
   it("installs every skill for both agents and locks it as npx skills add --copy would", async () => {
     const { root, report } = await initializedRepository();
     const skills = (await readdir(join(FRAMEWORK, "skills"))).sort();
+    expect(skills).toEqual([
+      "learn-capture",
+      "learn-goal",
+      "learn-import",
+      "learn-quiz",
+    ]);
     expect(report.skills).toHaveLength(skills.length * 2);
     expect(
       report.skills.every((install) => install.status === "installed"),
@@ -373,6 +379,7 @@ describe("init", () => {
     expect(lock.skills["zz-other"]).toEqual(other);
     expect(Object.keys(lock.skills)).toEqual([
       "learn-capture",
+      "learn-goal",
       "learn-import",
       "learn-quiz",
       "zz-other",

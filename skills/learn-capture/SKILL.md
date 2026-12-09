@@ -1,6 +1,6 @@
 ---
 name: learn-capture
-description: Capture a topic from this conversation into the wastech-learn content repository - pre-questions, a Socratic dialogue, a brain dump, card candidates the learner picks, summary, materials, a diagram, and a three-card mini quiz - written only through the wastech-learn MCP tools, which validate every file before writing it. Use when the user wants to learn or keep a topic - "let's study X", "capture this topic", "make cards from this", "разберём тему X", "сохрани тему", "сделай карточки", "omówmy temat X", "zrób fiszki". Not for a learning package waiting in inbox/ (learn-import) or a review session (learn-quiz).
+description: Capture a topic from this conversation into the wastech-learn content repository - pre-questions, a Socratic dialogue, a brain dump, card candidates the learner picks, summary, materials, a diagram, and a three-card mini quiz - written only through the wastech-learn MCP tools, which validate every file before writing it. Use when the user wants to learn or keep a topic - "let's study X", "capture this topic", "make cards from this", "разберём тему X", "сохрани тему", "сделай карточки", "omówmy temat X", "zrób fiszki", and the capture command the app copies for a goal's planned topic, `/learn-capture <domain>/<topic> goal=<slug> module=<id>`. Not for a learning package waiting in inbox/ (learn-import) or a review session (learn-quiz).
 compatibility: Needs the wastech-learn MCP server (@wastech-learn/mcp-server) and wastech-mdlint, installed as exact devDependencies of the content repository.
 ---
 
@@ -20,10 +20,14 @@ Turn a conversation into a topic the learner owns: files that pass validation, c
 ## Steps
 
 1. **Place the topic.** Settle the domain (kebab-case; a language is `lang-<iso>`), the topic slug (kebab-case, English even for a ru or pl topic), `lang` and `familiarity` (`new` or `familiar`). Call `search` with the topic's words: if the topic exists, extend it instead of creating a second one.
+   - The capture command `/learn-capture <domain>/<topic> goal=<slug> module=<id>` names the path, the goal and the module: keep the path exactly as given, because the module already plans it and a renamed topic would stay planned.
+   - Without the command, when the learner studies for a goal, `goal_status` shows each module's topics: a planned one keeps the path the module gives it, never a new slug.
 2. **Pre-questions.** Before explaining anything, ask 3-5 short questions. Record each answer and its confidence (1 guess, 2 unsure, 3 sure). Do not correct them yet.
 3. **Dialogue.** For `familiarity: new` start with a worked example; for `familiar`, start with a problem to solve. Follow the hint ladder above.
 4. **Brain dump.** Ask the learner to state the key idea in one sentence and explain it as to a junior, without help. Point out gaps and misconceptions one at a time.
 5. **Create the topic** with `create_topic`: the key idea in the learner's words, the pre-questions with answers and confidence, tags, related topics.
+   - For a goal's topic, pass `goal` and `module` together: the topic and the module are written in one call, and the planned topic becomes captured. On `GOAL_NOT_FOUND` or `MODULE_NOT_FOUND`, read `goal_status` again and confirm the goal and module with the learner before retrying.
+   - A topic that already exists is extended, not created. If the module does not list it yet, offer to add it with `save_goal` (`modules: [{ id, addTopics: [path] }]`, `dryRun` first) and write only when the learner agrees.
 6. **Candidates.**
    - `search` each idea for duplicates.
    - Draft 8-15 candidates of mixed types, 2-3 per idea from different angles, by the card rules below.
@@ -55,6 +59,7 @@ Turn a conversation into a topic the learner owns: files that pass validation, c
 ## Done when
 
 - The topic has its index, summary, materials and at least one diagram, and `validate` on the topic's files reports 0 errors.
+- A topic captured for a goal sits in its module under the path the module planned.
 - The learner picked 5-12 cards and they are written; the mini quiz is recorded.
 - The one-line result is given.
 
@@ -64,4 +69,5 @@ Turn a conversation into a topic the learner owns: files that pass validation, c
 - Do not answer for the learner, in pre-questions, the dialogue or the quiz, before they tried.
 - Do not record a rating the learner did not confirm.
 - Do not invent sources or links, and do not paste chat text or long quotes from documentation into files.
+- Do not pick a new path for a topic a goal module already plans.
 - Do not write content files with Write or Edit while a tool exists for the change: tools validate before writing, a hook only checks after.

@@ -30,7 +30,7 @@ describe("wastech-learn init", () => {
     );
     expect(result.out).toContain("устройство desk1");
     expect(result.out).toContain(
-      "Skills установлены для Claude Code и Codex: learn-capture, learn-import, learn-quiz",
+      "Skills установлены для Claude Code и Codex: learn-capture, learn-goal, learn-import, learn-quiz",
     );
     expect(result.out).toContain(
       [
@@ -87,7 +87,7 @@ describe("wastech-learn init", () => {
       "learn.local.json already names this computer desk1",
     );
     expect(again.out).toContain(
-      "Skills are up to date: learn-capture, learn-import, learn-quiz",
+      "Skills are up to date: learn-capture, learn-goal, learn-import, learn-quiz",
     );
     expect(again.out).not.toContain("Created from the template");
   });

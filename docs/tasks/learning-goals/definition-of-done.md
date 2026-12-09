@@ -30,5 +30,5 @@
 - [ ] [mcp-tools](../../ai/mcp-tools.md): `save_goal`, `mark_exercise`, `goal_status`, `create_topic` с `goal` и `module`, область `goal` и `module`, коды ошибок; [capture](../../ai/capture.md): цель из разговора и команда захвата.
 - [ ] [components](../../architecture/components.md) и [data-flows](../../architecture/data-flows.md): новые модули и потоки.
 - [ ] [glossary](../../glossary.md): цель, модуль цели, фаза, задание, горизонт, фокус; «задание» отделено от события `practice` и cram.
-- [ ] `templates/content-repo/AGENTS.md` - про `goals/` и skill `learn-goal`.
+- [x] `templates/content-repo/AGENTS.md` - про `goals/` и skill `learn-goal`.
 - [ ] `index.md` спеки: статус `done`, журнал изменений актуален.

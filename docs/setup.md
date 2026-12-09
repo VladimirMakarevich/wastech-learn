@@ -70,7 +70,7 @@ git init -b main
 npm install
 ```
 
-`init` создаёт папку из шаблона `templates/content-repo/`: конфиги, MCP для Claude Code и Codex, hook, CI, пустые `content/`, `inbox/`, `journal/`, `reviews/`. Он вписывает пояс и язык в `learn.config.json`, имя компьютера в `learn.local.json` (он в `.gitignore`), кладёт skills `learn-capture`, `learn-import` и `learn-quiz` в `.claude/skills/` и `.agents/skills/` и фиксирует их в `skills-lock.json`. Существующие файлы `init` не перезаписывает, а в папку с посторонними файлами не пишет вовсе. Остальные параметры конфига - в [repo-layout](content/repo-layout.md).
+`init` создаёт папку из шаблона `templates/content-repo/`: конфиги, MCP для Claude Code и Codex, hook, CI, пустые `content/`, `inbox/`, `journal/`, `reviews/`. Он вписывает пояс и язык в `learn.config.json`, имя компьютера в `learn.local.json` (он в `.gitignore`), кладёт skills `learn-capture`, `learn-goal`, `learn-import` и `learn-quiz` в `.claude/skills/` и `.agents/skills/` и фиксирует их в `skills-lock.json`. Существующие файлы `init` не перезаписывает, а в папку с посторонними файлами не пишет вовсе. Остальные параметры конфига - в [repo-layout](content/repo-layout.md).
 
 Если пользователь хочет сразу посмотреть приложение на готовых темах, скопируй эталон: `cp -r ../wastech-learn/fixtures/golden/content/. content/`.
 

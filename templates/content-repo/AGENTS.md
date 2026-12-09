@@ -18,6 +18,15 @@ https://github.com/VladimirMakarevich/wastech-learn/tree/main/docs (content/, le
 - Dashes: write the ASCII hyphen-minus `-` in every card, summary, file, commit message and reply, never
   the em dash (U+2014) or the en dash (U+2013). The `LEARN-ASCII-DASH` lint rule rejects them.
 
+## Goals
+
+- A learning goal is `goals/<slug>/index.md` (why, ready when, rhythm, phases, links to modules) plus
+  `goals/<slug>/modules/NN-<id>.md` (outcome, topics by path `<domain>/<topic>`, exercises as `- [ ]` items).
+  A topic may be captured or only planned; the goal never stores progress, the app computes it.
+- Create or extend a goal with `learn-goal` and `save_goal`: a draft first, a write only after the user confirms.
+  Capture a planned topic under the path its module gives (`/learn-capture <domain>/<topic> goal=<slug> module=<id>`).
+- Tick an exercise with `mark_exercise` only when the user did it; deleting a module or an exercise is a hand edit.
+
 ## Checks
 
 ```bash
@@ -34,8 +43,9 @@ card before writing the file.
   [.codex/config.toml](.codex/config.toml) (Codex, once the folder is trusted) writes topics, cards, summaries, materials and
   diagrams after validating them, and runs the quiz. Prefer its tools to editing content files by hand.
 - Skills: `learn-capture` (study a topic in this chat), `learn-import` (a learning package in `inbox/`),
-  `learn-quiz` (review due cards). They live in `.claude/skills/` and, for Codex, `.agents/skills/`, pinned in
-  `skills-lock.json`. Pass `origin` and the `ai:<origin>` grader of the client you run in.
+  `learn-quiz` (review due cards), `learn-goal` (a learning plan as a goal). They live in `.claude/skills/` and,
+  for Codex, `.agents/skills/`, pinned in `skills-lock.json`. Pass `origin` and the `ai:<origin>` grader of the
+  client you run in.
 - A `PostToolUse` hook in `.claude/settings.json` checks every Write or Edit under `content/` and `goals/` and hands
   errors back to the agent. Codex has no such hook: after editing a file by hand there, run
   `npm run lint` and `npx wastech-learn check --content .`.
