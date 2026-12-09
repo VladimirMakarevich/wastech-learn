@@ -171,6 +171,12 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     "Indeks wyszukiwania w content bundle jest nieczytelny dla tej wersji",
   "error.id-unavailable":
     "Nie udało się utworzyć nowego id: źródło losowości lub zegar dały {subject}",
+  "error.goal-not-found": "Cel {subject} nie istnieje",
+  "error.module-not-found": "Modułu {subject} nie ma w tym celu",
+  "error.goal-inactive":
+    "Cel {subject} nie jest aktywny, więc nie może być w fokusie; fokus został tam, gdzie był",
+  "error.exercise-changed":
+    "Zadania modułu {subject} zmieniły się w pliku; nic nie zapisano",
   "error.input-invalid": "Pole wejścia {field} jest niepoprawne",
   "error.tool-unknown": "Nie ma narzędzia o nazwie {subject}",
   "error.config-invalid": "{file}: pole {field} jest niepoprawne",
@@ -211,6 +217,12 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     "Przebuduj bundle poleceniem wastech-learn build albo uruchom ponownie wastech-learn serve",
   "hint.id-unavailable":
     "Sprawdź zegar komputera i wywołaj ponownie; jeśli to się powtórzy, to błąd wastech-learn",
+  "hint.goal-not-found":
+    "Podaj nazwę folderu celu w goals/, tak jak pokazują ją aplikacja i pliki celu",
+  "hint.module-not-found": "Weź id modułu z nazwy jego pliku - część po NN-",
+  "hint.goal-inactive": "Najpierw ustaw celowi status active, potem fokus",
+  "hint.exercise-changed":
+    "Odczytaj cel ponownie i użyj aktualnej pozycji i tekstu zadania",
   "hint.input-invalid": "Popraw to pole i wywołaj narzędzie ponownie",
   "hint.tool-unknown": "Pobierz listę narzędzi, by zobaczyć, co oferuje serwer",
   "hint.config-invalid": "Popraw wartość w pliku i wywołaj ponownie",

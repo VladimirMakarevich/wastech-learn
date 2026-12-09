@@ -134,7 +134,7 @@ kill "$SERVE"
 ## 6. Каждый день
 
 - **Приложение:** `npx wastech-learn serve` в папке контента. Сервер слушает только `127.0.0.1:4747` и сам открывает браузер; другой порт - `--port 4848`.
-- **Несколько компьютеров:** в начале «Получить», в конце «Синхронизировать» - коммит `content/`, `reviews/`, `inbox/`, `pull --rebase` и push. Остальное (`AGENTS.md`, `.claude/`, `skills-lock.json`) коммитишь сам. Подробности - в [sync](architecture/sync.md).
+- **Несколько компьютеров:** в начале «Получить», в конце «Синхронизировать» - коммит `content/`, `goals/`, `reviews/`, `inbox/`, `pull --rebase` и push. Остальное (`AGENTS.md`, `.claude/`, `skills-lock.json`) коммитишь сам. Подробности - в [sync](architecture/sync.md).
 - **Обновить фреймворк:** `git pull && npm ci && npm run build` в `wastech-learn`, затем `npx wastech-learn init` и `doctor` в контенте. Перезапусти `serve` и сессии агентов: MCP-сервер и hook читают новую сборку только при старте. Обновлённые skills и `skills-lock.json` закоммить.
 
 ## Частые проблемы

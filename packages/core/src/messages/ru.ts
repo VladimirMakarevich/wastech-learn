@@ -171,6 +171,12 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     "Индекс поиска в content bundle не читается этой версией",
   "error.id-unavailable":
     "Не удалось создать новый id: источник случайности или часы дали {subject}",
+  "error.goal-not-found": "Цели {subject} нет",
+  "error.module-not-found": "Модуля {subject} нет в этой цели",
+  "error.goal-inactive":
+    "Цель {subject} не активна, поэтому не может быть в фокусе; фокус остался прежним",
+  "error.exercise-changed":
+    "Задания модуля {subject} изменились в файле; ничего не записано",
   "error.input-invalid": "Поле входа {field} неверно",
   "error.tool-unknown": "Инструмента {subject} нет",
   "error.config-invalid": "{file}: поле {field} неверно",
@@ -211,6 +217,13 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     "Пересобери bundle командой wastech-learn build или перезапусти wastech-learn serve",
   "hint.id-unavailable":
     "Проверьте часы компьютера и повторите вызов; если это повторится, это ошибка wastech-learn",
+  "hint.goal-not-found":
+    "Передай имя папки цели в goals/, как его показывают приложение и файлы цели",
+  "hint.module-not-found":
+    "Возьми id модуля из имени его файла - часть после NN-",
+  "hint.goal-inactive": "Сначала поставь цели статус active, потом - фокус",
+  "hint.exercise-changed":
+    "Прочитай цель заново и возьми текущие позицию и текст задания",
   "hint.input-invalid": "Исправь это поле и вызови инструмент снова",
   "hint.tool-unknown":
     "Запроси список инструментов, чтобы увидеть, что есть у сервера",

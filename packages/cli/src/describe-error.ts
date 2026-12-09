@@ -35,6 +35,10 @@ const describeLearnError = (
     case "source-not-found":
     case "search-index-invalid":
     case "id-unavailable":
+    case "goal-not-found":
+    case "module-not-found":
+    case "exercise-changed":
+    case "goal-inactive":
       return t(`error.${error.code}`, { subject: error.subject ?? "" });
   }
 };

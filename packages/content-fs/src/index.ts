@@ -81,6 +81,8 @@ export { createTopic, setTopicStatus } from "./write/topic.js";
 export type { CreatedTopic } from "./write/topic.js";
 export { deleteCard, restoreCard, setCardStatus } from "./write/card-life.js";
 export type { ChangedCard } from "./write/card-life.js";
+export { setExercise, setFocus } from "./write/goal.js";
+export type { ChangedGoal, ExerciseInput, FocusInput } from "./write/goal.js";
 export { validateEdited, validateFiles } from "./validate-files.js";
 export { watchRepository } from "./watch.js";
 export type {

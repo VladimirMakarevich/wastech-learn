@@ -21,7 +21,11 @@ export type LearnErrorCode =
   | "content-changed"
   | "source-not-found"
   | "search-index-invalid"
-  | "id-unavailable";
+  | "id-unavailable"
+  | "goal-not-found"
+  | "module-not-found"
+  | "exercise-changed"
+  | "goal-inactive";
 
 /**
  * Where an error points: a repository-relative file and, for schema errors, the dotted field path; `subject`

@@ -19,12 +19,14 @@ export const GIT_CHANGES = [
 export type GitChange = (typeof GIT_CHANGES)[number];
 
 /**
- * What a changed path belongs to. Only `topic`, `card`, `reviews` and `inbox` are committed by Sync; `other`
- * is everything the owner commits by hand, so the app can show it apart instead of committing it silently.
+ * What a changed path belongs to. Only `topic`, `card`, `goal`, `reviews` and `inbox` are committed by
+ * Sync; `other` is everything the owner commits by hand, so the app can show it apart instead of
+ * committing it silently.
  */
 export const GIT_AREAS = [
   "topic",
   "card",
+  "goal",
   "reviews",
   "inbox",
   "other",
@@ -35,6 +37,7 @@ export type GitArea = (typeof GIT_AREAS)[number];
 export const SYNC_AREAS = [
   "topic",
   "card",
+  "goal",
   "reviews",
   "inbox",
 ] as const satisfies readonly GitArea[];
@@ -73,13 +76,17 @@ export const GIT_FAILURE_CODES = [
 ] as const;
 export type GitFailureCode = (typeof GIT_FAILURE_CODES)[number];
 
-/** Stable codes of a card or topic write from the app that was not applied. */
+/** Stable codes of a card, topic or goal write from the app that was not applied. */
 export const CONTENT_WRITE_FAILURE_CODES = [
   "content-changed",
   "card-not-found",
   "topic-not-found",
   "nothing-to-restore",
-] as const satisfies readonly (LearnErrorCode | "nothing-to-restore")[];
+  "goal-not-found",
+  "module-not-found",
+  "exercise-changed",
+  "goal-inactive",
+] as const satisfies readonly LearnErrorCode[];
 export type ContentWriteFailureCode =
   (typeof CONTENT_WRITE_FAILURE_CODES)[number];
 
@@ -123,6 +130,27 @@ export const topicStatusBodySchema = z.strictObject({
   status: z.enum(APP_TOPIC_STATUSES),
 });
 export type TopicStatusBody = z.infer<typeof topicStatusBodySchema>;
+
+// An exercise's text is one list item; anything this long was not sent by the app.
+const MAX_EXERCISE_TEXT = 4000;
+
+/**
+ * Ticks or unticks an exercise. It has no id, so the app names it by its place among the module's
+ * exercises (from zero) and the text it showed: a list edited in the meantime is refused, not guessed.
+ */
+export const goalExerciseBodySchema = z.strictObject({
+  module: kebabSchema,
+  index: z.number().int().nonnegative(),
+  text: z.string().min(1).max(MAX_EXERCISE_TEXT),
+  done: z.boolean(),
+});
+export type GoalExerciseBody = z.infer<typeof goalExerciseBodySchema>;
+
+/** Puts a goal in focus or takes it out; a new focus takes it from the goal that had it. */
+export const goalFocusBodySchema = z.strictObject({
+  focus: z.boolean(),
+});
+export type GoalFocusBody = z.infer<typeof goalFocusBodySchema>;
 
 export const cardIdParamSchema = z.string().regex(CARD_ID_PATTERN);
 export const kebabParamSchema = kebabSchema;

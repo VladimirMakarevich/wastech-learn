@@ -146,6 +146,12 @@ export const en = {
     "The content bundle has a search index this version cannot read",
   "error.id-unavailable":
     "No new id could be made: the random source or the clock gave {subject}",
+  "error.goal-not-found": "Goal {subject} does not exist",
+  "error.module-not-found": "Module {subject} is not in this goal",
+  "error.goal-inactive":
+    "Goal {subject} is not active, so it cannot be in focus; the focus stays where it was",
+  "error.exercise-changed":
+    "The exercises of module {subject} changed in the file; nothing was written",
   "error.input-invalid": "Input field {field} is invalid",
   "error.tool-unknown": "There is no tool named {subject}",
   "error.config-invalid": "{file}: {field} is invalid",
@@ -186,6 +192,14 @@ export const en = {
     "Rebuild the bundle with wastech-learn build or restart wastech-learn serve",
   "hint.id-unavailable":
     "Check the computer's clock and call again; if it happens again, it is a bug in wastech-learn",
+  "hint.goal-not-found":
+    "Pass the goal's folder name under goals/, as the app and the goal's files show it",
+  "hint.module-not-found":
+    "Take the module's id from its file name, the part after NN-",
+  "hint.goal-inactive":
+    "Set the goal's status to active first, then put it in focus",
+  "hint.exercise-changed":
+    "Read the goal again and use the exercise's current position and text",
   "hint.input-invalid": "Fix that field and call the tool again",
   "hint.tool-unknown": "List the tools to see what this server offers",
   "hint.config-invalid": "Fix the value in the file and call again",

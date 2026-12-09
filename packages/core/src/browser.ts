@@ -117,6 +117,8 @@ export {
   gitStateSchema,
   gitSyncBodySchema,
   gitSyncResultSchema,
+  goalExerciseBodySchema,
+  goalFocusBodySchema,
   isSyncedArea,
   kebabParamSchema,
   parseAppBody,
@@ -138,6 +140,8 @@ export type {
   GitState,
   GitSyncBody,
   GitSyncResult,
+  GoalExerciseBody,
+  GoalFocusBody,
   TopicStatusBody,
 } from "./schema/app.js";
 

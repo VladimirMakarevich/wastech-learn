@@ -14,6 +14,7 @@ import { findSection, type Section } from "./sections.js";
 const GOAL_INDEX = /^goals\/([^/]+)\/index\.md$/;
 const GOAL_MODULE = /^goals\/([^/]+)\/modules\/(\d+)-([a-z0-9][a-z0-9-]*)\.md$/;
 const DONE_ON = /\s+\((\d{4}-\d{2}-\d{2})\)$/;
+const TASK_MARKER = /^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]\][ \t]?/;
 
 export interface ParsedGoals {
   readonly goals: readonly Goal[];
@@ -27,40 +28,73 @@ const topicRefs = (frontMatter: GoalModuleFrontMatter): GoalTopicRef[] =>
       : { path: entry.path, title: entry.title },
   );
 
+/** A task item of `## Exercises` with where its checkbox and its first paragraph sit in the section. */
+export interface ExerciseItem {
+  readonly done: boolean;
+  /** Offset of the item's marker, `-` or `*`, in the section's Markdown. */
+  readonly start: number;
+  /** Offsets of the first paragraph: the text after the checkbox, with the date of a done item. */
+  readonly textStart: number;
+  readonly textEnd: number;
+  /** 1-based line of the item within the section's Markdown. */
+  readonly line: number;
+  /** The text without the checkbox and, when done, without the date. */
+  readonly text: string;
+  readonly doneOn: string | undefined;
+}
+
 /**
- * Reads the task items of `## Exercises`. Only top-level `- [ ]` and `- [x]` items are exercises: a plain
- * item or a nested list is the author's note, and counting it would shift the position a writer
- * addresses an exercise by.
+ * The exercises of a `## Exercises` section's Markdown. Only top-level `- [ ]` and `- [x]` items are
+ * exercises: a plain item or a nested list is the author's note, and counting it would shift the
+ * position a writer addresses an exercise by. Reader and writer share this scan, so both count alike.
  */
-export const readExercises = (section: Section | undefined): GoalExercise[] => {
-  if (section === undefined) return [];
-  const lists = parseMarkdown(section.markdown).children.filter(
+export const exerciseItems = (markdown: string): ExerciseItem[] => {
+  const lists = parseMarkdown(markdown).children.filter(
     (node): node is List => node.type === "list",
   );
   return lists.flatMap((list) =>
-    list.children.flatMap((item): GoalExercise[] => {
+    list.children.flatMap((item): ExerciseItem[] => {
       if (typeof item.checked !== "boolean") return [];
       const paragraph = item.children[0];
-      const start = paragraph?.position?.start.offset ?? 0;
-      const end = paragraph?.position?.end.offset ?? start;
-      const source = section.markdown.slice(start, end).trim();
-      const line = section.contentLine + (item.position?.start.line ?? 1) - 1;
-      if (!item.checked)
-        return [{ text: source, done: false, doneOn: undefined, line }];
+      const start = item.position?.start.offset ?? 0;
+      // The paragraph's own start is not trusted: when the text opens with inline markup (code, bold, a
+      // link) the parser leaves it at the checkbox, so the box is found in the source instead.
+      const box = TASK_MARKER.exec(markdown.slice(start));
+      const textStart = start + (box?.[0].length ?? 0);
+      const textEnd = Math.max(
+        paragraph?.position?.end.offset ?? textStart,
+        textStart,
+      );
+      const source = markdown.slice(textStart, textEnd).trim();
+      const line = item.position?.start.line ?? 1;
       // The date is part of the mark, not of the exercise: unticking removes it, and the text a writer
       // compares stays the same either way.
-      const date = DONE_ON.exec(source);
+      const date = item.checked ? DONE_ON.exec(source) : null;
       return [
         {
-          text: date === null ? source : source.slice(0, date.index),
-          done: true,
-          doneOn: date?.[1],
+          done: item.checked,
+          start,
+          textStart,
+          textEnd,
           line,
+          text: date === null ? source : source.slice(0, date.index),
+          doneOn: date?.[1],
         },
       ];
     }),
   );
 };
+
+/** Reads the task items of `## Exercises` as the model holds them. */
+export const readExercises = (section: Section | undefined): GoalExercise[] =>
+  section === undefined
+    ? []
+    : exerciseItems(section.markdown).map((item) => ({
+        text: item.text,
+        done: item.done,
+        doneOn: item.doneOn,
+        line: section.contentLine + item.line - 1,
+      }));
 
 /**
  * Parses `goals/<slug>/index.md` and `goals/<slug>/modules/NN-<id>.md` into goals. A schema error is a

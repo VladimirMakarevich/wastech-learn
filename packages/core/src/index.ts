@@ -280,6 +280,8 @@ export {
   withoutCardLink,
 } from "./serialize/topic.js";
 export type { CardLink, TopicIndexInput } from "./serialize/topic.js";
+export { withExerciseMark } from "./serialize/goal.js";
+export type { ExerciseMark } from "./serialize/goal.js";
 export {
   mergeSummary,
   summaryDocument,
@@ -338,6 +340,8 @@ export {
   gitStateSchema,
   gitSyncBodySchema,
   gitSyncResultSchema,
+  goalExerciseBodySchema,
+  goalFocusBodySchema,
   isSyncedArea,
   kebabParamSchema,
   parseAppBody,
@@ -360,5 +364,7 @@ export type {
   GitState,
   GitSyncBody,
   GitSyncResult,
+  GoalExerciseBody,
+  GoalFocusBody,
   TopicStatusBody,
 } from "./schema/app.js";

@@ -8,6 +8,8 @@ import {
   gitStateSchema,
   gitSyncBodySchema,
   gitSyncResultSchema,
+  goalExerciseBodySchema,
+  goalFocusBodySchema,
   topicStatusBodySchema,
 } from "../src/index.js";
 
@@ -62,6 +64,33 @@ describe("bodies of the app's write routes", () => {
     expect(emptyBodySchema.safeParse({}).success).toBe(true);
     expect(emptyBodySchema.safeParse({ force: true }).success).toBe(false);
     expect(emptyBodySchema.safeParse([]).success).toBe(false);
+  });
+
+  it("name an exercise by module, place and text, and a focus by a flag", () => {
+    const exercise = {
+      module: "runtime",
+      index: 0,
+      text: "Walk through a bounded channel",
+      done: true,
+    };
+    expect(goalExerciseBodySchema.safeParse(exercise).success).toBe(true);
+    const negative = goalExerciseBodySchema.safeParse({
+      ...exercise,
+      index: -1,
+    });
+    expect(failedField(negative)).toBe("index");
+    const path = goalExerciseBodySchema.safeParse({
+      ...exercise,
+      module: "../runtime",
+    });
+    expect(failedField(path)).toBe("module");
+    expect(
+      goalExerciseBodySchema.safeParse({ ...exercise, text: "" }).success,
+    ).toBe(false);
+    expect(goalFocusBodySchema.safeParse({ focus: false }).success).toBe(true);
+    expect(
+      goalFocusBodySchema.safeParse({ focus: true, goal: "x" }).success,
+    ).toBe(false);
   });
 
   it("accept only a card id shape in the URL", () => {

@@ -30,6 +30,7 @@ export const classifyPath = (
 ): Pick<GitEntry, "area" | "topic" | "card"> => {
   if (path.startsWith("reviews/")) return { area: "reviews" };
   if (path.startsWith("inbox/")) return { area: "inbox" };
+  if (path.startsWith("goals/")) return { area: "goal" };
   if (!path.startsWith("content/")) return { area: "other" };
   const parts = path.split("/");
   const [, domain, topic, folder, file] = parts;

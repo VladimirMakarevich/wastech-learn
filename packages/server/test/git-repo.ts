@@ -20,14 +20,17 @@ const identify = async (cwd: string, name: string): Promise<void> => {
 
 /**
  * A golden copy committed once and tracking a bare repository in a temp folder, plus a way to clone that
- * bare repository as the second computer. No test opens the network.
+ * bare repository as the second computer; `copy` lays out another sample first. No test opens the
+ * network.
  */
-export const goldenRemote = async (): Promise<{
+export const goldenRemote = async (
+  copy: () => Promise<string> = goldenCopy,
+): Promise<{
   readonly root: string;
   readonly bare: string;
   readonly clone: () => Promise<string>;
 }> => {
-  const root = await goldenCopy();
+  const root = await copy();
   const bare = join(await tempDir(), "content.git");
   // As in a real content repository: the device name and the cache stay on this computer.
   await writeFile(join(root, ".gitignore"), "learn.local.json\n.cache/\n");

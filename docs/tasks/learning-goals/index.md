@@ -48,3 +48,4 @@
 - 2026-12-09 - фаза 03: правила `goal-*` в `check`, правила на случай ошибки (`goalFallbacks`), блок «Цели» в CLI, hook и пресет для `goals/`; пробная цель FDE прошла `check` и `build` на временной копии контент-репозитория; решения агента LG-Q12…LG-Q17.
 - 2026-12-09 - фаза 04: `retrievabilityAt` и `ItemState.memory` в srs, `StudyCalendar.day`, `session/goal.ts` - покрытие, R, прогноз, шаги, темы области; D7 уточнён по LG-Q18 (решено агентом).
 - 2026-12-09 - фаза 05: фокус в `ordered()` для MCP и приложения, область сессии `scope` в режиме `full`, переживает `refresh`; FR-221 - `done`; решения агента LG-Q19…LG-Q21.
+- 2026-12-09 - фаза 06: отметка заданий и смена фокуса (`setExercise`, `setFocus`), маршруты `/api/goals/:slug/exercise` и `/focus`, Sync и hook для `goals/` (область `goal`); FR-318 - `done`; решения агента LG-Q22, LG-Q23.
