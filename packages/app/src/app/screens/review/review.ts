@@ -17,7 +17,7 @@ import {
 } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
 import type { CardEntry } from "@wastech-learn/core";
-import type { SessionMode } from "@wastech-learn/session";
+import { narrowToTopics, type SessionMode } from "@wastech-learn/session";
 import { buildQueue, type Rating } from "@wastech-learn/srs";
 import { AppData } from "../../data/app-data";
 import { CardActions } from "../../data/card-actions";
@@ -35,7 +35,9 @@ import {
   type Confidence,
   type Notice,
 } from "../../session/review-session";
+import { goalScope } from "../../session/goal-scope";
 import { vscodeLink } from "../../shell/vscode";
+import { translateGoal } from "../goal/goal-messages";
 import { SourceEditor } from "../../edit/source-editor";
 import { UnsavedEdits } from "../../edit/unsaved-guard";
 import { Speech } from "../../tts/speech";
@@ -93,6 +95,12 @@ const modeOf = (raw: string | undefined, fallback: number): SessionMode => {
 export class Review {
   /** From the query string: `5`, `10`, `15` minutes or `all`. */
   readonly mode = input<string | undefined>(undefined);
+  /**
+   * `?goal=` and `?module=`: a session over the day's queue narrowed to the topics of a goal or one of its
+   * modules. It always takes the whole queue of those topics, whatever `?mode=` says.
+   */
+  readonly goal = input<string | undefined>(undefined);
+  readonly module = input<string | undefined>(undefined);
 
   protected readonly session = inject(ReviewSession);
   protected readonly data = inject(AppData);
@@ -110,18 +118,68 @@ export class Review {
   protected readonly started = signal(false);
   private readonly library = inject(Library);
 
+  /** The goal or module the session on screen is narrowed to, by name, for the crumb and the way back. */
+  protected readonly scope = computed(() => {
+    const named = this.session.scopeGoal();
+    if (named === undefined) return undefined;
+    const scope = goalScope(
+      this.data.bundle()?.goals,
+      named.goal,
+      named.module,
+    );
+    if (scope === undefined) return undefined;
+    const lang = this.i18n.lang();
+    return {
+      title:
+        scope.module === undefined
+          ? scope.goal.title
+          : `${scope.goal.title} · ${scope.module.title}`,
+      lang: scope.goal.lang,
+      back: ["/goal", scope.goal.slug],
+      flip: ["/goal", scope.goal.slug, "flip"],
+      query: scope.module === undefined ? {} : { module: scope.module.id },
+      backLabel: translateGoal(lang, "goal.open"),
+      flipLabel: translateGoal(
+        lang,
+        scope.module === undefined ? "goal.flip-goal" : "goal.flip-module",
+      ),
+    };
+  });
+
   /**
-   * New cards the day still offers. A short session takes none of them, so an empty short session says
-   * where they are instead of looking like a finished day.
+   * The way back from a session whose link named a goal or module no longer in the content: to the goal if
+   * it is still there, else to the list of goals.
+   */
+  protected readonly staleBack = computed(() => {
+    const named = this.session.scopeGoal();
+    if (named === undefined || this.scope() !== undefined) return undefined;
+    const lang = this.i18n.lang();
+    const goalThere = this.data
+      .bundle()
+      ?.goals?.some((goal) => goal.slug === named.goal);
+    return goalThere === true
+      ? {
+          link: ["/goal", named.goal],
+          label: translateGoal(lang, "goal.open"),
+        }
+      : { link: ["/goals"], label: translateGoal(lang, "goal.back") };
+  });
+
+  /**
+   * New cards the day still offers, in the session's scope if it has one. A short session takes none of
+   * them, so an empty short session says where they are instead of looking like a finished day.
    */
   protected readonly newWaiting = computed(() => {
     const snapshot = this.library.snapshot();
     if (snapshot === undefined) return 0;
     const { state, deck, context, now, estimates } = snapshot;
-    return buildQueue(state, deck.cards, context.config, now, {
+    const { entries } = buildQueue(state, deck.cards, context.config, now, {
       mode: { kind: "full" },
       estimates,
-    }).entries.filter((entry) => entry.kind === "new").length;
+    });
+    return narrowToTopics(entries, deck, this.session.state()?.scope).filter(
+      (entry) => entry.kind === "new",
+    ).length;
   });
 
   protected startFull(): void {
@@ -130,6 +188,22 @@ export class Review {
       queryParams: { mode: "all" },
       replaceUrl: true,
     });
+  }
+
+  /** The session the link asks for: narrowed to a goal or a module, or over the day's queue as before. */
+  private startFromLink(): void {
+    const slug = this.goal();
+    if (slug === undefined) {
+      this.session.start(
+        modeOf(this.mode(), this.preferences.sessionMinutes()),
+      );
+      return;
+    }
+    const module = this.module();
+    // A goal or module gone from the content narrows to nothing: an empty session, not the whole queue.
+    const topics =
+      goalScope(this.data.bundle()?.goals, slug, module)?.topics ?? [];
+    this.session.start({ kind: "full", scope: topics }, { goal: slug, module });
   }
 
   private readonly revealButton =
@@ -275,9 +349,12 @@ export class Review {
     effect(() => {
       if (this.started() || !this.data.ready()) return;
       untracked(() => {
-        const mode = this.mode();
-        if (!this.session.active() || mode !== undefined)
-          this.session.start(modeOf(mode, this.preferences.sessionMinutes()));
+        if (
+          !this.session.active() ||
+          this.mode() !== undefined ||
+          this.goal() !== undefined
+        )
+          this.startFromLink();
         this.started.set(true);
       });
     });

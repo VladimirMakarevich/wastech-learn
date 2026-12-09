@@ -238,6 +238,20 @@ export const selectedModule = (
 };
 
 /**
+ * Whether a module has anything to review or look through: it is part of the plan and one of its topics is
+ * captured and not archived. A module of only planned topics would open an empty session.
+ */
+export const moduleHasCards = (
+  module: Pick<ModuleView, "draft" | "topics">,
+): boolean =>
+  !module.draft &&
+  module.topics.some((topic) => topic.captured && !topic.archived);
+
+/** The same for the whole goal: any module of it counts. */
+export const goalHasCards = (view: Pick<GoalView, "modules">): boolean =>
+  view.modules.some(moduleHasCards);
+
+/**
  * What the focus button offers: an active goal can take the focus, the goal holding it can give it back,
  * and any other goal offers nothing, since the server refuses focus on a goal that is not active.
  */

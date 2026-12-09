@@ -1,4 +1,4 @@
-export { deckFromBundle } from "./deck.js";
+export { deckFromBundle, narrowToTopics } from "./deck.js";
 export type { SessionDeck } from "./deck.js";
 export {
   bury,
@@ -65,5 +65,5 @@ export {
 } from "./ports.js";
 export { suggestRating } from "./rubric.js";
 export type { AnswerPace, RubricMark } from "./rubric.js";
-export { summarize } from "./summary.js";
+export { answeredInTopics, summarize } from "./summary.js";
 export type { SessionSummary } from "./summary.js";

@@ -1,10 +1,16 @@
 <div class="screen flip" data-screen="flip">
-  @if (meta(); as topic) {
+  @if (heading(); as head) {
   <header class="flip-head">
-    <a class="btn" [routerLink]="topicLink()" aria-keyshortcuts="Escape o">
-      {{ "flip.back" | t }} <kbd>Esc</kbd>
+    <a
+      class="btn"
+      data-flip-back
+      [routerLink]="head.back"
+      [queryParams]="head.backQuery"
+      aria-keyshortcuts="Escape o"
+    >
+      {{ head.backLabel }} <kbd>Esc</kbd>
     </a>
-    <h2 class="flip-title" [attr.lang]="topic.lang">{{ topic.title }}</h2>
+    <h2 class="flip-title" [attr.lang]="head.lang">{{ head.title }}</h2>
     @if (total() > 0) {
     <wl-segmented
       [segments]="orders()"
@@ -16,7 +22,7 @@
   </header>
   @if (total() === 0) {
   <section class="end">
-    <p class="today-sub" data-flip-empty>{{ "flip.empty" | t }}</p>
+    <p class="today-sub" data-flip-empty>{{ head.emptyText }}</p>
   </section>
   } @else if (finished()) {
   <section class="end" data-flip-done>
@@ -28,7 +34,9 @@
       <button class="btn primary" type="button" (click)="restart()">
         {{ "flip.again" | t }} <kbd>r</kbd>
       </button>
-      <a class="btn" [routerLink]="topicLink()">{{ "flip.back" | t }}</a>
+      <a class="btn" [routerLink]="head.back" [queryParams]="head.backQuery"
+        >{{ head.backLabel }}</a
+      >
     </div>
   </section>
   } @else if (card(); as card) {
@@ -108,6 +116,6 @@
     </button>
   </div>
   } } @else if (data.bundle() !== undefined) {
-  <p class="muted">{{ "topic.missing" | t }}</p>
+  <p class="muted" data-flip-missing>{{ missingText() }}</p>
   }
 </div>

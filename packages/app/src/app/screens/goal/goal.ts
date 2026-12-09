@@ -13,7 +13,7 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import { RouterLink } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import type { GoalExerciseMeta } from "@wastech-learn/core";
 import { AppData } from "../../data/app-data";
 import { CardActions } from "../../data/card-actions";
@@ -32,9 +32,11 @@ import {
   exerciseBody,
   focusAction,
   forecastText,
+  goalHasCards,
   goalView,
   horizonText,
   memoryText,
+  moduleHasCards,
   moveSelection,
   selectedModule,
   stepsText,
@@ -61,6 +63,8 @@ import {
 })
 export class Goal {
   readonly slug = input.required<string>();
+  /** `?module=`: the module to open on, as a quick look of it links back. */
+  readonly module = input<string | undefined>(undefined);
 
   protected readonly data = inject(AppData);
   private readonly library = inject(Library);
@@ -68,6 +72,7 @@ export class Goal {
   private readonly toasts = inject(Toasts);
   private readonly actions = inject(CardActions);
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
   private readonly vscode =
     viewChild<ElementRef<HTMLAnchorElement>>("moduleVscode");
 
@@ -83,10 +88,13 @@ export class Goal {
       : goalView(snapshot, goal);
   });
 
-  /** The module the learner picked; another goal opens on its own default again. */
-  private readonly requested = linkedSignal<string, string | undefined>({
-    source: () => this.slug(),
-    computation: () => undefined,
+  /** The module the learner picked, or the link asked for; another goal opens on its own default again. */
+  private readonly requested = linkedSignal<
+    { readonly slug: string; readonly module: string | undefined },
+    string | undefined
+  >({
+    source: () => ({ slug: this.slug(), module: this.module() }),
+    computation: ({ module }) => module,
   });
 
   protected readonly selected = computed(() => {
@@ -94,6 +102,19 @@ export class Goal {
     return view === undefined
       ? undefined
       : selectedModule(view, this.requested());
+  });
+
+  /** A session or a quick look of the module on screen; `null` when it has nothing to review. */
+  protected readonly moduleScope = computed(() => {
+    const module = this.selected();
+    return module === undefined || !moduleHasCards(module)
+      ? null
+      : { module: module.id };
+  });
+
+  protected readonly goalReviewable = computed(() => {
+    const view = this.view();
+    return view !== undefined && goalHasCards(view);
   });
 
   private readonly timeZone = computed(
@@ -304,6 +325,17 @@ export class Goal {
             ?.focus();
         },
         { injector: this.injector },
+      );
+      return true;
+    }
+    const scope = this.moduleScope();
+    if ((name === "r" || name === "f") && scope !== null) {
+      void this.router.navigate(
+        name === "r" ? ["/review"] : ["/goal", view.goal.slug, "flip"],
+        {
+          queryParams:
+            name === "r" ? { goal: view.goal.slug, ...scope } : scope,
+        },
       );
       return true;
     }

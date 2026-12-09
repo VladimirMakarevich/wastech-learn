@@ -61,11 +61,19 @@ const en = {
   "goal.vscode-goal": "Goal in VS Code",
   "goal.vscode-module": "Module in VS Code",
   "goal.missing": "This goal is not in the content",
+  "goal.module-missing": "This module is no longer in the goal",
   "goal.back": "All goals",
   "goal.focus-set": "Put in focus",
   "goal.focus-unset": "Take out of focus",
   "goal.focus-set-done": "In focus: new cards of its topics come first",
   "goal.focus-unset-done": "Out of focus: new cards come in the usual order",
+  "goal.review-module": "Review the module",
+  "goal.review-goal": "Review the goal",
+  "goal.flip-module": "Quick review of the module",
+  "goal.flip-goal": "Quick review of the goal",
+  "goal.flip-empty": "These topics have no active cards yet",
+  "goal.open": "Back to the goal",
+  "goal.end-focus": "For the goal “{goal}”: {cards}",
 } as const satisfies Record<string, Message>;
 
 export type GoalMessageKey = keyof typeof en;
@@ -133,11 +141,19 @@ const ru: Readonly<Record<GoalMessageKey, Message>> = {
   "goal.vscode-goal": "Цель в VS Code",
   "goal.vscode-module": "Модуль в VS Code",
   "goal.missing": "Этой цели нет в контенте",
+  "goal.module-missing": "Этого модуля больше нет в цели",
   "goal.back": "Все цели",
   "goal.focus-set": "В фокус",
   "goal.focus-unset": "Снять фокус",
   "goal.focus-set-done": "Цель в фокусе: новые карточки её тем идут первыми",
   "goal.focus-unset-done": "Фокус снят: новые карточки идут в обычном порядке",
+  "goal.review-module": "Повторить модуль",
+  "goal.review-goal": "Повторить цель",
+  "goal.flip-module": "Быстрый просмотр модуля",
+  "goal.flip-goal": "Быстрый просмотр цели",
+  "goal.flip-empty": "В этих темах пока нет активных карточек",
+  "goal.open": "Назад к цели",
+  "goal.end-focus": "По цели «{goal}»: {cards}",
 };
 
 const pl: Readonly<Record<GoalMessageKey, Message>> = {
@@ -203,11 +219,19 @@ const pl: Readonly<Record<GoalMessageKey, Message>> = {
   "goal.vscode-goal": "Cel w VS Code",
   "goal.vscode-module": "Moduł w VS Code",
   "goal.missing": "Tego celu nie ma w treści",
+  "goal.module-missing": "Tego modułu nie ma już w celu",
   "goal.back": "Wszystkie cele",
   "goal.focus-set": "Ustaw w fokusie",
   "goal.focus-unset": "Zdejmij fokus",
   "goal.focus-set-done": "Cel w fokusie: nowe karty jego tematów idą pierwsze",
   "goal.focus-unset-done": "Fokus zdjęty: nowe karty idą w zwykłej kolejności",
+  "goal.review-module": "Powtórz moduł",
+  "goal.review-goal": "Powtórz cel",
+  "goal.flip-module": "Szybki przegląd modułu",
+  "goal.flip-goal": "Szybki przegląd celu",
+  "goal.flip-empty": "Te tematy nie mają jeszcze aktywnych kart",
+  "goal.open": "Wróć do celu",
+  "goal.end-focus": "Do celu „{goal}”: {cards}",
 };
 
 export const GOAL_CATALOGS: Catalogs<GoalMessageKey> = { ru, en, pl };

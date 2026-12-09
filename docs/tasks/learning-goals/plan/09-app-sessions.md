@@ -2,7 +2,7 @@
 
 [⌂ plan](index.md) · [спека](../index.md)
 
-- **Статус:** ☐
+- **Статус:** ☑
 - **Зависит от:** 05, 07
 - **Даёт:** Сессия и быстрый просмотр модуля и цели, Session end
 
@@ -33,5 +33,5 @@ Vitest flip-модели и сессии с областью; e2e - сессия
 
 ## Приёмка фазы
 
-- [ ] AC-F16, AC-F17a (e2e), AC-F18 проходят.
-- [ ] `npm run lint`, `npm test`, `npm run build` и `npm run test:e2e` зелёные.
+- [x] AC-F16, AC-F17a (e2e), AC-F18 проходят.
+- [x] `npm run lint`, `npm test`, `npm run build` и `npm run test:e2e` зелёные.

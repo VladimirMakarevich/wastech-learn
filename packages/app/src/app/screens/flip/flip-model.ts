@@ -18,6 +18,29 @@ export const flipCards = (
   });
 };
 
+/**
+ * The cards of a module's or a goal's quick look: the topics in the order of the modules, each with its own
+ * cards in its order. A planned topic has no cards yet and an archived one was put away, so both add
+ * nothing; a card is shown once even if two paths lead to it.
+ */
+export const scopeFlipCards = (
+  paths: readonly string[],
+  topics: readonly TopicMeta[],
+  cards: readonly CardEntry[],
+): readonly CardEntry[] => {
+  const byPath = new Map(topics.map((topic) => [topic.path, topic]));
+  const seen = new Set<string>();
+  return paths.flatMap((path) => {
+    const topic = byPath.get(path);
+    if (topic === undefined || topic.status === "archived") return [];
+    return flipCards(topic, cards).filter((card) => {
+      if (seen.has(card.id)) return false;
+      seen.add(card.id);
+      return true;
+    });
+  });
+};
+
 /** Fisher-Yates; the random source is passed in, so a test fixes the order. */
 export const shuffle = <T>(
   list: readonly T[],

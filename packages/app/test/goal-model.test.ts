@@ -5,10 +5,12 @@ import {
   exerciseBody,
   focusAction,
   forecastText,
+  goalHasCards,
   goalsOverview,
   goalView,
   horizonText,
   memoryText,
+  moduleHasCards,
   moveSelection,
   selectedModule,
   stepsText,
@@ -23,6 +25,7 @@ import {
   REVIEWED,
   snapshot,
 } from "./goal-fixtures";
+import { goalScope } from "../src/app/session/goal-scope";
 import { BUNDLE, CONFIG } from "./snapshot";
 
 describe("goals list", () => {
@@ -231,6 +234,38 @@ describe("goal texts", () => {
 });
 
 describe("goal actions", () => {
+  it("offer a session and a quick look only where a captured topic of the plan is", async () => {
+    const view = goalView(await snapshot([PREP]), PREP);
+    const has = (id: string): boolean | undefined => {
+      const found = view.modules.find((entry) => entry.id === id);
+      return found === undefined ? undefined : moduleHasCards(found);
+    };
+    expect(has("basics")).toBe(true);
+    expect(has("runtime")).toBe(true);
+    // A draft is not part of the plan; a module without captured topics has no cards.
+    expect(has("ai")).toBe(false);
+    expect(has("defense")).toBe(false);
+    expect(goalHasCards(view)).toBe(true);
+    expect(goalHasCards({ modules: [] })).toBe(false);
+  });
+
+  it("scope a session to a module's or the goal's topics, and to nothing for a stale link", () => {
+    expect(goalScope([PREP], "prep", undefined)?.topics).toEqual([
+      "arch/flow",
+      "arch/capacity",
+      "lang-pl/words",
+    ]);
+    expect(goalScope([PREP], "prep", "runtime")).toMatchObject({
+      goal: { slug: "prep" },
+      module: { id: "runtime" },
+      topics: ["lang-pl/words", "arch/flow"],
+    });
+    expect(goalScope([PREP], "prep", "ai")?.topics).toEqual([]);
+    expect(goalScope([PREP], "prep", "gone")).toBeUndefined();
+    expect(goalScope([PREP], "other", undefined)).toBeUndefined();
+    expect(goalScope(undefined, "prep", undefined)).toBeUndefined();
+  });
+
   it("offer the focus to an active goal, take it back from the goal holding it, and offer nothing else", () => {
     expect(focusAction(PREP)).toBe("unset");
     expect(focusAction(goal({ slug: "a" }))).toBe("set");

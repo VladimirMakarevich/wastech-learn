@@ -9,7 +9,7 @@ import {
   type QueueMode,
   type Rating,
 } from "@wastech-learn/srs";
-import type { SessionDeck } from "./deck.js";
+import { narrowToTopics, type SessionDeck } from "./deck.js";
 import {
   ratingEvent,
   resetEvent,
@@ -152,15 +152,6 @@ const queueMode = (state: SessionState, now: Date): QueueMode => {
   };
 };
 
-const inScope = (
-  scope: ReadonlySet<string>,
-  deck: SessionDeck,
-  cardId: string,
-): boolean => {
-  const topic = deck.topicOf.get(cardId);
-  return topic !== undefined && scope.has(topic);
-};
-
 /**
  * The day's queue from the replayed state, without what is on screen or waiting as a learning step. A
  * scoped session takes the entries of its topics from the whole day's queue, in its order: limits, the
@@ -176,19 +167,19 @@ const dayQueue = (
     ...(state.current === undefined ? [] : [state.current.item]),
     ...state.pending.map((step) => step.entry.item),
   ]);
-  const scope = state.scope === undefined ? undefined : new Set(state.scope);
   const estimates = estimateDurations(
     prepareEvents(state.log.events),
     state.deck.cards,
   );
-  return buildQueue(state.log.state, state.deck.cards, context.config, now, {
-    mode: queueMode(state, now),
-    estimates,
-  }).entries.filter(
-    (entry) =>
-      !taken.has(entry.item) &&
-      isAskable(state, entry.item) &&
-      (scope === undefined || inScope(scope, state.deck, entry.cardId)),
+  const { entries } = buildQueue(
+    state.log.state,
+    state.deck.cards,
+    context.config,
+    now,
+    { mode: queueMode(state, now), estimates },
+  );
+  return narrowToTopics(entries, state.deck, state.scope).filter(
+    (entry) => !taken.has(entry.item) && isAskable(state, entry.item),
   );
 };
 

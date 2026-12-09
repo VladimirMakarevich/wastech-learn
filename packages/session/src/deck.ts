@@ -25,3 +25,20 @@ export const deckFromBundle = (
     topicOf: new Map(bundle.cards.map((card) => [card.id, card.topic])),
   };
 };
+
+/**
+ * The entries whose card belongs to one of `topics`, in their order; no topics given keeps every entry. A
+ * scoped session, its "new cards waiting" hint and the end screen's goal share all narrow by this one rule.
+ */
+export const narrowToTopics = <T extends { readonly cardId: string }>(
+  entries: readonly T[],
+  deck: Pick<SessionDeck, "topicOf">,
+  topics: readonly string[] | undefined,
+): readonly T[] => {
+  if (topics === undefined) return entries;
+  const scope = new Set(topics);
+  return entries.filter((entry) => {
+    const topic = deck.topicOf.get(entry.cardId);
+    return topic !== undefined && scope.has(topic);
+  });
+};

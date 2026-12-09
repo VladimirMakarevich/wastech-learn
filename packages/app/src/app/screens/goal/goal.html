@@ -52,6 +52,22 @@
         <summary [attr.lang]="i18n.lang()">{{ "goal.rhythm" | tg }}</summary>
         <div class="md" [wlBundleHtml]="view.goal.rhythmHtml"></div>
       </details>
+      } @if (goalReviewable()) {
+      <a
+        class="btn sm"
+        data-goal-review
+        [routerLink]="['/review']"
+        [queryParams]="{ goal: view.goal.slug }"
+        [attr.lang]="i18n.lang()"
+        >{{ "goal.review-goal" | tg }}</a
+      >
+      <a
+        class="btn sm"
+        data-goal-flip
+        [routerLink]="['/goal', view.goal.slug, 'flip']"
+        [attr.lang]="i18n.lang()"
+        >{{ "goal.flip-goal" | tg }}</a
+      >
       } @if (focusAction(); as action) {
       <button
         class="btn sm"
@@ -152,7 +168,26 @@
         </p>
         <h3 class="panel-title">{{ module.title }}</h3>
       </div>
-      @if (module.outcomeHtml !== "") {
+      @if (moduleScope(); as scope) {
+      <div class="row" [attr.lang]="i18n.lang()">
+        <a
+          class="btn primary"
+          data-module-review
+          aria-keyshortcuts="r"
+          [routerLink]="['/review']"
+          [queryParams]="{ goal: view.goal.slug, module: scope.module }"
+          >{{ "goal.review-module" | tg }} <kbd>r</kbd></a
+        >
+        <a
+          class="btn"
+          data-module-flip
+          aria-keyshortcuts="f"
+          [routerLink]="['/goal', view.goal.slug, 'flip']"
+          [queryParams]="scope"
+          >{{ "goal.flip-module" | tg }} <kbd>f</kbd></a
+        >
+      </div>
+      } @if (module.outcomeHtml !== "") {
       <section data-panel-outcome>
         <h4 class="group-h" [attr.lang]="i18n.lang()">
           {{ "goal.outcome" | tg }}

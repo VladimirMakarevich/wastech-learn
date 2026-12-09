@@ -17,7 +17,11 @@
       count(summary.tomorrow.due), minutes: minutes(summary.tomorrow.minutes) }
       }} } @else { {{ "end.tomorrow-none" | t }} }
     </p>
-    @if (git.unsentReviews()) {
+    @if (focusShare(); as share) {
+    <p class="today-sub tnum" data-end-goal [attr.data-count]="share.cards">
+      {{ share.text }}
+    </p>
+    } @if (git.unsentReviews()) {
     <p class="git-note end-unsent" data-unsent>
       {{ "end.unsent" | t }}
       <button
