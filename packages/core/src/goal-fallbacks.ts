@@ -1,6 +1,10 @@
 import type { Goal } from "./model.js";
-import { compareSlugs } from "./parse/goals.js";
 import type { GoalStatus } from "./schema/front-matter.js";
+
+// Lives here rather than with the parser so the fallback rules stay free of the Markdown pipeline and a
+// browser host can import them.
+export const compareSlugs = (a: string, b: string): number =>
+  a < b ? -1 : a > b ? 1 : 0;
 
 /**
  * The part of a goal the fallback rules read. Both the content model and the bundle fit it, so the

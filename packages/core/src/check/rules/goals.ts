@@ -1,9 +1,9 @@
 import { visit } from "unist-util-visit";
 import type { Finding } from "../../finding.js";
+import { compareSlugs } from "../../goal-fallbacks.js";
 import type { Goal, GoalModule } from "../../model.js";
 import type { ContentFiles } from "../../parse/doc.js";
 import { frontMatterFieldLine } from "../../parse/front-matter.js";
-import { compareSlugs } from "../../parse/goals.js";
 import { parseMarkdown } from "../../parse/markdown.js";
 import { findSection } from "../../parse/sections.js";
 import { resolveRelative } from "../../paths.js";

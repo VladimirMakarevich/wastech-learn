@@ -1,5 +1,6 @@
 import type { List } from "mdast";
 import type { Finding } from "../finding.js";
+import { compareSlugs } from "../goal-fallbacks.js";
 import type { Goal, GoalExercise, GoalModule, GoalTopicRef } from "../model.js";
 import {
   goalIndexFrontMatterSchema,
@@ -13,9 +14,6 @@ import { findSection, type Section } from "./sections.js";
 const GOAL_INDEX = /^goals\/([^/]+)\/index\.md$/;
 const GOAL_MODULE = /^goals\/([^/]+)\/modules\/(\d+)-([a-z0-9][a-z0-9-]*)\.md$/;
 const DONE_ON = /\s+\((\d{4}-\d{2}-\d{2})\)$/;
-
-export const compareSlugs = (a: string, b: string): number =>
-  a < b ? -1 : a > b ? 1 : 0;
 
 export interface ParsedGoals {
   readonly goals: readonly Goal[];
