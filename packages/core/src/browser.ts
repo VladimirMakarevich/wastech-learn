@@ -33,6 +33,9 @@ export type { CardStatus, CardType } from "./schema/front-matter.js";
 export { RULE_IDS } from "./finding.js";
 export type { Finding, FindingParams, RuleId, Severity } from "./finding.js";
 
+export { goalFallbackInput, goalFallbacks } from "./goal-fallbacks.js";
+export type { GoalFallbackInput, GoalFallbacks } from "./goal-fallbacks.js";
+
 export type {
   Card,
   ContentModel,

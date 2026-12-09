@@ -24,7 +24,10 @@ export const snapshot = (state: ReplayState): string => {
   const items = [...state.items.values()]
     .sort((a, b) => (a.item < b.item ? -1 : a.item > b.item ? 1 : 0))
     .map((item) => ({
-      ...item,
+      // The memory is the scheduler's model-specific card; the fields beside it already describe it.
+      ...Object.fromEntries(
+        Object.entries(item).filter(([key]) => key !== "memory"),
+      ),
       dueAt: iso(item.dueAt),
       lastReviewAt: iso(item.lastReviewAt),
       introducedAt: iso(item.introducedAt),

@@ -153,6 +153,16 @@ const itemState = (
   lapses: 0,
   suspended: false,
   leech: false,
+  memory: {
+    stability: 10,
+    difficulty: 5,
+    state: dueAt === null ? 0 : 2,
+    dueAt: new Date(dueAt ?? 0),
+    lastReviewAt: dueAt === null ? null : new Date(dueAt - 10 * DAY),
+    reps: 3,
+    lapses: 0,
+    scheduledDays: 10,
+  },
   ...extra,
 });
 

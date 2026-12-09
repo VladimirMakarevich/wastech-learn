@@ -12,6 +12,8 @@ export interface StudyCalendar {
   readonly dayOf: (instant: number) => StudyDay;
   /** The day after `day`. */
   readonly next: (day: StudyDay) => StudyDay;
+  /** The study day of a calendar date `YYYY-MM-DD`, such as a goal's horizon. */
+  readonly day: (key: string) => StudyDay;
 }
 
 const pad = (value: number): string => String(value).padStart(2, "0");
@@ -109,5 +111,11 @@ export const createCalendar = (
     return dayAt(year, month, date + 1, day.end);
   };
 
-  return { dayOf, next };
+  // The key is a date the Zod schema of the goal already validated, so it is split, not parsed again.
+  const day = (key: string): StudyDay => {
+    const [year = 1970, month = 1, date = 1] = key.split("-").map(Number);
+    return dayAt(year, month, date);
+  };
+
+  return { dayOf, next, day };
 };

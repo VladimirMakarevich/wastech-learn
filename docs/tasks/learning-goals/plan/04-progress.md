@@ -2,7 +2,7 @@
 
 [⌂ plan](index.md) · [спека](../index.md)
 
-- **Статус:** ☐
+- **Статус:** ☑
 - **Зависит от:** 02
 - **Даёт:** `retrievabilityAt`, `session/goal.ts`: покрытие, R, прогноз, шаги, темы области
 
@@ -12,7 +12,7 @@
 
 ## Шаги
 
-1. `packages/srs/src/replay.ts`: `retrievabilityAt(scheduler, item: ItemState, at: Date)` - перевод `ItemState` в `MemoryCard` и `Scheduler.retrievability`; экспорт из `srs`.
+1. `packages/srs/src/replay.ts`: `retrievabilityAt(scheduler, item: ItemState, at: Date)` - `Scheduler.retrievability` над `ItemState.memory`, карточкой планировщика как есть (LG-Q18: полей `ItemState` для FSRS-7 мало); `snapshot` без `memory`; экспорт из `srs`.
 2. `packages/session/src/goal.ts`: узкий порт цели и тем с адаптерами из модели (MCP) и bundle (app), как у `ordered()`. `goalProgress(goal, topics, replayState, scheduler, config, now)` → по темам, модулям и цели: покрытие, R, «N новых», прогноз на начало дня горизонта (`srs/day.ts`), шаги основной и параллельной линии.
 3. `goalScopeTopics(goal, module?)` - пути тем области (только активные модули); им пользуются сессия (05), быстрый просмотр (09) и `inScope` (11).
 4. Экспорт из `packages/session/src/index.ts`.
@@ -33,5 +33,5 @@
 
 ## Приёмка фазы
 
-- [ ] AC-F06, AC-F07, AC-F08a, AC-F08b, AC-F09, AC-N01 проходят.
-- [ ] `npm run lint` и `npm test` зелёные.
+- [x] AC-F06, AC-F07, AC-F08a, AC-F08b, AC-F09, AC-N01 проходят.
+- [x] `npm run lint` и `npm test` зелёные.

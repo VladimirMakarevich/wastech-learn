@@ -1,10 +1,23 @@
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { seededRng } from "@wastech-learn/srs";
+import {
+  bundleGoalContent,
+  bundleGoalSource,
+  goalProgress,
+  toGoalContent,
+  toGoalSource,
+} from "@wastech-learn/session";
+import {
+  createScheduler,
+  replay,
+  seededRng,
+  type ReplayEvent,
+} from "@wastech-learn/srs";
 import { describe, expect, it } from "vitest";
 import {
   buildBundle,
   checkRepository,
+  loadConfig,
   loadRepository,
   openWorkspace,
   serializeBundle,
@@ -114,6 +127,68 @@ describe("goals in a golden copy", () => {
           params: { field: "status" },
         },
       ],
+    });
+  }, 30_000);
+
+  it("give the same progress from the model and from the bundle", async () => {
+    const root = await goalsCopy();
+    const [{ model }, built, config] = await Promise.all([
+      checkRepository(root),
+      buildBundle(root, BUILT_AT),
+      loadConfig(root),
+    ]);
+    if (!built.ok) throw new Error("unexpected findings");
+    const scheduler = await createScheduler(config);
+    const events: ReplayEvent[] = model.cards
+      .filter((card) => card.topic === "architecture/backpressure")
+      .slice(0, 3)
+      .map((card, index) => ({
+        id: `01K${String(index).padStart(23, "0")}`,
+        ts: `2026-11-0${String(index + 1)}T10:00:00.000Z`,
+        kind: "review",
+        item: card.items[0] ?? "",
+        rating: 3,
+      }));
+    const state = replay(events, scheduler, config, BUILT_AT);
+    for (const goal of model.goals) {
+      const meta = built.bundle.goals?.find(
+        (entry) => entry.slug === goal.slug,
+      );
+      if (meta === undefined) throw new Error(`no ${goal.slug} in the bundle`);
+      const fromModel = goalProgress(
+        toGoalSource(goal),
+        toGoalContent(model),
+        state,
+        scheduler,
+        config,
+        BUILT_AT,
+      );
+      const fromBundle = goalProgress(
+        bundleGoalSource(meta),
+        bundleGoalContent(built.bundle),
+        state,
+        scheduler,
+        config,
+        BUILT_AT,
+      );
+      expect(fromBundle).toEqual(fromModel);
+    }
+    const prep = model.goals.find((goal) => goal.slug === "interview-prep");
+    if (prep === undefined) throw new Error("no interview-prep");
+    const progress = goalProgress(
+      toGoalSource(prep),
+      toGoalContent(model),
+      state,
+      scheduler,
+      config,
+      BUILT_AT,
+    );
+    expect(progress.coverage).toEqual({ captured: 2, total: 3 });
+    expect(progress.reviewedItems).toBe(3);
+    expect(progress.steps.main).toEqual({
+      kind: "capture",
+      module: "foundations",
+      topic: "architecture/capacity-estimation",
     });
   }, 30_000);
 

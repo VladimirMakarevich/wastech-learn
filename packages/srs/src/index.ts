@@ -54,7 +54,12 @@ export type {
   TimeWindow,
   TrueRetention,
 } from "./metrics.js";
-export { createReplayer, replay, reviewRecords } from "./replay.js";
+export {
+  createReplayer,
+  replay,
+  retrievabilityAt,
+  reviewRecords,
+} from "./replay.js";
 export { seededRng, shuffled } from "./rng.js";
 export type { Rng } from "./rng.js";
 export type {

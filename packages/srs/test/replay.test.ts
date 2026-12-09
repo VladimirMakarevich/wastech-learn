@@ -1,6 +1,12 @@
 import { DefaultScheduler, Rating } from "ts-fsrs";
 import { describe, expect, it } from "vitest";
-import { SrsError, createScheduler, replay, snapshot } from "../src/index.js";
+import {
+  SrsError,
+  createScheduler,
+  replay,
+  retrievabilityAt,
+  snapshot,
+} from "../src/index.js";
 import { CONFIG, at, event, review } from "./fixtures.js";
 
 const scheduler = await createScheduler(CONFIG);
@@ -165,6 +171,40 @@ describe("replay: event semantics", () => {
       now,
     );
     expect(snapshot(state)).toContain("deadbeef:main");
+  });
+});
+
+describe("retrievabilityAt", () => {
+  const events = [
+    review(ITEM, "2026-01-01T10:00:00Z", 3),
+    review(ITEM, "2026-01-04T10:00:00Z", 3),
+  ];
+  const now = at("2026-02-01T00:00:00Z");
+  const state = replay(events, scheduler, CONFIG, now);
+  const item = state.items.get(ITEM)!;
+
+  it("equals the replay's retrievability at the replay's now", () => {
+    expect(retrievabilityAt(scheduler, item, now)).toBe(item.retrievability);
+    expect(item.retrievability).toBeGreaterThan(0);
+  });
+
+  it("equals the retrievability of a replay at a later moment, and is lower there", () => {
+    const later = at("2026-03-15T00:00:00Z");
+    const forecast = retrievabilityAt(scheduler, item, later);
+    expect(forecast).toBe(
+      replay(events, scheduler, CONFIG, later).items.get(ITEM)!.retrievability,
+    );
+    expect(forecast!).toBeLessThan(item.retrievability!);
+  });
+
+  it("has none for an item that was never reviewed or was reset", () => {
+    const reset = replay(
+      [...events, event("reset", ITEM, "2026-01-10T10:00:00Z")],
+      scheduler,
+      CONFIG,
+      now,
+    ).items.get(ITEM)!;
+    expect(retrievabilityAt(scheduler, reset, now)).toBeNull();
   });
 });
 

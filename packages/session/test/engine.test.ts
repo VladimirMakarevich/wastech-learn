@@ -3,6 +3,7 @@ import {
   buildQueue,
   estimateDurations,
   replay,
+  retrievabilityAt,
   snapshot,
 } from "@wastech-learn/srs";
 import { describe, expect, it } from "vitest";
@@ -543,8 +544,17 @@ describe("snapshot after a frozen-time session", () => {
       state = step.state;
       written.push(...step.events);
     }
-    expect(snapshot(state.log.state)).toBe(
-      snapshot(replay(written, context.scheduler, context.config, NOW)),
-    );
+    const full = replay(written, context.scheduler, context.config, NOW);
+    expect(snapshot(state.log.state)).toBe(snapshot(full));
+    // The snapshot leaves the scheduler's memory out, so a recall at a later date checks it.
+    const later = at(30);
+    for (const [item, own] of state.log.state.items) {
+      const expected = full.items.get(item);
+      expect(expected).toBeDefined();
+      if (expected === undefined) continue;
+      expect(retrievabilityAt(context.scheduler, own, later)).toBe(
+        retrievabilityAt(context.scheduler, expected, later),
+      );
+    }
   });
 });

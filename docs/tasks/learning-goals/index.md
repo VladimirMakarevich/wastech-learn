@@ -46,3 +46,4 @@
 - 2026-12-09 - фаза 01: ADR-0018 (`accepted`), страница формата `docs/content/goals.md`, глоссарий; статус `in-progress`.
 - 2026-12-09 - фаза 02: схемы и парсер целей, `ContentModel.goals`, `GoalMeta` в bundle, чтение `goals/`, фикстура `fixtures/goals/`; решения агента LG-Q8…LG-Q11, AC-F02 приведён к порядку «фазы, затем NN».
 - 2026-12-09 - фаза 03: правила `goal-*` в `check`, правила на случай ошибки (`goalFallbacks`), блок «Цели» в CLI, hook и пресет для `goals/`; пробная цель FDE прошла `check` и `build` на временной копии контент-репозитория; решения агента LG-Q12…LG-Q17.
+- 2026-12-09 - фаза 04: `retrievabilityAt` и `ItemState.memory` в srs, `StudyCalendar.day`, `session/goal.ts` - покрытие, R, прогноз, шаги, темы области; D7 уточнён по LG-Q18 (решено агентом).
