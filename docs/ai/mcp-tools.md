@@ -21,9 +21,11 @@
 | `update_card` | `id`, `fields`, `meaningChanged` | id, `retired`, пути, находки | Правит файл; новый `title` обновляет и строку в `## Cards`; при `meaningChanged` старая карточка уходит в `retired`, новая получает новый `id` | MVP |
 | `save_summary` | `topic`, `sections` (по именам шаблона), `status?`, `merge?` | путь, находки | Переписывает переданные секции, остальные оставляет; с `merge` заполняет только пустые секции, а новый текст непустых кладёт в `## Open questions`. Файл, который не читается как front matter плюс секции, не перезаписывается | MVP |
 | `save_materials` | `topic`, `items[]` (`title`, `url`, `kind`, `why`, `status`) | путь, находки | Дописывает строки в таблицу; ссылка, которая уже есть, остаётся как есть | MVP |
+| `save_terms` | `topic`, `terms[]` (`term`, `kind`: `term`/`buzzword`, `definition`) | путь, `added`, `updated`, `unchanged`, `elsewhere`, находки | Создаёт или дополняет [глоссарий](../content/topic-glossary.md): новый термин в конец, известный - новое определение | MVP |
+| `remember_term` | `topic`, `term`, `origin` | `id`, пути, находки | Карточка `reversed`, ссылка в `## Cards` и id термина - одной записью | MVP |
 | `save_diagram` | `topic`, `name`, `format: mermaid`, `source`, `alt` | пути `.mmd`/`.svg`, `embed` | Рендерит SVG (mermaid-cli) во временной папке, вписывает `source-sha256`, пишет оба файла | MVP |
 | `validate` | `paths[]` и (или) `drafts[]` (`path`, `content`) | находки mdlint + `check` | - | MVP |
-| `search` | `query`, `domain?`, `type?`, `status?`, `limit` | темы и карточки (id, заголовок, путь, сниппет) | - | MVP |
+| `search` | `query`, `kind?` (без него - `topic` и `card`; `term`), `domain?`, `type?`, `status?`, `limit` | темы, карточки, термины (id, путь, сниппет) | - | MVP |
 | `import_package` | путь в `inbox/` | разобранный пакет: тема, summary, материалы, диаграммы, кандидаты; `topicExists`; находки | - (запись идёт через инструменты выше) | MVP |
 | `archive_package` | путь в `inbox/`, `requestId`, `dryRun` | откуда и куда | Переносит пакет в `inbox/done/` после отбора | MVP |
 
@@ -75,6 +77,7 @@
 | `GOAL_NOT_FOUND`, `MODULE_NOT_FOUND` | Нет цели с таким именем папки или модуля с таким id; подсказка ведёт к `goal_status` |
 | `EXERCISE_CHANGED` | На позиции задания другой текст: список изменили в файле; ничего не записано, возьми позицию и текст из `goal_status` заново |
 | `GOAL_INACTIVE` | `focus: true` у цели не в статусе `active`; фокус остаётся где был |
+| `TERM_NOT_FOUND`, `TERM_HAS_CARD` | Термина нет в глоссарии темы, или у него уже есть карточка |
 | `NOTHING_TO_UNDO` | Нет оценки с этого устройства, которую можно отменить |
 | `CONTENT_CHANGED` | Файл сохранили, пока готовилась запись; ничего не записано, повтори вызов |
 | `CONFIG_INVALID`, `REPOSITORY_NOT_FOUND`, `IO_FAILED`, `SCHEDULER_UNSUPPORTED`, `UNEXPECTED` | Операционные сбои; ничего не записано |

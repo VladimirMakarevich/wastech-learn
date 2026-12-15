@@ -1,11 +1,13 @@
 import {
   addCards,
   createTopic,
+  rememberTerm,
   renderDiagram,
   saveDiagram,
   saveGoal,
   saveMaterials,
   saveSummary,
+  saveTerms,
   setExercise,
   updateCard,
   validateFiles,
@@ -58,6 +60,22 @@ export const contentTools: readonly Tool[] = [
       ),
   ),
   defineTool(
+    "save_terms",
+    `Create or extend a topic's glossary.md: terms and buzzwords (kind term or buzzword) with one-line definitions in the topic's language, terms spelled as the field writes them. Show the learner the list first and save what they confirm. A new term goes to the end; a term already there (case and diacritics ignored) gets the new kind and definition and keeps its card; nothing is deleted. Answers added, updated and unchanged terms, and elsewhere: the same terms in other topics' glossaries, worth mentioning to the learner. ${WRITE_NOTE}`,
+    (input, ctx) =>
+      contentWrite(ctx, "save_terms", input, () =>
+        saveTerms(ctx.workspace, input),
+      ),
+  ),
+  defineTool(
+    "remember_term",
+    `Turn a glossary term into a reversed card, term to definition and back, so it enters review: the card, its link in the topic's ## Cards and its id in the term's Card cell are one write. Only when the learner asks to remember the term; a term that already has a card fails with TERM_HAS_CARD. ${WRITE_NOTE}`,
+    (input, ctx) =>
+      contentWrite(ctx, "remember_term", input, () =>
+        rememberTerm(ctx.workspace, input),
+      ),
+  ),
+  defineTool(
     "save_diagram",
     `Save a Mermaid diagram with alt text as diagrams/<name>.mmd and its rendered SVG; returns the Markdown to embed it. A syntax error comes back as a finding. ${WRITE_NOTE}`,
     async (input, ctx) => {
@@ -101,11 +119,13 @@ export const contentTools: readonly Tool[] = [
   ),
   defineTool(
     "search",
-    "Search topics and cards by words (lexical, prefixes, Polish without diacritics); filter by domain, card type or status. Use it to find duplicates before proposing cards.",
+    "Search topics, cards and glossary terms by words (lexical, prefixes, Polish without diacritics); filter by kind (topic, card, term; without it topics and cards), domain, card type or status. Use it to find duplicates before proposing cards or terms.",
     async (input, ctx) => {
       const index = await ctx.workspace.searchIndex();
       return {
         hits: index.search(input.query, {
+          // Terms only when asked for: a duplicate check before proposing cards must see cards first.
+          kinds: input.kind === undefined ? ["topic", "card"] : [input.kind],
           domain: input.domain,
           type: input.type,
           status: input.status,

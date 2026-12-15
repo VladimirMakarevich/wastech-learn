@@ -13,6 +13,9 @@ Output ONE markdown code block and nothing else. Rules:
     docs or specification, the project's repository, an authoritative source. Only links you
     have checked open; otherwise leave them out.
   Diagrams - mermaid code blocks, at most 7 nodes, labels on the edges.
+  Glossary - a table Term | Kind | Definition with the 5-15 key terms of the topic; Kind is term
+    or buzzword (a fashionable word: say what is really behind it); the term as the field writes
+    it, a definition of ≤30 words in my language.
   Cards - 8-15 candidates.
 - Each card: a heading "### <type> · <bloom> · <idea>", then a "Q:" line and an "A:" line;
   scenario adds one "R:" line per rubric point (at most 5, required ones start with (!));

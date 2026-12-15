@@ -5,7 +5,7 @@ import { defineTool, idempotent, type Tool } from "./tool.js";
 export const packageTools: readonly Tool[] = [
   defineTool(
     "import_package",
-    "Parse a learning package from inbox/ (exported from a chat without MCP) and return its topic, summary sections, materials, diagrams and candidate cards. Changes nothing: write what the learner picks with the content tools, then call archive_package.",
+    "Parse a learning package from inbox/ (exported from a chat without MCP) and return its topic, summary sections, materials, diagrams, glossary terms and candidate cards. Changes nothing: write what the learner picks with the content tools, then call archive_package.",
     async (input, ctx) => {
       const imported = await importPackage(ctx.workspace, input);
       const lang = await ctx.lang();

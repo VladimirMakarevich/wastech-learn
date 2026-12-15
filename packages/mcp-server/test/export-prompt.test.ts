@@ -6,6 +6,7 @@ import {
   PACKAGE_FORMAT,
   PACKAGE_SECTIONS,
   SUMMARY_SECTIONS,
+  TERM_KINDS,
   learningPackageFrontMatterSchema,
 } from "@wastech-learn/core";
 import { describe, expect, it } from "vitest";
@@ -40,6 +41,8 @@ const REQUIRED = [
   '"E:"',
   "(!)",
   "Title | Kind | Why",
+  "Term | Kind | Definition",
+  ...TERM_KINDS,
   "basic",
   "cloze",
   "why",

@@ -13,6 +13,9 @@ Odpowiedz JEDNYM blokiem kodu markdown i niczym więcej. Zasady:
     pogłębienia: oficjalną dokumentację lub specyfikację, repozytorium projektu, uznane źródło.
     Tylko linki, które sprawdziłeś; w przeciwnym razie je pomiń.
   Diagrams - bloki kodu mermaid, najwyżej 7 węzłów, podpisy na strzałkach.
+  Glossary - tabela Term | Kind | Definition z 5-15 kluczowymi terminami tematu; Kind to term
+    albo buzzword (modne słowo: powiedz, co naprawdę za nim stoi); termin tak, jak pisze się go
+    w dziedzinie, definicja ≤30 słów w moim języku.
   Cards - 8-15 kandydatów.
 - Każda karta: nagłówek "### <type> · <bloom> · <idea>", potem linia "Q:" i linia "A:";
   scenario ma po jednej linii "R:" na każdy punkt rubryki (najwyżej 5, obowiązkowe zaczynają
