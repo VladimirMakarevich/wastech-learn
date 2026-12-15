@@ -33,8 +33,12 @@ const namedByBundle = (
 ): boolean =>
   bundle !== undefined &&
   (bundle.cards.some((card) => card.file === path) ||
-    bundle.topics.some((topic) =>
-      TOPIC_FILES.some((name) => `content/${topic.path}/${name}` === path),
+    bundle.topics.some(
+      (topic) =>
+        TOPIC_FILES.some((name) => `content/${topic.path}/${name}` === path) ||
+        // The glossary is optional: only a topic the bundle shows with one has it to open.
+        (topic.glossary !== undefined &&
+          `content/${topic.path}/glossary.md` === path),
     ));
 
 const NOT_FOUND = { code: "source-not-found" } as const;

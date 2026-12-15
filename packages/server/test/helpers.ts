@@ -152,3 +152,17 @@ export const webEvent = (
 });
 
 export const LOG = "reviews/desk1/web-2026-11.jsonl";
+
+const GLOSSARY = fileURLToPath(
+  new URL("../../../fixtures/glossary", import.meta.url),
+);
+
+/**
+ * A golden copy with the test glossaries laid over its topics. They have their own fixture for the same
+ * reason as the goals: golden is a byte copy of the content repository.
+ */
+export const glossaryCopy = async (): Promise<string> => {
+  const dir = await goldenCopy();
+  await cp(GLOSSARY, dir, { recursive: true });
+  return dir;
+};

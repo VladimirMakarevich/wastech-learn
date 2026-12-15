@@ -1,5 +1,6 @@
 import {
   deleteCard,
+  rememberTerm,
   restoreCard,
   setCardStatus,
   setExercise,
@@ -17,6 +18,7 @@ import {
   goalFocusBodySchema,
   isLearnError,
   kebabParamSchema,
+  termRememberBodySchema,
   topicStatusBodySchema,
   type ContentBundle,
   type GoalMeta,
@@ -40,13 +42,14 @@ const NOT_FOUND_CODES: readonly string[] = [
   "topic-not-found",
   "goal-not-found",
   "module-not-found",
+  "term-not-found",
 ];
 
 const GOAL_NOT_FOUND = { code: "goal-not-found" } as const;
 
 /**
- * Archiving, returning and deleting a card, archiving a topic, ticking an exercise and moving a goal's
- * focus, from the app: the same validated writes the MCP tools use, queued with git. The watcher sees
+ * Archiving, returning and deleting a card, archiving a topic, turning a glossary term into a card,
+ * ticking an exercise and moving a goal's focus, from the app: the same validated writes the MCP tools use, queued with git. The watcher sees
  * the files change and rebuilds the bundle.
  */
 export const contentRoutes = ({
@@ -157,6 +160,24 @@ export const contentRoutes = ({
         `${domain.data}/${topic.data}`,
         body.value.status,
       ),
+    );
+  });
+
+  api.post("/topics/:domain/:topic/terms/remember", limitBody(), async (c) => {
+    const path = `${c.req.param("domain")}/${c.req.param("topic")}`;
+    // Only a glossary the app was shown is written; a crafted path names no topic at all.
+    const shown = (await bundle())?.topics.find(
+      (topic) => topic.path === path && topic.glossary !== undefined,
+    );
+    if (shown === undefined) return c.json({ code: "topic-not-found" }, 404);
+    const body = await parseBody(c, termRememberBodySchema);
+    if (!body.ok) return body.response;
+    return contentWrite(c, () =>
+      rememberTerm(workspace, {
+        topic: shown.path,
+        term: body.value.term,
+        origin: "manual",
+      }),
     );
   });
 
