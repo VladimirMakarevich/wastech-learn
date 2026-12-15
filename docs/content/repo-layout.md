@@ -12,6 +12,7 @@ wastech-learn-content/
 │   │       ├── index.md               # паспорт темы + список карточек
 │   │       ├── summary.md             # summary по шаблону из 12 секций
 │   │       ├── materials.md           # материалы для углубления
+│   │       ├── glossary.md            # необязательно: термины и buzzwords темы
 │   │       ├── cards/
 │   │       │   ├── 7k2m9xqd.md        # одна карточка = один файл
 │   │       │   └── h3p8w1zr.md

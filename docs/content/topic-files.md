@@ -1,6 +1,6 @@
 # Файлы темы
 
-Тема - это папка `content/<domain>/<topic>/`. В ней три обязательных файла (`index.md`, `summary.md`, `materials.md`) и папки `cards/` и `diagrams/`. Front matter проверяется FM-001, секции - SEC-001 и SEC-002 ([mdlint-policy](../quality/mdlint-policy.md)). Заголовки секций - фиксированные английские ключи на любом языке темы. UI показывает их в переводе.
+Тема - это папка `content/<domain>/<topic>/`. В ней три обязательных файла (`index.md`, `summary.md`, `materials.md`), необязательный [глоссарий](topic-glossary.md) `glossary.md` и папки `cards/` и `diagrams/`. Front matter проверяется FM-001, секции - SEC-001 и SEC-002 ([mdlint-policy](../quality/mdlint-policy.md)). Заголовки секций - фиксированные английские ключи на любом языке темы. UI показывает их в переводе.
 
 ## `index.md` - паспорт темы
 
@@ -77,4 +77,4 @@ Skills захвата добавляют хотя бы один первоист
 
 ## См. также
 
-- [Карточки](cards.md) · [Структура репозитория](repo-layout.md)
+- [Карточки](cards.md) · [Глоссарий темы](topic-glossary.md) · [Структура репозитория](repo-layout.md)

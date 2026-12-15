@@ -17,7 +17,7 @@
 | --- | --- |
 | [happy-path.md](product/happy-path.md) | Весь процесс на трёх схемах: путь темы, день 0, сессия повторения |
 | [vision.md](product/vision.md) | Проблема, цели G-xx, non-goals, метрики успеха |
-| [journeys.md](product/journeys.md) | Персона, сценарии J-01…J-09 |
+| [journeys.md](product/journeys.md) | Персона, сценарии J-01…J-11 |
 | [glossary.md](glossary.md) | Словарь терминов (проверяется CTX-003) |
 
 ## Методика обучения
@@ -36,7 +36,7 @@
 | [setup.md](setup.md) | Установка с нуля: фреймворк, контент-репозиторий из шаблона, агенты, приложение |
 | [setup-troubleshooting.md](setup-troubleshooting.md) | Частые проблемы установки и их исправление |
 | [repo-layout.md](content/repo-layout.md) | Структура `wastech-learn-content` |
-| [topic-files.md](content/topic-files.md) | `index.md`, `summary.md`, `materials.md`, диаграммы |
+| [topic-files.md](content/topic-files.md) | `index.md`, `summary.md`, `materials.md`, [глоссарий темы](content/topic-glossary.md), диаграммы |
 | [visuals.md](content/visuals.md) | Виды визуала и правила наглядности |
 | [cards.md](content/cards.md) | Формат карточки, варианты, жизненный цикл `id` |
 | [goals.md](content/goals.md) | Цели обучения: паспорт, модули по фазам, задания, фокус, горизонт |
