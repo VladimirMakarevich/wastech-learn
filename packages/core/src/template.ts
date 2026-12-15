@@ -89,3 +89,18 @@ export const MATERIALS_TITLE_SUFFIX: Readonly<
   ru: "материалы",
   pl: "materiały",
 };
+
+/** `term` names a concept of the topic; `buzzword` is a fashionable word whose definition says what is behind it. */
+export const TERM_KINDS = ["term", "buzzword"] as const;
+export type TermKind = (typeof TERM_KINDS)[number];
+
+export const GLOSSARY_SECTION = "Terms";
+
+/** The second half of the `#` title of a new `glossary.md`, like `MATERIALS_TITLE_SUFFIX`. */
+export const GLOSSARY_TITLE_SUFFIX: Readonly<
+  Record<"en" | "ru" | "pl", string>
+> = {
+  en: "glossary",
+  ru: "глоссарий",
+  pl: "słowniczek",
+};

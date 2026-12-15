@@ -7,6 +7,7 @@ import { checkAnswerWords } from "./rules/answer-words.js";
 import { checkCloze } from "./rules/cloze.js";
 import { checkCodeSize } from "./rules/code-size.js";
 import { checkDiagramFresh } from "./rules/diagram-fresh.js";
+import { checkGlossaries } from "./rules/glossary.js";
 import { checkGoals } from "./rules/goals.js";
 import { checkIdUnique } from "./rules/id-unique.js";
 import { PRESET_COPY_FILE, checkPresetDrift } from "./rules/preset-drift.js";
@@ -81,6 +82,7 @@ export const checkContent = async (input: CheckInput): Promise<CheckResult> => {
     ...model.cards.flatMap((card) => CARD_RULES.flatMap((rule) => rule(card))),
     ...checkIdUnique(model.cards),
     ...checkGoals(model.goals, input.files),
+    ...checkGlossaries(model.topics, model.cards),
     ...(await checkDiagramFresh(model.diagrams)),
     ...(input.baseline === undefined
       ? []

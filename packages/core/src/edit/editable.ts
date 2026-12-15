@@ -1,5 +1,6 @@
 /**
- * The files the app may open as text and save: a card, and a topic's passport, summary and materials.
+ * The files the app may open as text and save: a card, and a topic's passport, summary, materials and
+ * glossary.
  * Diagrams, the review log, configs and everything outside a topic stay out, because their writes need
  * more than a text edit (a render, an append-only log) or belong to the owner alone.
  */
@@ -8,6 +9,7 @@ export const EDITABLE_KINDS = [
   "topic-index",
   "summary",
   "materials",
+  "glossary",
 ] as const;
 export type EditableKind = (typeof EDITABLE_KINDS)[number];
 
@@ -15,7 +17,7 @@ export type EditableKind = (typeof EDITABLE_KINDS)[number];
 // never the name of a topic or a card, so it is refused here before any path reaches the disk.
 const SEGMENT = "[a-z0-9][a-z0-9-]*";
 const TOPIC_FILE = new RegExp(
-  `^content/${SEGMENT}/${SEGMENT}/(index|summary|materials)\\.md$`,
+  `^content/${SEGMENT}/${SEGMENT}/(index|summary|materials|glossary)\\.md$`,
 );
 const CARD_FILE = new RegExp(
   `^content/${SEGMENT}/${SEGMENT}/cards/${SEGMENT}\\.md$`,
@@ -25,6 +27,7 @@ const TOPIC_KINDS: Readonly<Record<string, EditableKind>> = {
   index: "topic-index",
   summary: "summary",
   materials: "materials",
+  glossary: "glossary",
 };
 
 /** What kind of editable file a repository path names, or `undefined` when the app may not edit it. */

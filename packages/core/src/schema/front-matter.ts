@@ -97,6 +97,11 @@ export const materialsFrontMatterSchema = z.object({
 });
 export type MaterialsFrontMatter = z.infer<typeof materialsFrontMatterSchema>;
 
+export const glossaryFrontMatterSchema = z.object({
+  updated: isoDateSchema,
+});
+export type GlossaryFrontMatter = z.infer<typeof glossaryFrontMatterSchema>;
+
 export const GOAL_STATUSES = ["draft", "active", "done", "archived"] as const;
 export type GoalStatus = (typeof GOAL_STATUSES)[number];
 

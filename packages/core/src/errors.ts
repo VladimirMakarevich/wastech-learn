@@ -25,7 +25,9 @@ export type LearnErrorCode =
   | "goal-not-found"
   | "module-not-found"
   | "exercise-changed"
-  | "goal-inactive";
+  | "goal-inactive"
+  | "term-not-found"
+  | "term-has-card";
 
 /**
  * Where an error points: a repository-relative file and, for schema errors, the dotted field path; `subject`

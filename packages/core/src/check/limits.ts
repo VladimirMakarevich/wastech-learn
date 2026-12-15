@@ -35,6 +35,9 @@ export const rubricTypes: ReadonlySet<CardType> = new Set([
 ]);
 export const RUBRIC_REQUIRED_MARK = "(!)";
 
+/** A glossary definition is read at a glance while flipping through terms, not studied. */
+export const TERM_DEFINITION_WORDS = 30;
+
 export const CODE_LINES_LIMIT = 12;
 export const CODE_WIDTH_LIMIT = 80;
 

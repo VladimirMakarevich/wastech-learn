@@ -16,6 +16,10 @@ export const RULE_IDS = [
   "goal-module-link-missing",
   "goal-focus-multiple",
   "goal-focus-inactive",
+  "term-row-invalid",
+  "term-duplicate",
+  "term-card-unknown",
+  "term-definition-long",
   "question-words",
   "answer-words",
   "answer-points",
@@ -40,6 +44,7 @@ export const RULE_IDS = [
   "diagram-render",
   "package-card",
   "package-material",
+  "package-term",
   "package-summary-section",
 ] as const;
 export type RuleId = (typeof RULE_IDS)[number];

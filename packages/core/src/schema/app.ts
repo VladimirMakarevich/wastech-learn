@@ -86,6 +86,8 @@ export const CONTENT_WRITE_FAILURE_CODES = [
   "module-not-found",
   "exercise-changed",
   "goal-inactive",
+  "term-not-found",
+  "term-has-card",
 ] as const satisfies readonly LearnErrorCode[];
 export type ContentWriteFailureCode =
   (typeof CONTENT_WRITE_FAILURE_CODES)[number];
@@ -151,6 +153,12 @@ export const goalFocusBodySchema = z.strictObject({
   focus: z.boolean(),
 });
 export type GoalFocusBody = z.infer<typeof goalFocusBodySchema>;
+
+/** Turns a glossary term into a card; the term is named as the glossary spells it, case aside. */
+export const termRememberBodySchema = z.strictObject({
+  term: z.string().trim().min(1).max(80),
+});
+export type TermRememberBody = z.infer<typeof termRememberBodySchema>;
 
 export const cardIdParamSchema = z.string().regex(CARD_ID_PATTERN);
 export const kebabParamSchema = kebabSchema;

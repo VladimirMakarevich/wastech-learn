@@ -10,6 +10,7 @@ import type {
 } from "../model.js";
 import {
   cardFrontMatterSchema,
+  glossaryFrontMatterSchema,
   materialsFrontMatterSchema,
   summaryFrontMatterSchema,
   topicIndexFrontMatterSchema,
@@ -19,7 +20,8 @@ import { parseGoals } from "./goals.js";
 import { findSection } from "./sections.js";
 import { variantsFor } from "./variants.js";
 
-const TOPIC_FILE = /^content\/([^/]+)\/([^/]+)\/(index|summary|materials)\.md$/;
+const TOPIC_FILE =
+  /^content\/([^/]+)\/([^/]+)\/(index|summary|materials|glossary)\.md$/;
 const CARD_FILE = /^content\/([^/]+)\/([^/]+)\/cards\/[^/]+\.md$/;
 const DIAGRAM_SOURCE = /^content\/.+\/diagrams\/[^/]+\.mmd$/;
 
@@ -52,10 +54,12 @@ export const parseContent = async (
     const companion = <FrontMatter>(
       name: string,
       schema: z.ZodType<FrontMatter>,
+      required = true,
     ) => {
       const path = `${dir}/${name}`;
       const text = files.get(path);
       if (text === undefined) {
+        if (!required) return undefined;
         findings.push({
           ruleId: "topic-file-missing",
           severity: "error",
@@ -76,6 +80,7 @@ export const parseContent = async (
       index: index.doc,
       summary: companion("summary.md", summaryFrontMatterSchema),
       materials: companion("materials.md", materialsFrontMatterSchema),
+      glossary: companion("glossary.md", glossaryFrontMatterSchema, false),
     });
   }
 

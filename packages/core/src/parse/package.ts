@@ -19,6 +19,7 @@ import {
   SUMMARY_SECTION_NAMES,
   type SummarySectionName,
 } from "../template.js";
+import { readGlossaryRows, type TermInput } from "../serialize/glossary.js";
 import { LINK_PATTERN, linkParts, tableCells } from "../serialize/inline.js";
 import type { SummarySections } from "../serialize/summary.js";
 import { splitFrontMatter } from "./front-matter.js";
@@ -46,6 +47,8 @@ export interface LearningPackage {
   readonly materials: readonly MaterialItem[];
   /** Mermaid sources; their alt text is written when the learner saves them. */
   readonly diagrams: readonly string[];
+  /** Terms of the optional `## Glossary` table, in order; empty when the chat sent none. */
+  readonly terms: readonly TermInput[];
   readonly cards: readonly CandidateCard[];
 }
 
@@ -288,6 +291,37 @@ const readMaterialRows = (
   return items;
 };
 
+const GLOSSARY_FIELD = {
+  term: "Term",
+  kind: "Kind",
+  definition: "Definition",
+  card: "Card",
+} as const;
+
+const readTermRows = (
+  file: string,
+  section: Section,
+  findings: Finding[],
+): TermInput[] => {
+  const { terms, invalid } = readGlossaryRows(
+    section.markdown,
+    section.contentLine,
+  );
+  for (const row of invalid)
+    findings.push({
+      ruleId: "package-term",
+      severity: "error",
+      file,
+      line: row.line,
+      params: { field: GLOSSARY_FIELD[row.reason] },
+    });
+  return terms.map(({ term, kind, definition }) => ({
+    term,
+    kind,
+    definition,
+  }));
+};
+
 const mermaidSources = (section: Section | undefined): string[] =>
   section === undefined
     ? []
@@ -365,6 +399,7 @@ export const parseLearningPackage = (
     }
   }
   const materialsSection = findSection(sections, "Materials");
+  const glossarySection = findSection(sections, "Glossary");
   const cardsSection = findSection(sections, "Cards");
   const learningPackage: LearningPackage = {
     frontMatter: parsed.data,
@@ -376,6 +411,10 @@ export const parseLearningPackage = (
         ? []
         : readMaterialRows(file, materialsSection, findings),
     diagrams: mermaidSources(findSection(sections, "Diagrams")),
+    terms:
+      glossarySection === undefined
+        ? []
+        : readTermRows(file, glossarySection, findings),
     cards:
       cardsSection === undefined ? [] : readCards(file, cardsSection, findings),
   };

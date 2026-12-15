@@ -31,8 +31,9 @@ export const PACKAGE_SECTIONS = [
   "Summary",
   "Materials",
   "Diagrams",
+  "Glossary",
   "Cards",
 ] as const;
 
-/** A chat may leave out materials or diagrams it has nothing for; without these three there is no topic. */
+/** A chat may leave out materials, diagrams or a glossary it has nothing for; without these three there is no topic. */
 export const REQUIRED_PACKAGE_SECTIONS = ["Topic", "Summary", "Cards"] as const;

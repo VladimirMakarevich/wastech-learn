@@ -5,6 +5,7 @@ import type {
   GoalModuleStatus,
   GoalStatus,
 } from "../schema/front-matter.js";
+import type { TermKind } from "../template.js";
 
 export interface DomainMeta {
   readonly id: string;
@@ -33,6 +34,18 @@ export interface TopicMeta {
   readonly materialsHtml: string;
   /** Ids of the topic's cards, sorted. */
   readonly cards: readonly string[];
+  /** Terms of `glossary.md` in file order; absent when the topic has no glossary, so such a bundle stays as it was. */
+  readonly glossary?: readonly GlossaryTermMeta[];
+}
+
+export interface GlossaryTermMeta {
+  readonly term: string;
+  readonly kind: TermKind;
+  readonly definitionHtml: string;
+  /** The definition without Markdown marks: the reverse side of a flipped term and the text search folds. */
+  readonly definitionText: string;
+  /** Id of the topic card that teaches the term, or `null`. */
+  readonly card: string | null;
 }
 
 export interface RubricItem {

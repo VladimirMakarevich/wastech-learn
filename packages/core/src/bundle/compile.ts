@@ -1,4 +1,5 @@
 import type { List } from "mdast";
+import { toString } from "mdast-util-to-string";
 import type {
   Card,
   ContentModel,
@@ -13,6 +14,8 @@ import { parseMarkdown } from "../parse/markdown.js";
 import { promptMarkdown } from "../study/prompt.js";
 import { findSection } from "../parse/sections.js";
 import { RUBRIC_REQUIRED_MARK } from "../check/limits.js";
+import { readGlossaryRows } from "../serialize/glossary.js";
+import { GLOSSARY_SECTION } from "../template.js";
 import {
   codeLanguages,
   createMarkdownRenderer,
@@ -22,6 +25,7 @@ import type {
   CardEntry,
   ContentBundle,
   DomainMeta,
+  GlossaryTermMeta,
   GoalMeta,
   GoalModuleMeta,
   RubricItem,
@@ -67,12 +71,32 @@ const rubricItems = (
   );
 };
 
+const glossaryTerms = (
+  renderer: MarkdownRenderer,
+  topic: Topic,
+): readonly GlossaryTermMeta[] | undefined => {
+  const glossary = topic.glossary;
+  if (glossary === undefined) return undefined;
+  const section = findSection(glossary.sections, GLOSSARY_SECTION);
+  const { terms } = readGlossaryRows(section?.markdown ?? "");
+  return terms.map((term) => ({
+    term: term.term,
+    kind: term.kind,
+    definitionHtml: renderer.render(term.definition, glossary.file),
+    definitionText: toString(parseMarkdown(term.definition))
+      .replace(/\s+/g, " ")
+      .trim(),
+    card: term.card ?? null,
+  }));
+};
+
 const topicMeta = (
   renderer: MarkdownRenderer,
   topic: Topic,
   cards: readonly Card[],
 ): TopicMeta => {
   const { frontMatter } = topic.index;
+  const glossary = glossaryTerms(renderer, topic);
   return {
     path: topic.path,
     domain: topic.domain,
@@ -100,6 +124,7 @@ const topicMeta = (
       .filter((card) => card.topic === topic.path)
       .map((card) => card.id)
       .sort(),
+    ...(glossary === undefined ? {} : { glossary }),
   };
 };
 
@@ -207,7 +232,7 @@ export const compileBundle = async (
       card.sections.map((section) => section.markdown),
     ),
     ...model.topics.flatMap((topic) =>
-      [topic.index, topic.summary, topic.materials].flatMap(
+      [topic.index, topic.summary, topic.materials, topic.glossary].flatMap(
         (doc) => doc?.sections.map((s) => s.markdown) ?? [],
       ),
     ),

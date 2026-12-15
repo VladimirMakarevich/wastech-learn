@@ -47,6 +47,13 @@ const EXAMPLE = lines(
   "  P[Producer] -->|request n| C[Consumer]",
   "```",
   "",
+  "## Glossary",
+  "",
+  "| Term | Kind | Definition |",
+  "| --- | --- | --- |",
+  "| Demand | term | How many items the consumer can still take |",
+  "| Reactive | buzzword | Streams, usually |",
+  "",
   "## Cards",
   "",
   "### why · understand · backpressure-purpose",
@@ -90,6 +97,14 @@ describe("learning package v1", () => {
     ]);
     expect(parsed?.diagrams).toEqual([
       "flowchart LR\n  P[Producer] -->|request n| C[Consumer]",
+    ]);
+    expect(parsed?.terms).toEqual([
+      {
+        term: "Demand",
+        kind: "term",
+        definition: "How many items the consumer can still take",
+      },
+      { term: "Reactive", kind: "buzzword", definition: "Streams, usually" },
     ]);
     expect(parsed?.cards).toEqual([
       {
@@ -203,5 +218,16 @@ describe("learning package v1", () => {
       ["package-summary-section", "warning", { section: "Fun facts" }],
       ["package-material", "error", { field: "Kind" }],
     ]);
+  });
+
+  it("reports a glossary row it cannot read with the field and keeps the other terms", () => {
+    const { package: parsed, findings } = parseLearningPackage(
+      FILE,
+      EXAMPLE.replace("| Reactive | buzzword |", "| Reactive | hype |"),
+    );
+    expect(parsed?.terms.map((term) => term.term)).toEqual(["Demand"]);
+    expect(findings.map((finding) => [finding.ruleId, finding.params])).toEqual(
+      [["package-term", { field: "Kind" }]],
+    );
   });
 });

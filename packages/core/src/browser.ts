@@ -53,6 +53,7 @@ export type {
   CardEntry,
   ContentBundle,
   DomainMeta,
+  GlossaryTermMeta,
   GoalExerciseMeta,
   GoalMeta,
   GoalModuleMeta,
@@ -86,8 +87,9 @@ export {
   INDEX_SECTIONS,
   SUMMARY_SECTIONS,
   LANGUAGE_SUMMARY_SECTIONS,
+  TERM_KINDS,
 } from "./template.js";
-export type { SummarySectionName } from "./template.js";
+export type { SummarySectionName, TermKind } from "./template.js";
 
 export { foldDiacritics, loadSearchIndex } from "./search/load.js";
 export type {
@@ -123,6 +125,7 @@ export {
   kebabParamSchema,
   parseAppBody,
   parseContentWriteAnswer,
+  termRememberBodySchema,
   topicStatusBodySchema,
 } from "./schema/app.js";
 export type {

@@ -31,6 +31,16 @@ export const en = {
     "{goal} is already in focus: keep focus: true in one active goal",
   "finding.goal-focus-inactive":
     "focus works only in an active goal, and this one is {status}: remove it or make the goal active",
+  "finding.term-row-invalid":
+    "The row is not a term: the {cell} cell is empty or unknown",
+  "finding.term-duplicate": "The term is already on line {line}: keep one row",
+  "finding.term-card-unknown":
+    "Card {id} is not a card of this topic: fix the link or clear the Card cell",
+  "finding.term-definition-long": {
+    count: "count",
+    one: "Definition has {count} word, limit {limit}",
+    other: "Definition has {count} words, limit {limit}",
+  },
   "finding.question-words": {
     count: "count",
     one: "Question has {count} word, limit {limit} for {type}",
@@ -99,6 +109,8 @@ export const en = {
     "Candidate card {card} has a missing or invalid {field}: fix it in the package",
   "finding.package-material":
     "A materials row has a missing or invalid {field}: fix the table row",
+  "finding.package-term":
+    "A glossary row has a missing or invalid {field}: fix the table row",
   "finding.package-summary-section":
     "Summary section {section} is not in the template: rename it or drop it",
   "count.files": {
@@ -150,6 +162,9 @@ export const en = {
   "error.module-not-found": "Module {subject} is not in this goal",
   "error.goal-inactive":
     "Goal {subject} is not active, so it cannot be in focus; the focus stays where it was",
+  "error.term-not-found": "Term {subject} is not in the topic's glossary",
+  "error.term-has-card":
+    "Term {subject} already has a card; nothing was written",
   "error.exercise-changed":
     "The exercises of module {subject} changed in the file; nothing was written",
   "error.input-invalid": "Input field {field} is invalid",
@@ -198,6 +213,10 @@ export const en = {
     "Take the module's id from goal_status or from its file name, the part after NN-",
   "hint.goal-inactive":
     "Set the goal's status to active first, then put it in focus",
+  "hint.term-not-found":
+    "Add the term with save_terms first, or take its spelling from the glossary",
+  "hint.term-has-card":
+    "The card is linked in the term's Card cell; edit it with update_card",
   "hint.exercise-changed":
     "Call goal_status again and use the exercise's current index and text",
   "hint.input-invalid": "Fix that field and call the tool again",

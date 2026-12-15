@@ -27,3 +27,11 @@ cp -r ../wastech-learn-content/content ../wastech-learn-content/learn.config.jso
 - **Почему отдельно от golden:** golden - байтовая копия контент-репозитория, а цель в фокусе в нём изменила бы порядок новых карточек во всех тестах.
 - **Как используется:** тестовый помощник `goalsCopy` кладёт `goals/` во временную копию golden и заменяет её `wastech-mdlint.config.json` каноническим пресетом `packages/core/preset/content.mdlint.jsonc`. Ни golden, ни эта папка тестами не меняются. Это проверяет и сам прогон: `scripts/fixtures-guard.mjs` - общий global setup Vitest и Playwright - сравнивает хеши файлов `fixtures/` до и после (кроме мусора редакторов: `.DS_Store`, `*.swp`) и роняет `npm test` или `npm run test:e2e` со списком изменённых путей, если тест записал в оригиналы.
 - **Правка:** фикстура пишется здесь, руками; изменение, которое ломает критерий приёмки спеки, правится вместе с ним.
+
+## `glossary/` - тестовые глоссарии тем
+
+Оверлей поверх копии golden: `content/architecture/backpressure/glossary.md` (en, четыре термина, один со ссылкой на карточку `0d1gjcys`, один buzzword) и `content/dotnet/async-await/glossary.md` (ru, три термина). Формат - [глоссарий темы](../docs/content/topic-glossary.md).
+
+- **Почему отдельно от golden:** golden - байтовая копия контент-репозитория, а глоссариев в нём пока нет.
+- **Как используется:** тестовый помощник `glossaryCopy` кладёт оверлей поверх временной копии golden; e2e кладёт его в свою копию в `global-setup.ts`. Тесты в оригиналы не пишут, это проверяет тот же `scripts/fixtures-guard.mjs`.
+- **Правка:** руками здесь; `check` на копии с оверлеем должен оставаться без находок.

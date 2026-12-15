@@ -16,6 +16,8 @@ describe("MCP tool input schemas", () => {
         "update_card",
         "save_summary",
         "save_materials",
+        "save_terms",
+        "remember_term",
         "save_diagram",
         "save_goal",
         "mark_exercise",

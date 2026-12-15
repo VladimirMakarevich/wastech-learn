@@ -3,14 +3,18 @@ import type { Card } from "../../model.js";
 import { findSection } from "../../parse/sections.js";
 import { linkUrls } from "../markdown-metrics.js";
 
-const SUMMARY_ANCHOR = /^\.\.\/summary\.md#.+/;
+// A card made from a glossary term is looked up in the glossary, which is the topic's reference for terms.
+const LOOKUP_ANCHOR = /^\.\.\/(?:summary|glossary)\.md#.+/;
 
-/** A card is a recall cue for a part of the summary; without the link the learner has nowhere to look it up. */
+/**
+ * A card is a recall cue for a part of the summary or for a glossary term; without the link the learner
+ * has nowhere to look it up.
+ */
 export const checkSummaryLink = (card: Card): readonly Finding[] => {
   const sources = findSection(card.sections, "Sources");
   if (
     sources !== undefined &&
-    linkUrls(sources.markdown).some((url) => SUMMARY_ANCHOR.test(url))
+    linkUrls(sources.markdown).some((url) => LOOKUP_ANCHOR.test(url))
   ) {
     return [];
   }

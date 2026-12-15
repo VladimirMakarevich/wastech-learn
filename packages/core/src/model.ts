@@ -4,6 +4,7 @@ import type { ContentLang } from "./schema/common.js";
 import type {
   CardFrontMatter,
   GoalIndexFrontMatter,
+  GlossaryFrontMatter,
   GoalModuleFrontMatter,
   MaterialsFrontMatter,
   SummaryFrontMatter,
@@ -27,6 +28,8 @@ export interface Topic {
   readonly index: TopicDoc<TopicIndexFrontMatter>;
   readonly summary: TopicDoc<SummaryFrontMatter> | undefined;
   readonly materials: TopicDoc<MaterialsFrontMatter> | undefined;
+  /** Optional: most topics have no glossary, and its absence is not a finding. */
+  readonly glossary: TopicDoc<GlossaryFrontMatter> | undefined;
 }
 
 export interface Card {

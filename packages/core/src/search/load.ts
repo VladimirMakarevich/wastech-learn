@@ -4,12 +4,12 @@ import { LearnError } from "../errors.js";
 // The half of search a browser needs: the shapes, the options and loading a serialized index. Building one
 // parses Markdown and lives next door, so the app never bundles the parser.
 
-export type SearchHitKind = "topic" | "card";
+export type SearchHitKind = "topic" | "card" | "term";
 
 /** One search result: enough to recognise and open the thing, never its full text. */
 export interface SearchHit {
   readonly kind: SearchHitKind;
-  /** The card id, or the topic path `<domain>/<topic>`. */
+  /** The card id, the topic path `<domain>/<topic>`, or the term as its glossary spells it. */
   readonly id: string;
   readonly title: string;
   /** Repository-relative file. */
@@ -18,12 +18,14 @@ export interface SearchHit {
   readonly domain: string;
   readonly type: string | undefined;
   readonly status: string;
-  /** The card's question or the topic's key idea, cut short: what a duplicate check compares by eye. */
+  /** The card's question, the topic's key idea or the term's definition, cut short: what a duplicate check compares by eye. */
   readonly snippet: string;
   readonly score: number;
 }
 
 export interface SearchFilters {
+  /** Only hits of these kinds; without it topics, cards and terms all come back. */
+  readonly kinds?: readonly SearchHitKind[] | undefined;
   readonly domain?: string | undefined;
   /** A card type; topics have none, so a type filter returns cards only. */
   readonly type?: string | undefined;
@@ -73,7 +75,7 @@ export const foldDiacritics = (text: string): string =>
     .replace(/[łŁ]/g, (char) => (char === "ł" ? "l" : "L"))
     .toLowerCase();
 
-/** A search index over the topics and cards of one content model. */
+/** A search index over the topics, cards and glossary terms of one content model. */
 export interface ContentSearchIndex {
   readonly search: (
     query: string,
@@ -89,7 +91,7 @@ export interface ContentSearchIndex {
 const DEFAULT_LIMIT = 8;
 
 const isKind = (value: unknown): value is SearchHitKind =>
-  value === "topic" || value === "card";
+  value === "topic" || value === "card" || value === "term";
 
 const text = (value: unknown): string =>
   typeof value === "string" ? value : "";
@@ -123,6 +125,8 @@ export const INDEX_OPTIONS: Options<IndexedDoc> = {
 export const wrap = (index: MiniSearch<IndexedDoc>): ContentSearchIndex => ({
   search: (query, filters = {}) => {
     const matches = (result: SearchResult): boolean =>
+      (filters.kinds === undefined ||
+        filters.kinds.some((kind) => kind === result.kind)) &&
       (filters.domain === undefined || result.domain === filters.domain) &&
       (filters.type === undefined || result.type === filters.type) &&
       (filters.status === undefined || result.status === filters.status);

@@ -23,6 +23,7 @@ import {
   MATERIAL_KINDS,
   MATERIAL_STATUSES,
   SUMMARY_SECTION_NAMES,
+  TERM_KINDS,
 } from "../../template.js";
 import { parseMarkdown } from "../../parse/markdown.js";
 import { mutationShape, repoPathSchema, requireRequestId } from "./common.js";
@@ -189,6 +190,35 @@ export const saveMaterialsInputSchema = z
   .superRefine(requireRequestId);
 export type SaveMaterialsInput = z.infer<typeof saveMaterialsInputSchema>;
 
+// A term is a table cell and a list label: one short line, never a paragraph.
+const termSchema = z.string().trim().min(1).max(80);
+
+export const termItemSchema = z.strictObject({
+  term: termSchema,
+  kind: z.enum(TERM_KINDS).default("term"),
+  definition: markdownSchema.max(400),
+});
+export type TermItem = z.infer<typeof termItemSchema>;
+
+export const saveTermsInputSchema = z
+  .strictObject({
+    topic: topicPathSchema,
+    terms: z.array(termItemSchema).min(1).max(40),
+    ...mutationShape,
+  })
+  .superRefine(requireRequestId);
+export type SaveTermsInput = z.infer<typeof saveTermsInputSchema>;
+
+export const rememberTermInputSchema = z
+  .strictObject({
+    topic: topicPathSchema,
+    term: termSchema,
+    origin: z.enum(ORIGINS).default("claude-code"),
+    ...mutationShape,
+  })
+  .superRefine(requireRequestId);
+export type RememberTermInput = z.infer<typeof rememberTermInputSchema>;
+
 export const saveDiagramInputSchema = z
   .strictObject({
     topic: topicPathSchema,
@@ -333,6 +363,7 @@ export type ValidateInput = z.infer<typeof validateInputSchema>;
 
 export const searchInputSchema = z.strictObject({
   query: z.string().trim().min(1).max(300),
+  kind: z.enum(["topic", "card", "term"]).optional(),
   domain: kebabSchema.optional(),
   type: z.enum(CARD_TYPES).optional(),
   status: z.enum(["draft", "active", "retired", "archived"]).optional(),

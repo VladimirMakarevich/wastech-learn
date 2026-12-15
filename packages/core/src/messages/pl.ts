@@ -28,6 +28,19 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     "W centrum uwagi jest już {goal}: zostaw focus: true w jednym aktywnym celu",
   "finding.goal-focus-inactive":
     "focus działa tylko w aktywnym celu, a ten ma status {status}: usuń go lub ustaw cel jako aktywny",
+  "finding.term-row-invalid":
+    "Wiersz nie jest terminem: komórka {cell} jest pusta lub nieznana",
+  "finding.term-duplicate":
+    "Ten termin jest już w wierszu {line}: zostaw jeden wiersz",
+  "finding.term-card-unknown":
+    "{id} nie jest fiszką tego tematu: popraw link albo wyczyść komórkę Card",
+  "finding.term-definition-long": {
+    count: "count",
+    one: "Definicja ma {count} słowo, limit {limit}",
+    few: "Definicja ma {count} słowa, limit {limit}",
+    many: "Definicja ma {count} słów, limit {limit}",
+    other: "Definicja ma {count} słowa, limit {limit}",
+  },
   "finding.question-words": {
     count: "count",
     one: "Pytanie ma {count} słowo, limit dla {type} to {limit}",
@@ -114,6 +127,8 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     "Kandydat {card} nie ma pola {field} albo jest ono niepoprawne: popraw je w pakiecie",
   "finding.package-material":
     "Wiersz materiałów nie ma pola {field} albo jest ono niepoprawne: popraw wiersz tabeli",
+  "finding.package-term":
+    "Wiersz słowniczka nie ma pola {field} albo jest ono niepoprawne: popraw wiersz tabeli",
   "finding.package-summary-section":
     "Sekcji summary {section} nie ma w szablonie: zmień jej nazwę albo ją usuń",
   "count.files": {
@@ -175,6 +190,8 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
   "error.module-not-found": "Modułu {subject} nie ma w tym celu",
   "error.goal-inactive":
     "Cel {subject} nie jest aktywny, więc nie może być w fokusie; fokus został tam, gdzie był",
+  "error.term-not-found": "Terminu {subject} nie ma w słowniczku tematu",
+  "error.term-has-card": "Termin {subject} ma już fiszkę; nic nie zapisano",
   "error.exercise-changed":
     "Zadania modułu {subject} zmieniły się w pliku; nic nie zapisano",
   "error.input-invalid": "Pole wejścia {field} jest niepoprawne",
@@ -222,6 +239,10 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
   "hint.module-not-found":
     "Weź id modułu z goal_status albo z nazwy jego pliku - część po NN-",
   "hint.goal-inactive": "Najpierw ustaw celowi status active, potem fokus",
+  "hint.term-not-found":
+    "Najpierw dodaj termin przez save_terms albo weź jego pisownię ze słowniczka",
+  "hint.term-has-card":
+    "Fiszka jest w komórce Card terminu; popraw ją przez update_card",
   "hint.exercise-changed":
     "Wywołaj ponownie goal_status i użyj aktualnej pozycji i tekstu zadania",
   "hint.input-invalid": "Popraw to pole i wywołaj narzędzie ponownie",

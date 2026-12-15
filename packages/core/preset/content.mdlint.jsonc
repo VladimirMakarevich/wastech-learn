@@ -108,6 +108,13 @@
     {
       "rule": "FM-001",
       "options": {
+        "files": ["content/*/*/glossary.md"],
+        "required": ["updated"],
+      },
+    },
+    {
+      "rule": "FM-001",
+      "options": {
         "files": ["goals/*/index.md"],
         "required": ["title", "lang", "status", "created", "origin", "phases"],
         "allowed": {
@@ -222,6 +229,13 @@
     {
       "rule": "SEC-001",
       "options": {
+        "files": ["content/*/*/glossary.md"],
+        "sections": ["Terms"],
+      },
+    },
+    {
+      "rule": "SEC-001",
+      "options": {
         "files": ["goals/*/index.md"],
         "sections": ["Why", "Ready when", "Modules"],
       },
@@ -260,6 +274,11 @@
             "pattern": "content/*/*/materials.md",
             "lines": { "warn": 120, "error": 200 },
             "bytes": { "warn": 10240, "error": 16384 },
+          },
+          {
+            "pattern": "content/*/*/glossary.md",
+            "lines": { "warn": 120, "error": 200 },
+            "bytes": { "warn": 12288, "error": 18432 },
           },
           {
             "pattern": "goals/*/index.md",

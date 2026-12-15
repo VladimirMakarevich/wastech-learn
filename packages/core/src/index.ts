@@ -42,6 +42,7 @@ export {
   goalModuleFrontMatterSchema,
   goalPhaseSchema,
   goalTopicEntrySchema,
+  glossaryFrontMatterSchema,
   materialsFrontMatterSchema,
   summaryFrontMatterSchema,
   topicIndexFrontMatterSchema,
@@ -56,6 +57,7 @@ export type {
   GoalPhase,
   GoalStatus,
   GoalTopicEntry,
+  GlossaryFrontMatter,
   MaterialsFrontMatter,
   SummaryFrontMatter,
   TopicIndexFrontMatter,
@@ -127,6 +129,7 @@ export type {
   ContentBundle,
   DomainMeta,
   GoalExerciseMeta,
+  GlossaryTermMeta,
   GoalMeta,
   GoalModuleMeta,
   GoalPhaseMeta,
@@ -182,6 +185,8 @@ export { TOPIC_PATH_PATTERN, topicPathSchema } from "./schema/common.js";
 
 export {
   CARD_SECTIONS,
+  GLOSSARY_SECTION,
+  GLOSSARY_TITLE_SUFFIX,
   INDEX_SECTIONS,
   LANGUAGE_SUMMARY_SECTIONS,
   MATERIALS_TITLE_SUFFIX,
@@ -189,9 +194,11 @@ export {
   MATERIAL_STATUSES,
   OPEN_QUESTIONS_SECTION,
   SUMMARY_SECTIONS,
+  TERM_KINDS,
   isLanguageDomain,
   summaryTemplateFor,
 } from "./template.js";
+export type { TermKind } from "./template.js";
 export type {
   MaterialKind,
   MaterialStatus,
@@ -230,13 +237,16 @@ export type {
   MarkExerciseInput,
   MaterialItem,
   PretestItem,
+  RememberTermInput,
   SaveDiagramInput,
   SaveGoalInput,
   SaveGoalModule,
   SaveMaterialsInput,
   SaveSummaryInput,
+  SaveTermsInput,
   SearchInput,
   SummarySections,
+  TermItem,
   UpdateCardInput,
   ValidateInput,
 } from "./schema/mcp/content.js";
@@ -316,6 +326,23 @@ export {
 } from "./serialize/materials.js";
 export type { MaterialsInput } from "./serialize/materials.js";
 export {
+  glossaryDocument,
+  readGlossaryRows,
+  termKey,
+  withTermCard,
+  withTermCardMoved,
+  withTerms,
+} from "./serialize/glossary.js";
+export type {
+  GlossaryInput,
+  GlossaryRows,
+  GlossaryTerm,
+  InvalidTermReason,
+  InvalidTermRow,
+  MergedGlossary,
+  TermInput,
+} from "./serialize/glossary.js";
+export {
   LINK_PATTERN,
   linkParts,
   markdownLink,
@@ -367,6 +394,7 @@ export {
   kebabParamSchema,
   parseAppBody,
   parseContentWriteAnswer,
+  termRememberBodySchema,
   toFindings,
   topicStatusBodySchema,
 } from "./schema/app.js";

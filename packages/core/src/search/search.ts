@@ -1,6 +1,8 @@
 import MiniSearch from "minisearch";
 import type { ContentModel } from "../model.js";
 import { findSection } from "../parse/sections.js";
+import { readGlossaryRows } from "../serialize/glossary.js";
+import { GLOSSARY_SECTION } from "../template.js";
 import { oneLine } from "../serialize/inline.js";
 import {
   INDEX_OPTIONS,
@@ -78,12 +80,35 @@ const documentsOf = (model: ContentModel): readonly IndexedDoc[] => {
       snippet: snippetOf(card.question.markdown),
     };
   });
-  return [...topics, ...cards];
+  const terms = model.topics.flatMap((topic): IndexedDoc[] => {
+    const glossary = topic.glossary;
+    if (glossary === undefined) return [];
+    const section = findSection(glossary.sections, GLOSSARY_SECTION);
+    return readGlossaryRows(section?.markdown ?? "").terms.map((term) => ({
+      // Keyed by row: a term listed twice is a `check` error and must not take search down.
+      key: `term:${glossary.file}#${String(term.line)}`,
+      kind: "term",
+      ref: term.term,
+      title: term.term,
+      question: "",
+      answer: "",
+      body: term.definition,
+      tags: "",
+      folded: foldDiacritics(`${term.term}\n${term.definition}`),
+      file: glossary.file,
+      topic: topic.path,
+      domain: topic.domain,
+      type: undefined,
+      status: topic.index.frontMatter.status,
+      snippet: snippetOf(term.definition),
+    }));
+  });
+  return [...topics, ...cards, ...terms];
 };
 
 /**
- * Builds the lexical index of topics (title, key idea, summary) and cards (title, question, answer,
- * tags). Pure over the model, so the MCP server's duplicate check and the app's search box rank the same
+ * Builds the lexical index of topics (title, key idea, summary), cards (title, question, answer, tags)
+ * and glossary terms (term, definition). Pure over the model, so the MCP server's duplicate check and the app's search box rank the same
  * content the same way. A query is matched as typed and with diacritics folded; prefixes match so a word
  * typed half-way already finds its card.
  */

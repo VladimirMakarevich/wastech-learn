@@ -27,6 +27,19 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     "В фокусе уже {goal}: оставь focus: true у одной активной цели",
   "finding.goal-focus-inactive":
     "focus действует только у активной цели, а у этой статус {status}: убери его или сделай цель активной",
+  "finding.term-row-invalid":
+    "Строка не читается как термин: ячейка {cell} пустая или неизвестная",
+  "finding.term-duplicate":
+    "Этот термин уже есть в строке {line}: оставь одну строку",
+  "finding.term-card-unknown":
+    "{id} - не карточка этой темы: исправь ссылку или очисти ячейку Card",
+  "finding.term-definition-long": {
+    count: "count",
+    one: "В определении {count} слово, лимит {limit}",
+    few: "В определении {count} слова, лимит {limit}",
+    many: "В определении {count} слов, лимит {limit}",
+    other: "В определении {count} слова, лимит {limit}",
+  },
   "finding.question-words": {
     count: "count",
     one: "Вопрос {count} слово, для {type} не больше {limit}",
@@ -113,6 +126,8 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     "У кандидата {card} нет поля {field} или оно неверно: исправь его в пакете",
   "finding.package-material":
     "В строке материалов нет поля {field} или оно неверно: исправь строку таблицы",
+  "finding.package-term":
+    "В строке глоссария нет поля {field} или оно неверно: исправь строку таблицы",
   "finding.package-summary-section":
     "Секции summary {section} нет в шаблоне: переименуй её или убери",
   "count.files": {
@@ -175,6 +190,9 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
   "error.module-not-found": "Модуля {subject} нет в этой цели",
   "error.goal-inactive":
     "Цель {subject} не активна, поэтому не может быть в фокусе; фокус остался прежним",
+  "error.term-not-found": "Термина {subject} нет в глоссарии темы",
+  "error.term-has-card":
+    "У термина {subject} уже есть карточка; ничего не записано",
   "error.exercise-changed":
     "Задания модуля {subject} изменились в файле; ничего не записано",
   "error.input-invalid": "Поле входа {field} неверно",
@@ -222,6 +240,10 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
   "hint.module-not-found":
     "Возьми id модуля из goal_status или из имени его файла - часть после NN-",
   "hint.goal-inactive": "Сначала поставь цели статус active, потом - фокус",
+  "hint.term-not-found":
+    "Сначала добавь термин через save_terms или возьми его написание из глоссария",
+  "hint.term-has-card":
+    "Карточка указана в ячейке Card термина; правь её через update_card",
   "hint.exercise-changed":
     "Вызови goal_status заново и возьми текущие позицию и текст задания",
   "hint.input-invalid": "Исправь это поле и вызови инструмент снова",

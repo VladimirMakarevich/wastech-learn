@@ -39,6 +39,8 @@ const describeLearnError = (
     case "module-not-found":
     case "exercise-changed":
     case "goal-inactive":
+    case "term-not-found":
+    case "term-has-card":
       return t(`error.${error.code}`, { subject: error.subject ?? "" });
   }
 };
