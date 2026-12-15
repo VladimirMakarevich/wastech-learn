@@ -44,3 +44,17 @@ export const goalsCopy = async (): Promise<string> => {
   await cp(GOALS, join(dir, "goals"), { recursive: true });
   return dir;
 };
+
+const GLOSSARY = fileURLToPath(
+  new URL("../../../fixtures/glossary", import.meta.url),
+);
+
+/**
+ * A golden copy with the test glossaries laid over its topics. They have their own fixture for the same
+ * reason as the goals: golden is a byte copy of the content repository.
+ */
+export const glossaryCopy = async (): Promise<string> => {
+  const dir = await goldenCopy();
+  await cp(GLOSSARY, dir, { recursive: true });
+  return dir;
+};

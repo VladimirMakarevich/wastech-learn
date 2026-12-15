@@ -82,6 +82,12 @@ export { renderDiagram, saveDiagram } from "./write/diagram.js";
 export type { RenderedDiagram, SavedDiagram } from "./write/diagram.js";
 export { saveMaterials } from "./write/materials.js";
 export type { SavedMaterials } from "./write/materials.js";
+export { rememberTerm, saveTerms } from "./write/glossary.js";
+export type {
+  RememberedTerm,
+  SavedTerms,
+  TermElsewhere,
+} from "./write/glossary.js";
 export { saveSummary } from "./write/summary.js";
 export type { SavedFile } from "./write/summary.js";
 export { createTopic, setTopicStatus } from "./write/topic.js";

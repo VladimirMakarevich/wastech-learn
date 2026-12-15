@@ -111,7 +111,7 @@ const planNewCard = (
   );
   return {
     files: next.files,
-    incidental: [next.indexPath],
+    incidental: next.incidental,
     card: { id: next.id, retired: card.id },
   };
 };
@@ -203,7 +203,11 @@ export const saveSource = async (
     } else {
       plan = planCardEdit(snapshot, path, text);
     }
-  } else if (kind === "summary" || kind === "materials") {
+  } else if (
+    kind === "summary" ||
+    kind === "materials" ||
+    kind === "glossary"
+  ) {
     const today = calendarDate(
       workspace.options.now(),
       snapshot.config.timezone,

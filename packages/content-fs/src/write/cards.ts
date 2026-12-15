@@ -8,12 +8,13 @@ import {
   withCardLinks,
   writeDocument,
   type AddCardsInput,
+  type CardFields,
   type UpdateCardInput,
 } from "@wastech-learn/core";
-import { calendarDate, type Workspace } from "../workspace.js";
+import { calendarDate, type Snapshot, type Workspace } from "../workspace.js";
 import { applyWrite, type WriteOutcomeOf } from "./apply.js";
 import { planSuccessor, takenCardIds } from "./successor.js";
-import { requireTopic } from "./topic-paths.js";
+import { requireTopic, type TopicFiles } from "./topic-paths.js";
 
 export interface AddedCards {
   readonly ids: readonly string[];
@@ -31,25 +32,13 @@ export const addCards = async (
 ): Promise<WriteOutcomeOf<AddedCards>> => {
   const snapshot = await workspace.snapshot();
   const topic = requireTopic(snapshot, input.topic);
-  const created = calendarDate(
-    workspace.options.now(),
-    snapshot.config.timezone,
+  const { files, cards } = planNewCards(
+    workspace,
+    snapshot,
+    topic,
+    input.cards,
+    input.origin,
   );
-  const taken = takenCardIds(snapshot.files, snapshot.parsed.model);
-  const files = new Map<string, string>();
-  const cards = input.cards.map((fields) => {
-    const id = newUniqueCardId(workspace.options.random, taken);
-    taken.add(id);
-    const path = `${topic.dir}/cards/${id}.md`;
-    files.set(
-      path,
-      writeDocument(
-        cardDocument(fields, { id, origin: input.origin, created }),
-      ),
-    );
-    return { id, title: fields.title, path };
-  });
-  files.set(topic.indexPath, writeDocument(withCardLinks(topic.index, cards)));
   return applyWrite(
     workspace,
     {
@@ -63,6 +52,45 @@ export const addCards = async (
     },
     { dryRun: input.dryRun === true },
   );
+};
+
+export interface PlannedCards {
+  /** The new card files and the topic's index with a link to each. */
+  readonly files: Map<string, string>;
+  readonly cards: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly path: string;
+  }[];
+}
+
+/**
+ * New cards of a topic as files to write: each under a fresh random id no other card holds, and the
+ * topic's `## Cards` with a link to each. Shared by every write that creates cards, so they all assign
+ * ids and dates the same way.
+ */
+export const planNewCards = (
+  workspace: Workspace,
+  snapshot: Snapshot,
+  topic: TopicFiles,
+  fields: readonly CardFields[],
+  origin: AddCardsInput["origin"],
+): PlannedCards => {
+  const created = calendarDate(
+    workspace.options.now(),
+    snapshot.config.timezone,
+  );
+  const taken = takenCardIds(snapshot.files, snapshot.parsed.model);
+  const files = new Map<string, string>();
+  const cards = fields.map((card) => {
+    const id = newUniqueCardId(workspace.options.random, taken);
+    taken.add(id);
+    const path = `${topic.dir}/cards/${id}.md`;
+    files.set(path, writeDocument(cardDocument(card, { id, origin, created })));
+    return { id, title: card.title, path };
+  });
+  files.set(topic.indexPath, writeDocument(withCardLinks(topic.index, cards)));
+  return { files, cards };
 };
 
 export interface UpdatedCard {
@@ -117,7 +145,7 @@ export const updateCard = async (
       { dryRun },
     );
   }
-  const { id, path, files } = planSuccessor(
+  const { id, path, files, incidental } = planSuccessor(
     workspace,
     snapshot,
     {
@@ -136,7 +164,7 @@ export const updateCard = async (
     {
       basis: snapshot,
       files,
-      incidental: [topic.indexPath],
+      incidental,
       result: { id, retired: card.id, paths: [card.file, path] },
     },
     { dryRun },

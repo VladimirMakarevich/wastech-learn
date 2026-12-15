@@ -9,6 +9,7 @@ import {
   type NewCardMeta,
 } from "@wastech-learn/core";
 import { calendarDate, type Snapshot, type Workspace } from "../workspace.js";
+import { glossaryRelinked } from "./glossary-links.js";
 import { requireTopic, topicDir } from "./topic-paths.js";
 
 const CARD_FILE = /\/cards\/([^/]+)\.md$/;
@@ -47,9 +48,10 @@ export interface SuccessorText {
 export interface SuccessorPlan {
   readonly id: string;
   readonly path: string;
-  /** The retired card, the successor and the topic's index: one transaction, or none of them. */
+  /** The retired card, the successor, the topic's index and its glossary: one transaction, or none of them. */
   readonly files: ReadonlyMap<string, string>;
-  readonly indexPath: string;
+  /** The index, and the glossary when a term followed the card: changed only on the side. */
+  readonly incidental: readonly string[];
 }
 
 /**
@@ -88,5 +90,22 @@ export const planSuccessor = (
       writeDocument(withCardLinks(topic.index, [{ id, title: next.title }])),
     ],
   ]);
-  return { id, path, files, indexPath: topic.indexPath };
+  // The successor teaches what the term means now, so the term follows it.
+  const glossary = glossaryRelinked(
+    workspace,
+    snapshot,
+    topic.dir,
+    CARD_FILE.exec(retiring.file)?.[1] ?? "",
+    id,
+  );
+  if (glossary !== undefined) files.set(...glossary);
+  return {
+    id,
+    path,
+    files,
+    incidental: [
+      topic.indexPath,
+      ...(glossary === undefined ? [] : [glossary[0]]),
+    ],
+  };
 };

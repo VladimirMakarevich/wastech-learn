@@ -1,15 +1,21 @@
 import {
+  GLOSSARY_SECTION,
   LearnError,
   type AppCardStatus,
   readDocument,
+  readGlossaryRows,
+  sectionMarkdown,
+  termKey,
+  withTermCard,
   withRestoredCardLink,
   withoutCardLink,
   writeDocument,
 } from "@wastech-learn/core";
 import { runGit } from "../git/run.js";
-import type { Workspace } from "../workspace.js";
+import { calendarDate, type Workspace } from "../workspace.js";
 import { applyWrite, type WriteOutcomeOf } from "./apply.js";
 import { updateCard } from "./cards.js";
+import { glossaryRelinked } from "./glossary-links.js";
 import { requireTopic, topicDir } from "./topic-paths.js";
 
 export interface ChangedCard {
@@ -21,8 +27,8 @@ const missingCard = (id: string): LearnError =>
   new LearnError("card-not-found", `No card with id ${id}`, { subject: id });
 
 /**
- * Deletes a card: its file and its line in the topic's `## Cards`, in one validated transaction, so the
- * index never links to a file that is gone. The review log is not touched: events of a card that no
+ * Deletes a card: its file, its line in the topic's `## Cards` and the link from its glossary term, in one
+ * validated transaction, so neither the index nor the glossary links to a file that is gone. The review log is not touched: events of a card that no
  * longer exists are skipped by replay, and the deletion can be undone until it is committed.
  */
 export const deleteCard = async (
@@ -39,16 +45,40 @@ export const deleteCard = async (
     [card.file, null],
     [topic.indexPath, writeDocument(withoutCardLink(topic.index, id))],
   ]);
+  const glossary = glossaryRelinked(
+    workspace,
+    snapshot,
+    topic.dir,
+    id,
+    undefined,
+  );
+  if (glossary !== undefined) files.set(...glossary);
   return applyWrite(
     workspace,
     {
       basis: snapshot,
       files,
-      incidental: [topic.indexPath],
+      incidental: [
+        topic.indexPath,
+        ...(glossary === undefined ? [] : [glossary[0]]),
+      ],
       result: { id, paths: [card.file, topic.indexPath] },
     },
     { dryRun: false },
   );
+};
+
+/** A glossary's document and its terms, or `undefined` for a missing or unreadable file. */
+const glossaryOf = (text: string | undefined) => {
+  const document = text === undefined ? undefined : readDocument(text);
+  return document === undefined
+    ? undefined
+    : {
+        document,
+        terms: readGlossaryRows(
+          sectionMarkdown(document, GLOSSARY_SECTION) ?? "",
+        ).terms,
+      };
 };
 
 const committedText = async (
@@ -134,12 +164,37 @@ export const restoreCard = async (
       ),
     ],
   ]);
+  // The term the last commit linked to the card gets its link back, if it is still there and unlinked.
+  const glossaryPath = `${topic.dir}/glossary.md`;
+  const committed = glossaryOf(
+    await committedText(workspace.root, glossaryPath),
+  );
+  const current = glossaryOf(snapshot.files.get(glossaryPath));
+  const term = committed?.terms.find((row) => row.card === id);
+  const unlinked =
+    term !== undefined &&
+    current?.terms.some(
+      (row) =>
+        termKey(row.term) === termKey(term.term) && row.card === undefined,
+    ) === true;
+  const relinked = !unlinked
+    ? undefined
+    : withTermCard(
+        current.document,
+        term.term,
+        id,
+        calendarDate(workspace.options.now(), snapshot.config.timezone),
+      );
+  if (relinked !== undefined) files.set(glossaryPath, writeDocument(relinked));
   return applyWrite(
     workspace,
     {
       basis: snapshot,
       files,
-      incidental: [topic.indexPath],
+      incidental: [
+        topic.indexPath,
+        ...(relinked === undefined ? [] : [glossaryPath]),
+      ],
       result: { id, paths: [path, topic.indexPath] },
     },
     { dryRun: false },
