@@ -23,6 +23,8 @@ const REFUSALS: Readonly<Record<ContentWriteFailureCode, MessageKey>> = {
   "module-not-found": "write.module-not-found",
   "exercise-changed": "write.exercise-changed",
   "goal-inactive": "write.goal-inactive",
+  "term-not-found": "write.term-not-found",
+  "term-has-card": "write.term-has-card",
 };
 
 const isWriteFailure = (code: string): code is ContentWriteFailureCode =>
@@ -106,6 +108,11 @@ export class CardActions {
 
   setFocus(goal: string, focus: boolean): Promise<boolean> {
     return this.attempt(() => this.git.api.setFocus(goal, focus));
+  }
+
+  /** What a done write says belongs to the glossary screen, as for the goal screen. */
+  rememberTerm(topic: string, term: string): Promise<boolean> {
+    return this.attempt(() => this.git.api.rememberTerm(topic, term));
   }
 
   /**

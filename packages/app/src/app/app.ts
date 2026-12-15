@@ -46,13 +46,20 @@ interface NavItem {
   readonly icon: IconName;
   /** Six tabs do not fit a narrow tab bar: this item moves to a link beside language and theme. */
   readonly inHeaderWhenNarrow?: true;
+  /** Another screen reached from this tab's own switch, which keeps the tab lit: Cards and Terms. */
+  readonly alsoActive?: string;
 }
 
 const NAV: readonly NavItem[] = [
   { path: "/", label: "nav.home", icon: "home" },
   { path: "/review", label: "nav.review", icon: "review" },
   { path: "/goals", label: "nav.goals", icon: "goal" },
-  { path: "/browser", label: "nav.browser", icon: "cards" },
+  {
+    path: "/browser",
+    label: "nav.browser",
+    icon: "cards",
+    alsoActive: "/glossary",
+  },
   { path: "/stats", label: "nav.stats", icon: "stats" },
   {
     path: "/settings",
@@ -116,6 +123,14 @@ export class App {
     // Until the first navigation ends no screen is known: a deep link must not flash the home title.
     { initialValue: { title: undefined, url: "" } },
   );
+
+  /** The tab a screen reached from its switch keeps lit: the Terms screen belongs to the Cards tab. */
+  protected alsoActive(item: NavItem): boolean {
+    const also = item.alsoActive;
+    if (also === undefined) return false;
+    const path = this.navigation().url.split(/[?#]/)[0] ?? "";
+    return path === also;
+  }
   protected readonly title = computed(() => this.navigation().title);
 
   /** The running session in the toolbar, on the review screen only: mode, position and what is left. */

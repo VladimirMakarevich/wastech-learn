@@ -1,4 +1,16 @@
 <div class="screen" data-screen="browser">
+  <div
+    class="segmented view-switch"
+    role="group"
+    [attr.aria-label]="'browser.view' | t"
+  >
+    <a class="active" aria-current="page" routerLink="/browser"
+      >{{ "browser.view-cards" | t }}</a
+    >
+    <a routerLink="/glossary" data-browser-terms
+      >{{ "browser.view-terms" | t }}</a
+    >
+  </div>
   <div class="cards-tools">
     <label class="field-search">
       <wl-icon name="search" />

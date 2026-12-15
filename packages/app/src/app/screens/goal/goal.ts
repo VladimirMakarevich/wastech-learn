@@ -27,6 +27,8 @@ import { Keyboard } from "../../keys/keyboard";
 import { vscodeLink } from "../../shell/vscode";
 import { MemoryPoint } from "../../ui/memory-point";
 import { Toasts } from "../../ui/toast";
+import { goalScope } from "../../session/goal-scope";
+import { glossaryRows } from "../glossary/glossary-model";
 import {
   coverageText,
   exerciseBody,
@@ -111,6 +113,22 @@ export class Goal {
       ? null
       : { module: module.id };
   });
+
+  /** Whether the goal, or the module on the panel, has terms in its topics' glossaries to look through. */
+  protected readonly goalHasTerms = computed(() => this.hasTerms(undefined));
+  protected readonly moduleHasTerms = computed(() => {
+    const module = this.selected();
+    return module !== undefined && this.hasTerms(module.id);
+  });
+
+  private hasTerms(moduleId: string | undefined): boolean {
+    const bundle = this.data.bundle();
+    const scope = goalScope(bundle?.goals, this.slug(), moduleId);
+    return (
+      scope !== undefined &&
+      glossaryRows(bundle?.topics ?? [], scope.topics).length > 0
+    );
+  }
 
   protected readonly goalReviewable = computed(() => {
     const view = this.view();

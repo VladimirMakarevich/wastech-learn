@@ -9,6 +9,7 @@ import { GIT_ENV, makeRepository } from "./git.js";
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const GOLDEN = join(ROOT, "fixtures/golden");
 const GOALS = join(ROOT, "fixtures/goals");
+const GLOSSARY = join(ROOT, "fixtures/glossary");
 const CLI = join(ROOT, "packages/cli/bin/wastech-learn.mjs");
 
 const listening = (child: ChildProcess): Promise<string> =>
@@ -25,7 +26,7 @@ const listening = (child: ChildProcess): Promise<string> =>
   });
 
 /**
- * One fresh golden copy with the test goals and a generated log, served by the real CLI on a free port. The
+ * One fresh golden copy with the test goals, the test glossaries and a generated log, served by the real CLI on a free port. The
  * scenarios read the address, the copy and the fixture from the environment, which Playwright hands to
  * their workers. The goals sit in the copy from the start, so the goal screens have something to show and
  * the first commit already holds them.
@@ -36,6 +37,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   const content = join(base, "content");
   await cp(GOLDEN, content, { recursive: true });
   await cp(GOALS, join(content, "goals"), { recursive: true });
+  await cp(GLOSSARY, content, { recursive: true });
   await writeFile(join(content, "learn.local.json"), '{ "device": "e2e" }\n');
   const fixture = await writeLogFixture(content);
   const fixtureFile = join(base, "fixture.json");

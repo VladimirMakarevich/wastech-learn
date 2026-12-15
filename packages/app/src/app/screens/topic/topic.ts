@@ -47,6 +47,9 @@ const selfCheckQuestions = (html: string): number =>
  * contents in the interface language, the text in the topic's own, the self-check opened one question at a
  * time, and the topic's cards with their memory beside it.
  */
+// Enough to recall what the glossary covers without pushing the materials off the column.
+const GLOSSARY_PREVIEW = 6;
+
 @Component({
   selector: "wl-topic",
   imports: [RouterLink, TPipe, BundleHtml, MemoryPoint, SourceEditor, Icon],
@@ -151,8 +154,22 @@ export class Topic {
             },
           ]
         : []),
+      ...(meta.glossary === undefined
+        ? []
+        : [
+            {
+              path: `${dir}/glossary.md`,
+              label: "edit.tab.glossary" as const,
+            },
+          ]),
     ];
   });
+
+  /** The topic's terms; the side column shows the first few, the glossary screen all of them. */
+  protected readonly glossary = computed(() => this.meta()?.glossary ?? []);
+  protected readonly glossaryPreview = computed(() =>
+    this.glossary().slice(0, GLOSSARY_PREVIEW),
+  );
 
   /**
    * The file open in the editor and the section to start at, or `undefined` while the topic is read. The
@@ -344,6 +361,15 @@ export class Topic {
     }
     if (name === "Shift+e") {
       this.vscode()?.nativeElement.click();
+      return true;
+    }
+    if (name === "t" && this.glossary().length > 0) {
+      void this.router.navigate([
+        "/topic",
+        this.domain(),
+        this.topic(),
+        "glossary",
+      ]);
       return true;
     }
     if (name === "f" && this.flipCount() > 0) {

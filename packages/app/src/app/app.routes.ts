@@ -34,6 +34,12 @@ export const routes: Routes = [
     loadComponent: () => import("./screens/flip/flip").then((m) => m.Flip),
   },
   {
+    path: "topic/:domain/:topic/glossary",
+    data: { [TITLE_KEY]: "title.glossary" },
+    loadComponent: () =>
+      import("./screens/glossary/glossary").then((m) => m.Glossary),
+  },
+  {
     path: "goals",
     data: { [TITLE_KEY]: "title.goals" },
     loadComponent: () => import("./screens/goals/goals").then((m) => m.Goals),
@@ -47,6 +53,18 @@ export const routes: Routes = [
     path: "goal/:slug/flip",
     data: { [TITLE_KEY]: "title.flip" },
     loadComponent: () => import("./screens/flip/flip").then((m) => m.Flip),
+  },
+  {
+    path: "goal/:slug/glossary",
+    data: { [TITLE_KEY]: "title.glossary" },
+    loadComponent: () =>
+      import("./screens/glossary/glossary").then((m) => m.Glossary),
+  },
+  {
+    path: "glossary",
+    data: { [TITLE_KEY]: "title.glossary" },
+    loadComponent: () =>
+      import("./screens/glossary/glossary").then((m) => m.Glossary),
   },
   {
     path: "browser",

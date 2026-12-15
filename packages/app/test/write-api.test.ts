@@ -68,3 +68,29 @@ describe("goal writes", () => {
     ).toEqual({ kind: "refused", code: "exercise-changed" });
   });
 });
+
+describe("glossary writes", () => {
+  it("remember a term of a topic and hear a term with a card as a refusal", async () => {
+    const done = recording(200, { status: "written" });
+    expect(
+      await createWriteApi(done.fetcher).rememberTerm(
+        "architecture/backpressure",
+        "Demand",
+      ),
+    ).toEqual({ kind: "written" });
+    expect(done.sent).toEqual([
+      {
+        path: "/api/topics/architecture/backpressure/terms/remember",
+        method: "POST",
+        body: { term: "Demand" },
+      },
+    ]);
+    const has = recording(409, { code: "term-has-card" });
+    expect(
+      await createWriteApi(has.fetcher).rememberTerm(
+        "architecture/backpressure",
+        "Backpressure",
+      ),
+    ).toEqual({ kind: "refused", code: "term-has-card" });
+  });
+});

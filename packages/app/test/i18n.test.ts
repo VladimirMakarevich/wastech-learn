@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { en } from "../src/app/i18n/en";
 import { CATALOGS, translate, type Catalogs } from "../src/app/i18n/format";
 import { UI_LANGS, type Message } from "../src/app/i18n/message";
+import { GLOSSARY_CATALOGS } from "../src/app/screens/glossary/glossary-messages";
 import { GOAL_CATALOGS } from "../src/app/screens/goal/goal-messages";
 
 /** Every text of a message: the sentence, or each of its plural forms. */
@@ -31,6 +32,7 @@ const placeholders = (message: Message): string[] => {
 const SETS: readonly (readonly [string, Catalogs<string>])[] = [
   ["main", CATALOGS],
   ["goals", GOAL_CATALOGS],
+  ["glossary", GLOSSARY_CATALOGS],
 ];
 
 describe.each(SETS)("%s catalog parity", (_name, catalogs) => {
@@ -66,6 +68,16 @@ describe.each(SETS)("%s catalog parity", (_name, catalogs) => {
           ).toBe(true);
       }
     }
+  });
+});
+
+describe("glossary catalog", () => {
+  it("shares no key with the main catalog or the goal one", () => {
+    expect(
+      Object.keys(GLOSSARY_CATALOGS.en).filter(
+        (key) => key in en || key in GOAL_CATALOGS.en,
+      ),
+    ).toEqual([]);
   });
 });
 

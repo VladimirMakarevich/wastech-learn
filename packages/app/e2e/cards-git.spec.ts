@@ -211,7 +211,17 @@ test.describe("cards and topics from the app", () => {
       await git(contentRoot(), "add", "--all", "reviews");
       expect(await git(contentRoot(), "ls-files", "-s", "reviews")).toBe(logs);
     } finally {
-      await git(contentRoot(), "checkout", "--", card.file, card.index);
+      // Deleting the card also unlinked its glossary term; the copy's glossary goes back with the card.
+      const glossary = card.index.replace(/index\.md$/, "glossary.md");
+      const tracked = await git(contentRoot(), "ls-files", "--", glossary);
+      await git(
+        contentRoot(),
+        "checkout",
+        "--",
+        card.file,
+        card.index,
+        ...(tracked.trim() === "" ? [] : [glossary]),
+      );
     }
   });
 

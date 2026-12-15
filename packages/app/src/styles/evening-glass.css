@@ -2310,6 +2310,138 @@ table.list td.title {
   justify-content: space-between;
 }
 
+/* Cards and Terms are two screens of one tab: the switch is a pair of links drawn as a segmented control. */
+
+.view-switch {
+  align-self: flex-start;
+  margin-bottom: 12px;
+}
+
+.segmented.view-switch a {
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-decoration: none;
+  transition:
+    background 0.18s var(--ease-out),
+    color 0.18s var(--ease-out);
+}
+
+.segmented.view-switch a.active {
+  background: var(--seg-on);
+  color: var(--ink);
+  box-shadow: var(--shadow-raised);
+}
+
+.topic-glossary-links {
+  display: flex;
+  gap: 16px;
+  font-size: 13.5px;
+}
+
+/* Glossary: a topic's terms scanned as a list or flipped as cards before studying. The list reads as a
+   definition table: the term holds the left column, so the eye runs down the names and stops on one. */
+
+.glossary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.glossary-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.glossary-heading p {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+}
+
+.glossary-list {
+  margin: 0;
+  padding: 6px 22px;
+  list-style: none;
+}
+
+.glossary-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 15rem) 1fr auto;
+  gap: 6px 18px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.glossary-row:first-child {
+  border-top: 0;
+}
+
+.glossary-term {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.glossary-definition {
+  color: var(--body);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.glossary-definition p {
+  margin: 0;
+}
+
+.glossary-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.glossary-remembered {
+  background: var(--green-weak);
+  color: var(--green-ink);
+}
+
+.glossary-front {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+
+/* A definition on the front is a sentence, not a name: smaller than a question, still the focus. */
+.glossary-card .question {
+  font-size: 22px;
+}
+
+.glossary-card [data-glossary-reveal] {
+  align-self: flex-start;
+  margin-top: 18px;
+}
+
+@media (width <= 760px) {
+  .glossary-row {
+    grid-template-columns: 1fr;
+  }
+
+  .glossary-side {
+    justify-content: flex-start;
+  }
+}
+
 .toast {
   position: fixed;
   bottom: calc(24px + var(--tabbar-h) + env(safe-area-inset-bottom, 0px));

@@ -50,6 +50,8 @@ export interface WriteApi {
   ) => Promise<WriteAnswer>;
   /** Puts a goal in focus, taking it from the goal that had it, or takes it out of focus. */
   readonly setFocus: (goal: string, focus: boolean) => Promise<WriteAnswer>;
+  /** Turns a glossary term of a topic into a two-way card linked from the term. */
+  readonly rememberTerm: (topic: string, term: string) => Promise<WriteAnswer>;
   /** A topic or card file as text, with the version a save names; a file the app may not edit is a 404. */
   readonly source: (path: string) => Promise<SourceFile>;
   readonly saveSource: (body: SourceSaveBody) => Promise<SourceSaveAnswer>;
@@ -219,6 +221,14 @@ export const createWriteApi = (fetcher: Fetch): WriteApi => {
         `/api/topics/${encodeURIComponent(domain)}/${encodeURIComponent(name)}/status`,
         "POST",
         { status },
+      );
+    },
+    rememberTerm: (topic, term) => {
+      const [domain = "", name = ""] = topic.split("/");
+      return write(
+        `/api/topics/${encodeURIComponent(domain)}/${encodeURIComponent(name)}/terms/remember`,
+        "POST",
+        { term },
       );
     },
   };

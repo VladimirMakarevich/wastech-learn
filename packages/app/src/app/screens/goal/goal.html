@@ -68,6 +68,14 @@
         [attr.lang]="i18n.lang()"
         >{{ "goal.flip-goal" | tg }}</a
       >
+      } @if (goalHasTerms()) {
+      <a
+        class="btn sm"
+        data-goal-glossary
+        [routerLink]="['/goal', view.goal.slug, 'glossary']"
+        [attr.lang]="i18n.lang()"
+        >{{ "goal.glossary-goal" | tg }}</a
+      >
       } @if (focusAction(); as action) {
       <button
         class="btn sm"
@@ -185,6 +193,16 @@
           [routerLink]="['/goal', view.goal.slug, 'flip']"
           [queryParams]="scope"
           >{{ "goal.flip-module" | tg }} <kbd>f</kbd></a
+        >
+      </div>
+      } @if (moduleHasTerms()) {
+      <div class="row" [attr.lang]="i18n.lang()">
+        <a
+          class="btn"
+          data-module-glossary
+          [routerLink]="['/goal', view.goal.slug, 'glossary']"
+          [queryParams]="{ module: module.id }"
+          >{{ "goal.glossary-module" | tg }}</a
         >
       </div>
       } @if (module.outcomeHtml !== "") {

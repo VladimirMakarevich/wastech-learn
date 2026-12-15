@@ -41,6 +41,14 @@
         [title]="'topic.flip-hint' | t"
         >{{ "topic.flip" | t }} <kbd>f</kbd></a
       >
+      } @if (glossary().length > 0) {
+      <a
+        class="btn"
+        data-topic-glossary
+        aria-keyshortcuts="t"
+        [routerLink]="['glossary']"
+        >{{ "topic.glossary" | t }} <kbd>t</kbd></a
+      >
       }
       <button
         #editButton
@@ -176,7 +184,35 @@
           }
         </div>
       </section>
-      @if (topic.materialsHtml !== "") {
+      @if (glossary().length > 0) {
+      <section data-topic-glossary-terms>
+        <h3 class="group-h">
+          {{ "topic.glossary" | t }}<span class="tnum"
+            >{{ glossary().length }}</span
+          >
+        </h3>
+        <div class="group-body">
+          @for (term of glossaryPreview(); track $index) {
+          <a
+            class="g-row g-action card-row"
+            [routerLink]="['glossary']"
+            [attr.lang]="topic.lang"
+          >
+            <span class="cr-main">
+              <span>{{ term.term }}</span>
+              <small>{{ term.definitionText }}</small>
+            </span>
+          </a>
+          }
+          <div class="g-row topic-glossary-links">
+            <a [routerLink]="['glossary']">{{ "topic.glossary-all" | t }}</a>
+            <a [routerLink]="['glossary']" [queryParams]="{ view: 'cards' }"
+              >{{ "topic.glossary-flip" | t }}</a
+            >
+          </div>
+        </div>
+      </section>
+      } @if (topic.materialsHtml !== "") {
       <section>
         <h3 class="group-h">
           {{ "topic.materials" | t }}

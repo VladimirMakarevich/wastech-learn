@@ -1,0 +1,299 @@
+<div class="screen glossary" data-screen="glossary">
+  @if (heading(); as head) { @if (head.back === null) {
+  <div
+    class="segmented view-switch"
+    role="group"
+    [attr.aria-label]="i18n.t('browser.view')"
+  >
+    <a routerLink="/browser">{{ i18n.t("browser.view-cards") }}</a>
+    <a class="active" aria-current="page" routerLink="/glossary"
+      >{{ i18n.t("browser.view-terms") }}</a
+    >
+  </div>
+  }
+  <header class="flip-head">
+    @if (head.back !== null) {
+    <a
+      class="btn"
+      data-glossary-back
+      [routerLink]="head.back"
+      [queryParams]="head.backQuery"
+      aria-keyshortcuts="Escape o"
+    >
+      {{ head.backLabel }} <kbd>Esc</kbd>
+    </a>
+    }
+    <div class="glossary-heading">
+      <h2 class="flip-title" [attr.lang]="head.lang">{{ head.title }}</h2>
+      @if (rows().length > 0) {
+      <p class="muted tnum" data-glossary-count>{{ countLine() }}</p>
+      }
+    </div>
+    @if (rows().length > 0) {
+    <wl-segmented
+      [segments]="views()"
+      [label]="tg('glossary.view')"
+      [value]="mode()"
+      (valueChange)="setMode($event)"
+    />
+    }
+  </header>
+
+  @if (rows().length === 0) {
+  <section class="end">
+    <p class="today-sub" data-glossary-empty>{{ head.emptyText }}</p>
+  </section>
+  } @else {
+  <div class="cards-tools">
+    <label class="field-search">
+      <input
+        type="search"
+        autocomplete="off"
+        data-glossary-search
+        [placeholder]="tg('glossary.search')"
+        [attr.aria-label]="tg('glossary.search')"
+        [value]="filters().q"
+        (input)="set('q', $any($event.target).value)"
+      />
+    </label>
+    <wl-segmented
+      [segments]="kinds()"
+      [label]="tg('glossary.kind')"
+      [value]="filters().kind"
+      (valueChange)="setKind($event)"
+    />
+    @if (mode() === "list") {
+    <wl-segmented
+      [segments]="orders()"
+      [label]="tg('glossary.order')"
+      [value]="order()"
+      (valueChange)="setOrder($event)"
+    />
+    }
+  </div>
+  @if (head.many && options().topics.length > 1) {
+  <div class="cards-tools filters">
+    @if (options().domains.length > 1) {
+    <label>
+      <span class="muted">{{ tg("glossary.domain") }}</span>
+      <select
+        data-glossary-filter="domain"
+        [value]="filters().domain"
+        (change)="set('domain', $any($event.target).value)"
+      >
+        <option value="">{{ tg("glossary.all") }}</option>
+        @for (domain of options().domains; track domain) {
+        <option [value]="domain">{{ domain }}</option>
+        }
+      </select>
+    </label>
+    }
+    <label>
+      <span class="muted">{{ tg("glossary.topic") }}</span>
+      <select
+        data-glossary-filter="topic"
+        [value]="filters().topic"
+        (change)="set('topic', $any($event.target).value)"
+      >
+        <option value="">{{ tg("glossary.all") }}</option>
+        @for (topic of options().topics; track topic.path) {
+        <option [value]="topic.path">{{ topic.title }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  } @if (shown().length === 0) {
+  <section class="end">
+    <p class="today-sub" data-glossary-none>{{ tg("glossary.none-found") }}</p>
+    @if (filtered()) {
+    <button class="btn" type="button" (click)="clear()">
+      {{ tg("glossary.clear") }}
+    </button>
+    }
+  </section>
+  } @else if (mode() === "list") {
+  <ul class="card glossary-list" data-glossary-list>
+    @for (row of shown(); track row.key) {
+    <li class="glossary-row" [attr.data-glossary-row]="row.term.term">
+      <div class="glossary-term" [attr.lang]="row.lang">
+        <strong>{{ row.term.term }}</strong>
+        @if (row.term.kind === "buzzword") {
+        <span class="chip">{{ tg("glossary.buzzword") }}</span>
+        }
+      </div>
+      <div
+        class="glossary-definition"
+        [attr.lang]="row.lang"
+        [wlBundleHtml]="row.term.definitionHtml"
+      ></div>
+      <div class="glossary-side">
+        @if (head.many) {
+        <a
+          class="muted"
+          [routerLink]="['/topic', row.domain, row.topic.split('/')[1]]"
+          >{{ row.topicTitle }}</a
+        >
+        } @if (row.term.card; as card) {
+        <a
+          class="chip glossary-remembered"
+          data-glossary-card
+          [routerLink]="['/browser']"
+          [queryParams]="{ items: cardItems(card) }"
+          [attr.aria-label]="tg('glossary.remembered-label', { term: row.term.term })"
+          >{{ tg("glossary.remembered") }}</a
+        >
+        } @else {
+        <button
+          class="btn sm"
+          type="button"
+          data-glossary-remember
+          [disabled]="remembering().has(row.key)"
+          [attr.aria-label]="tg('glossary.remember-label', { term: row.term.term })"
+          (click)="remember(row)"
+        >
+          {{ tg("glossary.remember") }}
+        </button>
+        }
+      </div>
+    </li>
+    }
+  </ul>
+  } @else {
+  <div class="cards-tools">
+    <wl-segmented
+      [segments]="directions()"
+      [label]="tg('glossary.direction')"
+      [value]="direction()"
+      (valueChange)="setDirection($event)"
+    />
+    <wl-segmented
+      [segments]="cardOrders()"
+      [label]="tg('glossary.order-cards')"
+      [value]="cardOrder()"
+      (valueChange)="setCardOrder($event)"
+    />
+    <label class="check">
+      <input
+        type="checkbox"
+        data-glossary-show-all
+        [checked]="showAll()"
+        (change)="showAll.set($any($event.target).checked)"
+      />
+      {{ tg("glossary.show-all") }}
+    </label>
+  </div>
+  @if (finished()) {
+  <section class="end" data-glossary-done>
+    <p class="today-sub">
+      {{ tg("glossary.done", { terms: tg("glossary.terms", { count: total() })
+      }) }}
+    </p>
+    <div class="row">
+      <button class="btn primary" type="button" (click)="restart()">
+        {{ tg("glossary.again") }} <kbd>r</kbd>
+      </button>
+      @if (head.back !== null) {
+      <a class="btn" [routerLink]="head.back" [queryParams]="head.backQuery"
+        >{{ head.backLabel }}</a
+      >
+      }
+    </div>
+  </section>
+  } @else if (row(); as row) {
+  <div
+    class="flip-progress"
+    role="progressbar"
+    [attr.aria-valuemin]="1"
+    [attr.aria-valuemax]="total()"
+    [attr.aria-valuenow]="index() + 1"
+    [attr.aria-label]="tg('glossary.counter', { done: index() + 1, total: total() })"
+  >
+    <span [style.width.%]="progress() * 100"></span>
+  </div>
+  <article
+    class="review-card flip-card glossary-card"
+    [attr.data-glossary-term]="row.term.term"
+  >
+    <header class="review-meta">
+      <span class="crumb tnum" data-glossary-counter>
+        {{ tg("glossary.counter", { done: index() + 1, total: total() }) }}
+      </span>
+      <span class="meta-tags">
+        @if (head.many) {
+        <span class="chip">{{ row.topicTitle }}</span>
+        } @if (row.term.kind === "buzzword") {
+        <span class="chip">{{ tg("glossary.buzzword") }}</span>
+        }
+      </span>
+    </header>
+    <div class="q-body" [attr.lang]="row.lang">
+      @if (direction() === "term") {
+      <p class="glossary-front">{{ row.term.term }}</p>
+      } @else {
+      <div class="question" [wlBundleHtml]="row.term.definitionHtml"></div>
+      } @if (backShown()) {
+      <section class="answer-block" data-glossary-back-side>
+        @if (direction() === "term") {
+        <div class="answer" [wlBundleHtml]="row.term.definitionHtml"></div>
+        } @else {
+        <p class="answer glossary-front">{{ row.term.term }}</p>
+        }
+      </section>
+      } @else {
+      <button
+        class="btn"
+        type="button"
+        data-glossary-reveal
+        aria-keyshortcuts="Space"
+        (click)="revealed.set(true)"
+      >
+        {{ tg(direction() === "term" ? "glossary.reveal-definition" :
+        "glossary.reveal-term") }}
+        <kbd>Space</kbd>
+      </button>
+      }
+    </div>
+    <footer class="shortcuts">
+      <span><kbd>Space</kbd>{{ tg("glossary.shortcut-reveal") }}</span>
+      <span><kbd>←</kbd><kbd>→</kbd>{{ tg("glossary.shortcut-move") }}</span>
+      <span><kbd>d</kbd>{{ tg("glossary.shortcut-direction") }}</span>
+      <span><kbd>s</kbd>{{ tg("glossary.shortcut-shuffle") }}</span>
+      <span><kbd>v</kbd>{{ tg("glossary.shortcut-view") }}</span>
+    </footer>
+  </article>
+  <div class="row flip-nav">
+    <button
+      class="btn"
+      type="button"
+      aria-keyshortcuts="ArrowLeft"
+      [disabled]="index() === 0"
+      (click)="move(-1)"
+    >
+      {{ tg("glossary.previous") }}
+    </button>
+    @if (row.term.card === null) {
+    <button
+      class="btn"
+      type="button"
+      data-glossary-remember
+      [disabled]="remembering().has(row.key)"
+      [attr.aria-label]="tg('glossary.remember-label', { term: row.term.term })"
+      (click)="remember(row)"
+    >
+      {{ tg("glossary.remember") }}
+    </button>
+    }
+    <button
+      class="btn primary"
+      type="button"
+      data-glossary-next
+      aria-keyshortcuts="ArrowRight"
+      (click)="move(1)"
+    >
+      {{ tg("glossary.next") }} <kbd>→</kbd>
+    </button>
+  </div>
+  } } } } @else if (data.bundle() !== undefined) {
+  <p class="muted" data-glossary-missing>{{ missingText() }}</p>
+  }
+</div>
