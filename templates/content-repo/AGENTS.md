@@ -27,6 +27,13 @@ https://github.com/VladimirMakarevich/wastech-learn/tree/main/docs (content/, le
   Capture a planned topic under the path its module gives (`/learn-capture <domain>/<topic> goal=<slug> module=<id>`).
 - Tick an exercise with `mark_exercise` only when the user did it; deleting a module or an exercise is a hand edit.
 
+## Glossaries
+
+- A topic may have `glossary.md`: a `## Terms` table `Term | Kind | Definition | Card`, kind `term` or `buzzword`,
+  one-line definitions in the topic's language. Terms are not reviewed; a term becomes a card only through
+  `remember_term`, when the user asks to remember it.
+- Build or extend it with `learn-glossary` and `save_terms`: a draft first, a write only after the user confirms.
+
 ## Checks
 
 ```bash
@@ -40,10 +47,11 @@ card before writing the file.
 ## Capture and quiz
 
 - The `wastech-learn` MCP server in [.mcp.json](.mcp.json) (Claude Code) and
-  [.codex/config.toml](.codex/config.toml) (Codex, once the folder is trusted) writes topics, cards, summaries, materials and
-  diagrams after validating them, and runs the quiz. Prefer its tools to editing content files by hand.
+  [.codex/config.toml](.codex/config.toml) (Codex, once the folder is trusted) writes topics, cards, summaries, materials,
+  glossaries and diagrams after validating them, and runs the quiz. Prefer its tools to editing content files by hand.
 - Skills: `learn-capture` (study a topic in this chat), `learn-import` (a learning package in `inbox/`),
-  `learn-quiz` (review due cards), `learn-goal` (a learning plan as a goal). They live in `.claude/skills/` and,
+  `learn-quiz` (review due cards), `learn-goal` (a learning plan as a goal), `learn-glossary` (key terms and
+  buzzwords of a topic). They live in `.claude/skills/` and,
   for Codex, `.agents/skills/`, pinned in `skills-lock.json`. Pass `origin` and the `ai:<origin>` grader of the
   client you run in.
 - A `PostToolUse` hook in `.claude/settings.json` checks every Write or Edit under `content/` and `goals/` and hands

@@ -64,6 +64,7 @@ describe("init", () => {
     const skills = (await readdir(join(FRAMEWORK, "skills"))).sort();
     expect(skills).toEqual([
       "learn-capture",
+      "learn-glossary",
       "learn-goal",
       "learn-import",
       "learn-quiz",
@@ -379,6 +380,7 @@ describe("init", () => {
     expect(lock.skills["zz-other"]).toEqual(other);
     expect(Object.keys(lock.skills)).toEqual([
       "learn-capture",
+      "learn-glossary",
       "learn-goal",
       "learn-import",
       "learn-quiz",
