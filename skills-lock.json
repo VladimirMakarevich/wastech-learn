@@ -1,54 +1,75 @@
 {
-  "version": 2,
   "skills": {
     "assess-refactor": {
-      "source": "VladimirMakarevich/wastech-skills",
-      "commit": "01f50fc0b825aa62bb56d557a25d283c6c5a51d9",
-      "sourceType": "github",
+      "commit": "a751edd78533a2ab57ba15243a27bd66c080792e",
+      "computedHash": "930dba923b18c9f917b21748c2931edd09b31dea903c4abce990c1456d1a9439",
       "skillPath": "skills/assess-refactor/SKILL.md",
-      "computedHash": "16a90eb87043038e34ce50203ae8432636ca00da3c506e9143b827765d87e48b"
+      "source": "VladimirMakarevich/wastech-skills",
+      "sourceType": "github"
     },
     "handoff": {
-      "source": "VladimirMakarevich/wastech-skills",
-      "commit": "01f50fc0b825aa62bb56d557a25d283c6c5a51d9",
-      "sourceType": "github",
+      "commit": "a751edd78533a2ab57ba15243a27bd66c080792e",
+      "computedHash": "21670774641f43fbae611578a2a91d9a64a06d051d7af1e31d82e70cf76418c9",
       "skillPath": "skills/handoff/SKILL.md",
-      "computedHash": "d891bf8d563e6e38a832a5ec4925ccf01b86c1d37cba36c664442c304b67eca5"
+      "source": "VladimirMakarevich/wastech-skills",
+      "sourceType": "github"
     },
     "implement": {
-      "source": "VladimirMakarevich/wastech-skills",
-      "commit": "01f50fc0b825aa62bb56d557a25d283c6c5a51d9",
-      "sourceType": "github",
+      "commit": "a751edd78533a2ab57ba15243a27bd66c080792e",
+      "computedHash": "a99737b87cbf6c1e48afa9fedf14ba234dfbe543d8a527442e0793f92bfd39df",
       "skillPath": "skills/implement/SKILL.md",
-      "computedHash": "6198e586ef625c30702092badce1778a3a64739a40e11ae846fafffaa0cd446b"
+      "source": "VladimirMakarevich/wastech-skills",
+      "sourceType": "github"
+    },
+    "init-rules": {
+      "commit": "a751edd78533a2ab57ba15243a27bd66c080792e",
+      "computedHash": "bb189e13d230a7ff17aa71a65005bd0b6f64008f80dd5dfb084b3395b738741e",
+      "skillPath": "skills/init-rules/SKILL.md",
+      "source": "VladimirMakarevich/wastech-skills",
+      "sourceType": "github"
     },
     "interview": {
-      "source": "VladimirMakarevich/wastech-skills",
-      "commit": "01f50fc0b825aa62bb56d557a25d283c6c5a51d9",
-      "sourceType": "github",
+      "commit": "a751edd78533a2ab57ba15243a27bd66c080792e",
+      "computedHash": "06a892c2499d9a2a3b1d70b401d78ba903a48d0dc36540397f847e334220d283",
       "skillPath": "skills/interview/SKILL.md",
-      "computedHash": "a727e00f177189f6c7a0eb432c822b1bc07afce2985d3a741d90627673d6de16"
+      "source": "VladimirMakarevich/wastech-skills",
+      "sourceType": "github"
     },
     "interview-to-spec": {
-      "source": "VladimirMakarevich/wastech-skills",
-      "commit": "01f50fc0b825aa62bb56d557a25d283c6c5a51d9",
-      "sourceType": "github",
+      "commit": "a751edd78533a2ab57ba15243a27bd66c080792e",
+      "computedHash": "9cb63d6c1a3223346b7ef96f7c578ae5f680a32b8710a973e0619326486ccd61",
       "skillPath": "skills/interview-to-spec/SKILL.md",
-      "computedHash": "a4f1e435e2edb729458a7c7c8c3297e4dea5c161c6d66665832f228abfc2aa6a"
+      "source": "VladimirMakarevich/wastech-skills",
+      "sourceType": "github"
+    },
+    "mermaid-visualize": {
+      "commit": "a751edd78533a2ab57ba15243a27bd66c080792e",
+      "computedHash": "6a5a34626d1ca5ff42face3aae60f3b40647b3e389f5bbf67a928cb1e7124cf4",
+      "skillPath": "skills/mermaid-visualize/SKILL.md",
+      "source": "VladimirMakarevich/wastech-skills",
+      "sourceType": "github"
     },
     "park": {
-      "source": "VladimirMakarevich/wastech-skills",
-      "commit": "def8c3acbf4157cb79993dfafa36cfb4eeb17d16",
-      "sourceType": "github",
+      "commit": "a751edd78533a2ab57ba15243a27bd66c080792e",
+      "computedHash": "bb721f6ffe5d576c5cb34e6cd58f71c0072a719df64f4aa1b8b2ece1f3a56228",
       "skillPath": "skills/park/SKILL.md",
-      "computedHash": "bb721f6ffe5d576c5cb34e6cd58f71c0072a719df64f4aa1b8b2ece1f3a56228"
+      "source": "VladimirMakarevich/wastech-skills",
+      "sourceType": "github"
     },
     "spec-task": {
-      "source": "VladimirMakarevich/wastech-skills",
-      "commit": "01f50fc0b825aa62bb56d557a25d283c6c5a51d9",
-      "sourceType": "github",
+      "commit": "a751edd78533a2ab57ba15243a27bd66c080792e",
+      "computedHash": "e6990ebf7978c23a2c3fe2d1d963c1abe2bca30b65e10e477649f8b3ef17dbf1",
       "skillPath": "skills/spec-task/SKILL.md",
-      "computedHash": "bafa9945ac6b7a1f01b13979511b9554395f612a8e84fda5493e66a0dd4fd2b9"
+      "source": "VladimirMakarevich/wastech-skills",
+      "sourceType": "github"
+    },
+    "visualize": {
+      "commit": "a751edd78533a2ab57ba15243a27bd66c080792e",
+      "computedHash": "5bff66f234bdd038a2d09b2778d3d3d3292a93b0ad92466a0bd9a71fa33517d8",
+      "skillPath": "skills/visualize/SKILL.md",
+      "source": "VladimirMakarevich/wastech-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

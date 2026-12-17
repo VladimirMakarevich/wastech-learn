@@ -3,21 +3,17 @@
   // (@wastech-mdlint/cli в devDependencies). Запуск: npm run lint:docs
   "$schema": "./node_modules/@wastech-mdlint/cli/schema.json",
 
-  // Корпус - то, что читает человек или агент: корневые документы, docs/, правила .rules/, прототип,
-  // установленные skills (без шаблонов spec-task: в них заглушки ссылок вида `01-<name>.md`) и будущие
-  // собственные skills фреймворка.
+  // Корпус - то, что читает человек или агент: корневые документы, docs/, правила .rules/, прототип
+  // и собственные skills фреймворка (skills/). Установленные skills в .agents/skills (wastech-skills,
+  // impeccable) - чужой код: здесь их не правят и не линтуют, wastech-skills линтуется в своём
+  // репозитории, а правка копии потеряется при обновлении.
   "include": [
     "./*.md",
     "docs/**/*.md",
     ".rules/**/*.md",
     "prototypes/**/*.md",
-    ".agents/skills/*/SKILL.md",
     "skills/*/SKILL.md"
   ],
-
-  // Impeccable - сторонний дизайн-skill со своим форматом: якоря в ссылках и размер SKILL.md
-  // задаёт его автор, а правка копии потеряется при обновлении.
-  "exclude": [".agents/skills/impeccable/**"],
 
   "rules": [
     // Ворота: относительные ссылки, якоря и картинки должны резолвиться.
@@ -46,7 +42,7 @@
       "id": "SKILL-LINK-ANCHOR",
       "description": "No #anchor in links inside a skill",
       "options": {
-        "files": [".agents/skills/*/SKILL.md", "skills/*/SKILL.md"],
+        "files": ["skills/*/SKILL.md"],
         "assert": {
           "kind": "contentNotMatch",
           "pattern": "\\]\\((?![a-z][a-z0-9+.-]*:)[^)\\s]*#[^)\\s]*\\)|^\\s*\\[[^\\]]+\\]:\\s*(?![a-z][a-z0-9+.-]*:)\\S*#",

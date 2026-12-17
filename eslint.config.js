@@ -99,8 +99,8 @@ export default defineConfig(
       "**/.angular/**",
       "test-results/**",
       "playwright-report/**",
-      // Third-party Impeccable skill: bundled browser scripts, updated by its installer.
-      ".agents/skills/impeccable/**",
+      // Installed skills (wastech-skills, Impeccable): vendored, updated by their installers, linted upstream.
+      ".agents/skills/**",
       ".claude/skills/impeccable/**",
     ],
   },

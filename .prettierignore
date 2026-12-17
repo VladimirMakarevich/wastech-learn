@@ -26,7 +26,7 @@ templates/content-repo/
 prototypes/desktop-ui/data.js
 docs/assets/
 
-# Installed from wastech-skills and pinned in skills-lock.json; edited only to fit this repository.
+# Installed from wastech-skills and pinned in skills-lock.json; vendored, never edited here.
 .agents/
 .claude/
 skills-lock.json

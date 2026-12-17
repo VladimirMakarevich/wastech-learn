@@ -1,25 +1,25 @@
 # Development rules for `wastech-learn`
 
-These are the **main rules** for working in this repository - the framework half of a personal spaced-repetition learning system (chat → cards, summaries, visuals → FSRS review). Read them before starting work; for the details they point into [`docs/`](../docs/README.md), which is written in Russian.
+These are the **main rules** for working in this repository - the framework half of a personal spaced-repetition learning system (chat → cards, summaries, visuals → FSRS review). Read the ones marked **always** before starting work, and the others when a change touches what their Applies column names; for the details they point into [`docs/`](../docs/README.md), which is written in Russian.
 
 ## Code rules (HOW)
 
-| Rule | About |
-| --- | --- |
-| [architecture.md](architecture.md) | Headless core, packages and their dependency rules, the data invariants (cards, review log, determinism), AI only in chats |
-| [coding-style.md](coding-style.md) | Strict TypeScript, validation at boundaries, pure and deterministic core, errors, i18n, comments, dependencies |
-| [refactoring.md](refactoring.md) | Local refactoring inside the blast radius, behavior preservation, test gate, a separate `refactor:` commit |
-| [git-workflow.md](git-workflow.md) | Conventional Commits, branches, scoped staging, no agent attribution, two repositories, generated files, DoD |
-| [security.md](security.md) | No API keys, private content, local-only server, MCP confinement, sanitized HTML, supply chain |
-| [testing.md](testing.md) | Vitest tiers, golden content, replay determinism, property tests, MCP contract tests |
+| Rule | Applies | About |
+| --- | --- | --- |
+| [architecture.md](architecture.md) | always | Headless core, packages and their dependency rules, the data invariants (cards, review log, determinism), AI only in chats |
+| [coding-style.md](coding-style.md) | always | Strict TypeScript, validation at boundaries, pure and deterministic core, errors, i18n, comments, dependencies |
+| [refactoring.md](refactoring.md) | always | Local refactoring inside the blast radius, behavior preservation, test gate, a separate `refactor:` commit |
+| [git-workflow.md](git-workflow.md) | always, for the DoD; its other sections when a change touches what they name | Conventional Commits, branches, scoped staging, no agent attribution, two repositories, generated files, DoD |
+| [security.md](security.md) | when a change touches the server, MCP, rendering, dependencies or secrets | No API keys, private content, local-only server, MCP confinement, sanitized HTML, supply chain |
+| [testing.md](testing.md) | when a change adds or changes logic | Vitest tiers, golden content, replay determinism, property tests, MCP contract tests |
 
 ## Product and text rules (WHAT and HOW IT SOUNDS)
 
-| Rule | About |
-| --- | --- |
-| [values-and-philosophy.md](values-and-philosophy.md) | What the product believes in: recall before reading, the human decides, no guilt, private and local-first |
-| [tone-of-voice.md](tone-of-voice.md) | UI copy in ru/en/pl, the AI tutor's voice, CLI and MCP messages |
-| [documentation.md](documentation.md) | Docs in Russian, ID scheme and traceability, ADR process, size budgets, specs under `docs/tasks/` |
+| Rule | Applies | About |
+| --- | --- | --- |
+| [values-and-philosophy.md](values-and-philosophy.md) | when a change writes user-facing text or shapes a product decision | What the product believes in: recall before reading, the human decides, no guilt, private and local-first |
+| [tone-of-voice.md](tone-of-voice.md) | when a change writes user-facing text: UI in ru/en/pl, the tutor's prompts, CLI and MCP messages | UI copy in ru/en/pl, the AI tutor's voice, CLI and MCP messages |
+| [documentation.md](documentation.md) | when a change alters behavior, a decision, a pattern, an FR status or a spec | Docs in Russian, ID scheme and traceability, ADR process, size budgets, specs under `docs/tasks/` |
 
 ## Source priority
 
@@ -39,4 +39,4 @@ These are the **main rules** for working in this repository - the framework half
 
 ## Installed skills
 
-`implement`, `assess-refactor`, `spec-task`, `interview`, `interview-to-spec`, `handoff` and `park` come from `VladimirMakarevich/wastech-skills` (pinned in `skills-lock.json`). `park` keeps its backlog in `docs/backlog/`; its WIP commits follow the exception in [git-workflow.md](git-workflow.md). **`implement` and `assess-refactor` are edited for this repository** - `npx skills update` overwrites them, so re-apply the edits after an update.
+`implement`, `assess-refactor`, `spec-task`, `interview`, `interview-to-spec`, `handoff`, `park`, `init-rules`, `visualize` and `mermaid-visualize` come from `VladimirMakarevich/wastech-skills` (pinned in `skills-lock.json`). They are vendored: never edit them here - change them in wastech-skills and run `npx skills update`; what this repository needs from them goes into these rules. `implement` checks for a refactor first only when asked: `--refactor` or `--refactor=<what to check>`. `park` keeps its backlog in `docs/backlog/`; its WIP commits follow the exception in [git-workflow.md](git-workflow.md).
