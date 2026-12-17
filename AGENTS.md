@@ -25,7 +25,7 @@ The [rules index](.rules/README.md) is the canonical "how to work here". The non
 
 ## Skills
 
-`implement` (runs `assess-refactor` first), `spec-task`, `interview`, `interview-to-spec`, `handoff`, `park` (backlog cards in `docs/backlog/`) - installed from `wastech-skills`, pinned in `skills-lock.json`. `implement` and `assess-refactor` are edited for this repo; re-apply the edits after `npx skills update`.
+`implement` (`assess-refactor` first only with `--refactor`), `spec-task`, `interview`, `interview-to-spec`, `handoff`, `park` (backlog cards in `docs/backlog/`), `init-rules`, `visualize`, `mermaid-visualize` - installed from `wastech-skills`, pinned in `skills-lock.json`, never edited here.
 
 ## Commands
 
