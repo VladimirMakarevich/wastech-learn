@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { webEvents } from "./content.js";
 import { expect, test } from "./fixtures.js";
+import { axeClean, horizontalOverflow } from "./page-checks.js";
 
 const card = (page: Page) => page.locator("article.review-card");
 const question = (page: Page) => card(page).locator("#q-text");
@@ -13,7 +14,7 @@ const currentItem = async (page: Page): Promise<string> =>
 
 const DAY = 86_400_000;
 
-/** Far enough ahead that a card an earlier scenario answered is due again, so no scenario needs an order. */
+/** Far enough ahead that a card an earlier scenario answered is due again, whatever ran before. */
 const start = async (page: Page, query: string): Promise<void> => {
   const now = await page.evaluate(() => Date.now());
   await page.clock.setSystemTime(new Date(now + 120 * DAY));
@@ -187,6 +188,9 @@ test.describe("a card in two languages", () => {
       lang: "ru",
       contentHash: entry?.translation?.contentHash,
     });
+    // Taken back, or the log keeps an answer from months ahead and a later spec finds this card not due yet.
+    await page.keyboard.press("u");
+    await expect.poll(async () => (await webEvents()).length).toBe(since + 2);
   });
 
   test("a card without a second text and a Polish one have no switch, and l does nothing", async ({
@@ -345,5 +349,83 @@ test.describe("a topic and its cards in two languages", () => {
         localStorage.getItem("wastech-learn.study-lang"),
       ),
     ).toBe("ru");
+  });
+});
+
+test.describe("quality of the screens with two texts", () => {
+  /** Leads through every state that shows a switch or a second text; `check` looks at each. */
+  const everyState = async (
+    page: Page,
+    check: (where: string) => Promise<void>,
+  ): Promise<void> => {
+    await start(page, GOAL);
+    await skipTo(page, (id) => id === KAFKA);
+    await check("Review, question");
+    await page.keyboard.press("Space");
+    await expect(second(page).locator("#second-text")).toBeVisible();
+    await check("Review, both texts");
+    await page.keyboard.press("l");
+    await expect(second(page).locator("#second-text")).toBeHidden();
+    await check("Review, second text folded");
+    await page.keyboard.press("l");
+
+    await page.goto("/topic/architecture/backpressure");
+    await expect(page.locator(".topic-head h2")).toBeVisible();
+    await page.keyboard.press("l");
+    await expect(page.locator(".topic-head h2")).toHaveAttribute("lang", "ru");
+    await check("Topic in its second language");
+
+    await page.goto("/goal/english-interview/flip");
+    await expect(page.locator("article.flip-card")).toBeVisible();
+    await expect(
+      page.locator("article.flip-card [data-lang-switch]"),
+    ).toBeVisible();
+    await check("Quick look");
+
+    await page.goto(`/browser?items=${KAFKA}:main`);
+    await page.locator(".row-open").first().click();
+    await expect(page.locator("aside.drawer [data-lang-switch]")).toBeVisible();
+    await check("Cards, side panel");
+  };
+
+  for (const scheme of ["dark", "light"] as const)
+    test(`have no serious or critical accessibility violation, ${scheme} theme`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      await everyState(page, (where) => axeClean(page, where));
+    });
+
+  test("fit 360 px and mark every text with the language it is in", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await everyState(page, async (where) => {
+      expect(await horizontalOverflow(page), where).toBeLessThanOrEqual(0);
+      // Russian text under an English mark, or the other way round, is what a screen reader would mangle.
+      const wrong = await page
+        .locator(
+          ".q-body, #second-text, .key-idea, .topic-head h2, .topic-idea, article.summary > [lang], aside.drawer .question, aside.drawer .answer",
+        )
+        .evaluateAll((nodes) =>
+          nodes.flatMap((node) => {
+            const own = node.cloneNode(true) as HTMLElement;
+            // The nearest mark counts for a text, so a nested one in another language is judged by itself.
+            for (const nested of own.querySelectorAll(
+              "[lang], .req, .rubric-h, .hint, .second-h, svg, code, pre",
+            ))
+              nested.remove();
+            const text = own.textContent;
+            const cyrillic = (text.match(/[а-яё]/gi) ?? []).length;
+            const latin = (text.match(/[a-z]/gi) ?? []).length;
+            if (cyrillic + latin < 40) return [];
+            const lang = node.closest("[lang]")?.getAttribute("lang");
+            return cyrillic > latin === (lang === "ru")
+              ? []
+              : [`${String(lang)}: ${text.trim().slice(0, 60)}`];
+          }),
+        );
+      expect(wrong, where).toEqual([]);
+    });
   });
 });

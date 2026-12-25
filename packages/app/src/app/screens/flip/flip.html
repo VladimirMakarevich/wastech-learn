@@ -60,13 +60,10 @@
         @if (card.translation !== undefined && text(); as text) {
         <wl-lang-switch [lang]="text.lang" (picked)="switchLang($event)" />
         } @if (editorHref(); as href) {
-        <a
-          #vscode
-          class="icon-btn"
-          [href]="href"
-          aria-keyshortcuts="Shift+E"
-          [attr.aria-label]="'context.vscode' | t"
-          ><wl-icon name="pencil" /><kbd>⇧E</kbd></a
+        <a #vscode class="icon-btn" [href]="href" aria-keyshortcuts="Shift+E"
+          ><wl-icon name="pencil" /><span class="sr-only"
+            >{{ "context.vscode" | t }}</span
+          ><kbd>⇧E</kbd></a
         >
         }
       </span>

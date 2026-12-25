@@ -9,14 +9,16 @@ const currentItem = async (page: Page): Promise<string> =>
 
 const DAY = 86_400_000;
 
+const daysLater = async (page: Page, days: number): Promise<void> => {
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.setSystemTime(new Date(now + days * DAY));
+};
+
 /**
  * Moves the browser clock two months ahead: every card answered by an earlier scenario is due again, so a
  * scenario that needs a full queue does not depend on what ran before it.
  */
-const twoMonthsLater = async (page: Page): Promise<void> => {
-  const now = await page.evaluate(() => Date.now());
-  await page.clock.setSystemTime(new Date(now + 60 * DAY));
-};
+const twoMonthsLater = (page: Page): Promise<void> => daysLater(page, 60);
 
 const startReview = async (page: Page, mode = "all"): Promise<void> => {
   await page.goto(`/review?mode=${mode}`);
@@ -137,13 +139,27 @@ test.describe("review", () => {
     // the text it was last answered on.
     const id = logFixture.changed.slice(0, logFixture.changed.indexOf(":"));
     const bundle = (await (await page.request.get("/api/bundle")).json()) as {
-      cards: { id: string; file: string; contentHash: string }[];
+      cards: {
+        id: string;
+        file: string;
+        idea?: string;
+        contentHash: string;
+      }[];
     };
+    const leech = bundle.cards.find((candidate) =>
+      logFixture.leech.startsWith(`${candidate.id}:`),
+    );
+    if (leech === undefined) throw new Error("the leech is not in the bundle");
     const entry = bundle.cards.find((candidate) => candidate.id === id);
     if (entry === undefined)
       throw new Error("the changed card is not in the bundle");
     const restore = await editFile(entry.file, (text) =>
       text.replace("## Answer\n\n", "## Answer\n\nEdited: "),
+    );
+    // The leech is about the same idea, and only one of the two is asked on a day. Given an idea of
+    // its own, or the scenario passes only when an earlier one happened to answer the leech.
+    const restoreLeech = await editFile(leech.file, (text) =>
+      text.replace(/^idea: .*$/m, "idea: e2e-of-its-own"),
     );
     try {
       await expect
@@ -151,11 +167,16 @@ test.describe("review", () => {
           const next = (await (
             await page.request.get("/api/bundle")
           ).json()) as typeof bundle;
-          return next.cards.find((candidate) => candidate.id === id)
-            ?.contentHash;
+          const cardOf = (wanted: string) =>
+            next.cards.find((candidate) => candidate.id === wanted);
+          return (
+            cardOf(id)?.contentHash !== entry.contentHash &&
+            cardOf(leech.id)?.idea === "e2e-of-its-own"
+          );
         })
-        .not.toBe(entry.contentHash);
-      await twoMonthsLater(page);
+        .toBe(true);
+      // This one card has to be due. An answer to it after a long break may have put it months away.
+      await daysLater(page, 365);
       await startReview(page);
       await skipUntil(
         page,
@@ -168,6 +189,7 @@ test.describe("review", () => {
         expect.objectContaining({ kind: "reset", item: logFixture.changed }),
       ]);
     } finally {
+      await restoreLeech();
       await restore();
     }
   });

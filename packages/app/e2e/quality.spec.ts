@@ -2,10 +2,10 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { editFile, nodeDue, webEvents } from "./content.js";
 import { expect, test } from "./fixtures.js";
+import { axeClean, horizontalOverflow } from "./page-checks.js";
 
 const ROUTES = [
   "/",
@@ -40,23 +40,6 @@ const screenReady = async (page: Page): Promise<void> => {
   ).toBeVisible();
 };
 
-/** Fails on any serious or critical WCAG A or AA violation on the page as it is now. */
-const axeClean = async (page: Page, where: string): Promise<void> => {
-  const result = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-  const serious = result.violations
-    .filter(
-      (violation) =>
-        violation.impact === "serious" || violation.impact === "critical",
-    )
-    .map(
-      (violation) =>
-        `${where}: ${violation.id} (${String(violation.nodes.length)}) ${violation.nodes[0]?.target.join(" ") ?? ""} ${violation.nodes.map((node) => node.any[0]?.message ?? "").join(" | ")}`,
-    );
-  expect(serious).toEqual([]);
-};
-
 /** The goal list with its done and archived goals open, a state no route reaches by itself. */
 const goalsExpanded = async (page: Page): Promise<void> => {
   await page.goto("/goals");
@@ -65,13 +48,6 @@ const goalsExpanded = async (page: Page): Promise<void> => {
     page.locator('[data-goal-group="rest"] [data-goal]'),
   ).toHaveCount(2);
 };
-
-const horizontalOverflow = async (page: Page): Promise<number> =>
-  page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
-  );
 
 test.describe("quality", () => {
   for (const scheme of ["dark", "light"] as const) {
