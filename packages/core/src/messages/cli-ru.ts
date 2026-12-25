@@ -7,6 +7,8 @@ export const cliRu: Readonly<Record<CliMessageKey, Message>> = {
   "cli.check.goals.planned": "Цели: запланированные темы, которых ещё нет",
   "cli.check.goals.captured": "Цели: все запланированные темы уже есть",
   "cli.check.goals.goal": "{goal}: {topics}",
+  "cli.check.second-lang": "Без второго языка",
+  "cli.check.second-lang.topic": "{topic}: {missing}",
   "cli.build.written": "Bundle записан в {file}: {topics}, {cards}",
   "cli.build.blocked": "Bundle не записан: исправь ошибки выше и запусти снова",
   "cli.serve.listening":

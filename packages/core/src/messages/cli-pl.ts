@@ -7,6 +7,8 @@ export const cliPl: Readonly<Record<CliMessageKey, Message>> = {
   "cli.check.goals.planned": "Cele: zaplanowane tematy, których jeszcze nie ma",
   "cli.check.goals.captured": "Cele: wszystkie zaplanowane tematy już są",
   "cli.check.goals.goal": "{goal}: {topics}",
+  "cli.check.second-lang": "Bez drugiego języka",
+  "cli.check.second-lang.topic": "{topic}: {missing}",
   "cli.build.written": "Bundle zapisany w {file}: {topics}, {cards}",
   "cli.build.blocked":
     "Bundle nie został zapisany: popraw błędy powyżej i uruchom ponownie",

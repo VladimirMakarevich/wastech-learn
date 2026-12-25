@@ -149,6 +149,7 @@ export type {
   CheckResult,
   PlannedGoalTopics,
 } from "./check/check.js";
+export type { TopicWithoutSecondLang } from "./check/rules/translation.js";
 export { changedWordShare } from "./check/rules/active-edit.js";
 export { markerHash, sourceMarker } from "./check/rules/diagram-fresh.js";
 export {
@@ -199,6 +200,7 @@ export {
   OPEN_QUESTIONS_SECTION,
   SUMMARY_SECTIONS,
   TERM_KINDS,
+  TRANSLATED_CARD_SECTIONS,
   isLanguageDomain,
   summaryTemplateFor,
   translatedSection,

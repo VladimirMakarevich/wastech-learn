@@ -1,5 +1,6 @@
 import type { Finding } from "../../finding.js";
 import type { Card } from "../../model.js";
+import { cardTexts } from "../../study/card-text.js";
 import { answerWordLimit } from "../limits.js";
 import { countWords } from "../markdown-metrics.js";
 
@@ -8,15 +9,17 @@ export const checkAnswerWords = (card: Card): readonly Finding[] => {
   const { type } = card.frontMatter;
   const limit = answerWordLimit(type);
   if (limit === undefined) return [];
-  const count = countWords(card.answer.markdown);
-  if (count <= limit) return [];
-  return [
-    {
-      ruleId: "answer-words",
-      severity: "error",
-      file: card.file,
-      line: card.answer.line,
-      params: { count, limit, type },
-    },
-  ];
+  return cardTexts(card).flatMap(({ answer }): readonly Finding[] => {
+    const count = countWords(answer.markdown);
+    if (count <= limit) return [];
+    return [
+      {
+        ruleId: "answer-words",
+        severity: "error",
+        file: card.file,
+        line: answer.line,
+        params: { count, limit, type },
+      },
+    ];
+  });
 };

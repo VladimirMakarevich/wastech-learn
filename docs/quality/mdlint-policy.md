@@ -11,9 +11,9 @@
 
 | Файл | Glob | Строки warn/err | Байты warn/err |
 | --- | --- | --- | --- |
-| Карточка | `content/**/cards/*.md` | 40 / 60 | 2048 / 3072 |
+| Карточка (оба текста) | `content/**/cards/*.md` | 80 / 120 | 4096 / 6144 |
 | Паспорт темы | `content/*/*/index.md` | 60 / 90 | 4096 / 6144 |
-| Summary | `content/*/*/summary.md` | 150 / 220 | 12288 / 18432 |
+| Summary, каждый язык отдельно | `content/*/*/summary.md`, `summary.*.md` | 150 / 220 | 12288 / 18432 |
 | Материалы | `content/*/*/materials.md` | 120 / 200 | 10240 / 16384 |
 | Глоссарий темы | `content/*/*/glossary.md` | 120 / 200 | 12288 / 18432 |
 | Learning package | `inbox/*.md` | 400 / 600 | 40960 / 61440 |
@@ -23,7 +23,7 @@
 
 ## Пресет для `wastech-learn-content`
 
-Ключи опций сверены со схемой `@wastech-mdlint/cli@0.4.1`. Ниже - сокращённая версия. Каноничный пресет («версия пресета 1») - файл `packages/core/preset/content.mdlint.jsonc` фреймворка, он поставляется с CLI. Его копия лежит в `wastech-mdlint.config.json` контент-репозитория и 2026-11-25 проверена на golden sample. Расхождение копии ловит `check`: каждое правило пресета (ключ - `rule` или `id` custom-правила) должно быть в копии с теми же опциями и severity, описания могут быть на языке контента. По сравнению с первым черновиком в неё добавлены секция `Pretest` в `index.md`, порядок секций summary (SEC-002), допустимые `lang` и `langPair` у карточки, шаблон `related` у темы и, с [ADR-0018](../adr/0018-learning-goals.md), правила файлов целей `goals/**/*.md` (FM-001, SEC-001, лимиты), а с [ADR-0019](../adr/0019-topic-glossary.md) - глоссария темы `glossary.md` (`updated`, `## Terms`, лимиты); в сокращённой версии ниже их нет.
+Ключи опций сверены со схемой `@wastech-mdlint/cli@0.4.1`. Ниже - сокращённая версия. Каноничный пресет («версия пресета 2») - файл `packages/core/preset/content.mdlint.jsonc` фреймворка, он поставляется с CLI. Его копия лежит в `wastech-mdlint.config.json` контент-репозитория и 2026-11-25 проверена на golden sample. Расхождение копии ловит `check`: каждое правило пресета (ключ - `rule` или `id` custom-правила) должно быть в копии с теми же опциями и severity, описания могут быть на языке контента. По сравнению с первым черновиком в неё добавлены секция `Pretest` в `index.md`, порядок секций summary (SEC-002), допустимые `lang` и `langPair` у карточки, шаблон `related` у темы и, с [ADR-0018](../adr/0018-learning-goals.md), правила файлов целей `goals/**/*.md` (FM-001, SEC-001, лимиты), а с [ADR-0019](../adr/0019-topic-glossary.md) - глоссария темы `glossary.md` (`updated`, `## Terms`, лимиты). Версия 2 ([ADR-0020](../adr/0020-bilingual-topics.md)) удвоила лимиты карточки, задала порядок секций `@<lang>` после `Sources`, распространила правила summary на `summary.*.md` без `Open questions` и знает `studyLang` цели; в сокращённой версии ниже их нет.
 
 Все правила срабатывают на заведомо плохих карточках. Дубль `id` mdlint не ловит, это задача `check`.
 
@@ -54,7 +54,8 @@
 
     { "rule": "SEC-001", "options": { "files": ["content/**/cards/*.md"], "sections": ["Question", "Answer"] } },
     { "rule": "SEC-002", "options": { "files": ["content/**/cards/*.md"], "level": 2,
-        "order": ["Question", "Answer", "Rubric", "Explanation", "Sources"] } },
+        "order": ["Question", "Answer", "Rubric", "Explanation", "Sources",
+                  "Question@ru", "Answer@ru", "…"] } },
     { "rule": "SEC-001", "options": { "files": ["content/*/*/index.md"], "sections": ["Key idea", "Pretest", "Cards"] } },
     { "rule": "SEC-001", "options": { "files": ["content/*/*/summary.md"], "exclude": ["content/lang-*/**"],
         "sections": ["TL;DR", "Mental model", "Diagram", "Worked example", "Trade-offs", "When not to use",
@@ -64,7 +65,7 @@
     { "rule": "SEC-001", "options": { "files": ["content/*/*/materials.md"], "sections": ["Materials"] } },
 
     { "rule": "SIZE-001", "options": { "lines": { "warn": 300 }, "overrides": [
-        { "pattern": "content/**/cards/*.md", "lines": { "warn": 40, "error": 60 }, "bytes": { "warn": 2048, "error": 3072 } },
+        { "pattern": "content/**/cards/*.md", "lines": { "warn": 80, "error": 120 }, "bytes": { "warn": 4096, "error": 6144 } },
         { "pattern": "content/*/*/index.md", "lines": { "warn": 60, "error": 90 }, "bytes": { "warn": 4096, "error": 6144 } },
         { "pattern": "content/*/*/summary.md", "lines": { "warn": 150, "error": 220 }, "bytes": { "warn": 12288, "error": 18432 } },
         { "pattern": "content/*/*/materials.md", "lines": { "warn": 120, "error": 200 }, "bytes": { "warn": 10240, "error": 16384 } },
@@ -75,7 +76,7 @@
     { "rule": "GRP-002", "options": { "files": ["content/**/cards/*.md"] } },
     { "rule": "custom", "id": "LEARN-NO-YESNO", "description": "Вопрос не должен быть да/нет",
       "options": { "files": ["content/**/cards/*.md"],
-        "assert": { "kind": "contentNotMatch", "pattern": "## Question\\s+(\\[[^\\]]+\\]\\s*)?(Верно ли|Можно ли|Является ли|Is |Does |Can )" } } },
+        "assert": { "kind": "contentNotMatch", "pattern": "## Question(@\\w+)?\\s+(\\[[^\\]]+\\]\\s*)?(Верно ли|Можно ли|Является ли|Is |Does |Can )" } } },
     { "rule": "custom", "id": "LEARN-NO-TOKENS", "description": "Не осталось незаполненных {{TOKENS}} шаблона",
       "options": { "files": ["content/**/*.md"], "assert": { "kind": "contentNotMatch", "pattern": "\\{\\{[A-Z][A-Z0-9_]*\\}\\}" } } },
     { "rule": "custom", "id": "LEARN-LOCAL-IMAGES", "severity": "warning", "description": "Картинки лежат в репозитории",
@@ -102,9 +103,11 @@
 | Правка `active` | Предупреждение, если в Question или Answer изменилось больше 40% слов по сравнению с последним коммитом (Q-05) | `active-edit` |
 | Цели | Фаза модуля есть в паспорте; `NN` и id модулей разные; модули и `## Modules` совпадают; `focus` у одной активной цели, у неактивной - предупреждение | `goal-phase-unknown`, `goal-module-duplicate`, `goal-module-unlisted`, `goal-module-link-missing`, `goal-focus-multiple`, `goal-focus-inactive` |
 | Глоссарий темы | Строка `## Terms` читается как термин, термин не повторяется, `Card` - карточка темы; определение длиннее 30 слов - предупреждение | `term-row-invalid`, `term-duplicate`, `term-card-unknown`, `term-definition-long` |
+| Второй язык | Суффикс `@<lang>` и `summary.<lang>.md` - только на втором языке темы или карточки; секция с `@` есть в формате; у двух текстов одни и те же части, пропуски cloze, число пунктов рубрики и отметки `(!)` | `translation-lang`, `translation-section`, `translation-incomplete`, `translation-cloze`, `translation-rubric` |
+| Отставший текст | Предупреждение, если с последнего коммита изменился только один из двух текстов карточки, ключевой идеи или секции summary; находка стоит в изменённом тексте, после коммита её нет | `translation-behind` |
 | Пресет mdlint | Предупреждение, если правило пресета из CLI пропало или изменилось в `wastech-mdlint.config.json`; свои дополнительные правила разрешены | `preset-drift`, `preset-invalid` |
 
-Словами считается то, что читает человек: блоки кода, разметка cloze и одиночные знаки препинания не считаются. Находка называет файл, строку и правило, но не цитирует текст карточки. Ошибки `check` блокируют запись через MCP (`validate`) и падают в CI, предупреждения только показываются. Ошибки `goal-*` не останавливают сборку bundle ([правила на случай ошибки](../content/goals.md#ошибки)); запланированные темы - не находки, а блок «Цели» вывода, код выхода от него не зависит.
+Словами считается то, что читает человек: блоки кода, разметка cloze и одиночные знаки препинания не считаются. Находка называет файл, строку и правило, но не цитирует текст карточки. Ошибки `check` блокируют запись через MCP (`validate`) и падают в CI, предупреждения только показываются. Ошибки `goal-*` не останавливают сборку bundle ([правила на случай ошибки](../content/goals.md#ошибки)); запланированные темы - не находки, а блок «Цели» вывода, код выхода от него не зависит. Так же устроен блок «Без второго языка»: тема, недостающие части (`key idea`, `summary`) и id активных карточек без второго текста. Правила о словах, пунктах, рубрике, коде и cloze проверяют каждый текст карточки отдельно.
 
 ## Где запускается
 

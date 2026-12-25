@@ -45,6 +45,17 @@ export const goalsCopy = async (): Promise<string> => {
   return dir;
 };
 
+/** A golden copy with the second texts and the goals of the bilingual fixture laid over it. */
+export const bilingualCopy = async (): Promise<string> => {
+  const dir = await goldenCopy();
+  await cp(
+    fileURLToPath(new URL("../../../fixtures/bilingual", import.meta.url)),
+    dir,
+    { recursive: true },
+  );
+  return dir;
+};
+
 export interface CliRun {
   readonly code: ExitCode;
   readonly out: string;

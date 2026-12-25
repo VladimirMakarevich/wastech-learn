@@ -114,6 +114,18 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
     "W Sources brak linku do sekcji ../summary.md#: dodaj go",
   "finding.active-edit":
     "{section} aktywnej karty zmieniono w {percent}%: jeśli zmienił się sens, przenieś ją do retired i dodaj nową",
+  "finding.translation-lang":
+    "@{lang} nie jest tu drugim językiem: ru tworzy parę z en, a tematy lang-* pary nie mają",
+  "finding.translation-section":
+    "Sekcji ## {section} nie ma w drugim tekście: zmień jej nazwę albo ją usuń",
+  "finding.translation-incomplete":
+    "Oba teksty mają różne części: brakuje ## {section}, dodaj ją albo usuń parę",
+  "finding.translation-cloze":
+    "Luki cloze różnią się od głównego pytania: użyj {expected}",
+  "finding.translation-rubric":
+    "Rubryki się różnią: potrzebna ta sama liczba punktów i (!) przy tych samych punktach",
+  "finding.translation-behind":
+    "Od ostatniego commita zmienił się tylko tekst {changed}, a {behind} nie: sprawdź, czy sens jest ten sam",
   "finding.card-id-changed":
     "id zostaje {id}: pod nim jest zapisana historia powtórek karty",
   "finding.preset-invalid":

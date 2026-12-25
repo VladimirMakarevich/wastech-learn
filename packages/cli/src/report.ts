@@ -80,3 +80,20 @@ export const printPlannedTopics = (
     for (const topic of topics) ctx.io.out(`    ${topic}`);
   }
 };
+
+/**
+ * What still has no second language, one line per topic: the parts of the topic and the ids of its cards.
+ * The ids are spelled out because the translation is written card by card from this list.
+ */
+export const printWithoutSecondLang = (
+  ctx: CommandContext,
+  { withoutSecondLang }: Pick<CheckResult, "withoutSecondLang">,
+): void => {
+  if (withoutSecondLang.length === 0) return;
+  ctx.io.out("");
+  ctx.io.out(ctx.t("cli.check.second-lang"));
+  for (const { topic, parts, cards } of withoutSecondLang)
+    ctx.io.out(
+      `  ${ctx.t("cli.check.second-lang.topic", { topic, missing: [...parts, ...cards].join(", ") })}`,
+    );
+};

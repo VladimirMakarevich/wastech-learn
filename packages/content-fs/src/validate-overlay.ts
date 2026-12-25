@@ -21,7 +21,7 @@ import {
   type Finding,
   type LintFinding,
 } from "@wastech-learn/core";
-import { readGitBaseline } from "./git-baseline.js";
+import { readGitAdded, readGitBaseline } from "./git-baseline.js";
 import { readCanonicalPreset } from "./preset.js";
 import { MDLINT_CONFIG_FILE } from "./repo.js";
 import type { Workspace } from "./workspace.js";
@@ -161,11 +161,12 @@ export const validateOverlay = async (
   options: OverlayOptions = {},
 ): Promise<ValidationReport> => {
   const snapshot = await workspace.snapshot();
-  const [base, preset, git] = await Promise.all([
+  const [base, preset, git, gitAdded] = await Promise.all([
     workspace.derived("lint-base", () => loadLintBase(workspace.root)),
     readCanonicalPreset(),
     // Read for every call, not cached: a commit changes HEAD without touching any content file.
     readGitBaseline(workspace.root),
+    readGitAdded(workspace.root),
   ]);
   // The large-edit warning compares a changed card with its committed text; a file clean on disk is
   // its committed text, and git lists only files that already differ.
@@ -176,6 +177,13 @@ export const validateOverlay = async (
       gitBaseline.set(path, current);
     }
   }
+  const added =
+    gitAdded === undefined
+      ? undefined
+      : new Set([
+          ...gitAdded,
+          ...[...overlay.keys()].filter((path) => !snapshot.files.has(path)),
+        ]);
   const tiers = async (
     layer: ReadonlyMap<string, string | null>,
   ): Promise<Tiers> => ({
@@ -184,6 +192,7 @@ export const validateOverlay = async (
         files: withOverlay(snapshot.files, layer),
         preset,
         baseline: gitBaseline,
+        ...(added === undefined ? {} : { added }),
       })
     ).findings,
     lint: lintWithOverlay(workspace.root, base, layer),

@@ -10,6 +10,8 @@ export const cliEn = {
   "cli.check.goals.planned": "Goals: planned topics that are not written yet",
   "cli.check.goals.captured": "Goals: every planned topic is written",
   "cli.check.goals.goal": "{goal}: {topics}",
+  "cli.check.second-lang": "In one language only",
+  "cli.check.second-lang.topic": "{topic}: {missing}",
   "cli.build.written": "Bundle written to {file}: {topics}, {cards}",
   "cli.build.blocked": "Bundle not written: fix the errors above and run again",
   "cli.serve.listening":

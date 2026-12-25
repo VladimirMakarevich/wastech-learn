@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { cli, goldenCopy, tempDir } from "./helpers.js";
+import { bilingualCopy, cli, goldenCopy, tempDir } from "./helpers.js";
 
 const BASIC_CARD = "content/dotnet/async-await/cards/capexe3a.md";
 
@@ -10,12 +10,43 @@ describe("wastech-learn check", () => {
     const root = await goldenCopy();
     const result = await cli(["check", "--content", root, "--lang", "en"]);
     expect(result).toMatchObject({ code: 0, err: "" });
-    expect(result.out).toBe("30 cards checked, no findings");
+    expect(result.out.split("\n")[0]).toBe("30 cards checked, no findings");
   });
 
   it("speaks the repository's uiLanguage when --lang is absent", async () => {
     const result = await cli(["check", "--content", await goldenCopy()]);
-    expect(result.out).toBe("Проверено: 30 карточек, замечаний нет");
+    expect(result.out.split("\n")[0]).toBe(
+      "Проверено: 30 карточек, замечаний нет",
+    );
+  });
+
+  it("lists what has no second language, without failing the run or naming other topics", async () => {
+    const root = await bilingualCopy();
+    // An archived topic is no longer studied, and an empty summary has nothing to translate.
+    const archived = join(root, "content/architecture/backpressure/index.md");
+    await writeFile(
+      archived,
+      (await readFile(archived, "utf8")).replace(
+        "status: active",
+        "status: archived",
+      ),
+    );
+    const summary = join(root, "content/dotnet/async-await/summary.md");
+    const text = await readFile(summary, "utf8");
+    await writeFile(
+      summary,
+      text.replace(/^(## .+)\n[\s\S]*?(?=^## |$(?![\s\S]))/gm, "$1\n\n"),
+    );
+    const result = await cli(["check", "--content", root, "--lang", "ru"]);
+    expect(result.code).toBe(0);
+    expect(result.out).toContain(
+      [
+        "Без второго языка",
+        "  dotnet/async-await: key idea, 7388t2qp, 73y2xbmz, 7ws01vt6, 8cjwncpr, c4tgqvdp, capexe3a",
+      ].join("\n"),
+    );
+    expect(result.out).not.toContain("lang-pl/");
+    expect(result.out).not.toContain("architecture/backpressure:");
   });
 
   it("exits 1 and names the file and rule of an error, without quoting the card", async () => {
@@ -75,7 +106,7 @@ describe("wastech-learn check", () => {
   it("accepts common options before the command", async () => {
     const root = await goldenCopy();
     const result = await cli(["--lang", "en", "--content", root, "check"]);
-    expect(result).toMatchObject({
+    expect({ ...result, out: result.out.split("\n")[0] }).toMatchObject({
       code: 0,
       out: "30 cards checked, no findings",
     });

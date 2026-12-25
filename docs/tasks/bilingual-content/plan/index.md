@@ -14,7 +14,7 @@
 | 02 | [Модель и bundle](02-core-model.md) | Разбор второго текста, хеши, bundle, поиск, `shownLang`, фикстура | 01 | ☑ |
 | 03 | [Проверки и пресет](03-check-and-preset.md) | Правила `translation-*`, список без второго языка, пресет 2, пробный перевод | 02 | ☑ |
 | 04 | [Сессия и журнал](04-session-and-log.md) | `lang` в событии, хеш по языку, «изменена» по двум текстам | 02 | ☑ |
-| 05 | [Запись](05-write.md) | `translation` в карточках, `saveTranslation`, `studyLang`, сервер | 03 | ☐ |
+| 05 | [Запись](05-write.md) | `translation` в карточках, `saveTranslation`, `studyLang`, сервер | 03 | ☑ |
 | 06 | [MCP](06-mcp.md) | `save_translation`, язык в инструментах контента и квиза | 04, 05 | ☐ |
 | 07 | [Skills](07-skills.md) | `learn-translate`, два языка в захвате, импорте, квизе и цели | 06 | ☐ |
 | 08 | [Review](08-app-review.md) | Выбор языка, переключение, второй текст | 04 | ☐ |

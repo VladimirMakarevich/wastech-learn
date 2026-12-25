@@ -1,7 +1,7 @@
 import type { Finding } from "../../finding.js";
 import type { Card } from "../../model.js";
-import { findSection, readSections } from "../../parse/sections.js";
-import { splitFrontMatter } from "../../parse/front-matter.js";
+import { findSection } from "../../parse/sections.js";
+import { earlierDocument } from "../baseline.js";
 import { ACTIVE_EDIT_THRESHOLD } from "../limits.js";
 import { wordsOf } from "../markdown-metrics.js";
 
@@ -32,20 +32,6 @@ export const changedWordShare = (before: string, after: string): number => {
   return 1 - longestCommonSubsequence(a, b) / longest;
 };
 
-const baselineSections = (text: string) => {
-  const split = splitFrontMatter(text);
-  if (!split.ok) return undefined;
-  const { data } = split;
-  const status: unknown =
-    typeof data === "object" && data !== null && "status" in data
-      ? data.status
-      : undefined;
-  return {
-    status,
-    sections: readSections(split.body, split.bodyLine).sections,
-  };
-};
-
 /**
  * Keeping a card's id keeps its review history, which is right for a typo and wrong for a new meaning:
  * the history then describes a different card. A large rewrite of an active card is flagged so the author
@@ -62,7 +48,7 @@ export const checkActiveEdit = (
     if (card.frontMatter.status !== "active") continue;
     const previousText = baseline.get(card.file);
     if (previousText === undefined) continue;
-    const previous = baselineSections(previousText);
+    const previous = earlierDocument(previousText);
     if (previous?.status !== "active") continue;
     for (const section of [card.question, card.answer]) {
       const before = findSection(previous.sections, section.name);

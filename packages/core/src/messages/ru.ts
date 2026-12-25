@@ -113,6 +113,18 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
     "В Sources нет ссылки на секцию ../summary.md#: добавь её",
   "finding.active-edit":
     "{section} активной карточки изменён на {percent}%: если смысл другой, переведи её в retired и заведи новую",
+  "finding.translation-lang":
+    "@{lang} здесь не второй язык: ru идёт в паре с en, у тем lang-* пары нет",
+  "finding.translation-section":
+    "Секции ## {section} во втором тексте не бывает: переименуй её или убери",
+  "finding.translation-incomplete":
+    "В двух текстах разные части: нет ## {section}, добавь её или убери парную",
+  "finding.translation-cloze":
+    "Пропуски cloze не такие, как в основном вопросе: используй {expected}",
+  "finding.translation-rubric":
+    "Рубрики не совпадают: нужно одинаковое число пунктов и (!) у тех же пунктов",
+  "finding.translation-behind":
+    "После последнего коммита изменился только текст на {changed}, а на {behind} - нет: проверь, что смысл один",
   "finding.card-id-changed":
     "id остаётся {id}: под ним хранится история повторений карточки",
   "finding.preset-invalid":

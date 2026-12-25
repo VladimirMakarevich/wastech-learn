@@ -97,6 +97,18 @@ export const en = {
     "Sources have no link to a ../summary.md# section: add one",
   "finding.active-edit":
     "{section} of an active card changed by {percent}%: if the meaning changed, retire it and add a new card",
+  "finding.translation-lang":
+    "@{lang} is not the second language here: ru pairs with en, and lang-* topics have no pair",
+  "finding.translation-section":
+    "## {section} is not part of a second text: rename it or drop it",
+  "finding.translation-incomplete":
+    "The two texts differ in parts: there is no ## {section}, add it or drop its pair",
+  "finding.translation-cloze":
+    "Cloze gaps differ from the primary question: use {expected}",
+  "finding.translation-rubric":
+    "The two rubrics differ: keep the same number of items and (!) on the same ones",
+  "finding.translation-behind":
+    "The {changed} text changed since the last commit and the {behind} one did not: check that both say the same",
   "finding.card-id-changed":
     "The id stays {id}: the card's review history is kept under it",
   "finding.preset-invalid":

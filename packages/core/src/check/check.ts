@@ -14,6 +14,13 @@ import { PRESET_COPY_FILE, checkPresetDrift } from "./rules/preset-drift.js";
 import { checkQuestionWords } from "./rules/question-words.js";
 import { checkRubric } from "./rules/rubric.js";
 import { checkSummaryLink } from "./rules/summary-link.js";
+import { checkTranslationBehind } from "./rules/translation-behind.js";
+import {
+  checkCardTranslation,
+  checkTopicTranslations,
+  withoutSecondLang,
+  type TopicWithoutSecondLang,
+} from "./rules/translation.js";
 import { checkVocab } from "./rules/vocab.js";
 
 const CARD_RULES: readonly ((card: Card) => readonly Finding[])[] = [
@@ -25,6 +32,7 @@ const CARD_RULES: readonly ((card: Card) => readonly Finding[])[] = [
   checkCloze,
   checkVocab,
   checkSummaryLink,
+  checkCardTranslation,
 ];
 
 export interface CheckInput {
@@ -33,6 +41,11 @@ export interface CheckInput {
   readonly preset?: string;
   /** Previous text of the same files, for the large-edit warning; without it the warning is off. */
   readonly baseline?: ReadonlyMap<string, string>;
+  /**
+   * Files the last commit does not have, so a file missing from `baseline` is known to be either new or
+   * unchanged. Without it, whether one language fell behind the other is not checked.
+   */
+  readonly added?: ReadonlySet<string>;
 }
 
 /** Topics a goal plans that are not written yet: a plan ahead of the content, not an error. */
@@ -47,6 +60,8 @@ export interface CheckResult {
   readonly findings: readonly Finding[];
   /** Per active or draft goal with planned topics, in slug order; the exit code never depends on it. */
   readonly plannedTopics: readonly PlannedGoalTopics[];
+  /** Topics with something left in one language only, in path order; the exit code never depends on it. */
+  readonly withoutSecondLang: readonly TopicWithoutSecondLang[];
   readonly errorCount: number;
   readonly warningCount: number;
 }
@@ -83,10 +98,17 @@ export const checkContent = async (input: CheckInput): Promise<CheckResult> => {
     ...checkIdUnique(model.cards),
     ...checkGoals(model.goals, input.files),
     ...checkGlossaries(model.topics, model.cards),
+    ...checkTopicTranslations(model.topics, input.files),
     ...(await checkDiagramFresh(model.diagrams)),
     ...(input.baseline === undefined
       ? []
       : checkActiveEdit(model.cards, input.baseline)),
+    ...(input.baseline === undefined || input.added === undefined
+      ? []
+      : checkTranslationBehind(model, input.files, {
+          baseline: input.baseline,
+          added: input.added,
+        })),
     ...(input.preset === undefined
       ? []
       : checkPresetDrift(input.preset, input.files.get(PRESET_COPY_FILE))),
@@ -96,6 +118,7 @@ export const checkContent = async (input: CheckInput): Promise<CheckResult> => {
     model,
     findings,
     plannedTopics: plannedTopics(model),
+    withoutSecondLang: withoutSecondLang(model),
     errorCount: findings.filter((finding) => finding.severity === "error")
       .length,
     warningCount: findings.filter((finding) => finding.severity === "warning")

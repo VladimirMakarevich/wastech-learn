@@ -11,6 +11,14 @@ export const CARD_SECTIONS = [
   "Sources",
 ] as const;
 
+/** What a card has a second text of; its sources, title and front matter are shared by both languages. */
+export const TRANSLATED_CARD_SECTIONS = [
+  "Question",
+  "Answer",
+  "Rubric",
+  "Explanation",
+] as const;
+
 /** The twelve sections of a technical topic's summary. */
 export const SUMMARY_SECTIONS = [
   "TL;DR",

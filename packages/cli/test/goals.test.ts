@@ -25,12 +25,17 @@ const edit = async (
   await writeFile(path, change(await readFile(path, "utf8")));
 };
 
+// Golden is in one language, so `check` always ends with the list of what has no second one; these tests
+// are about what stands before it.
+const beforeSecondLang = (out: string): string =>
+  out.split("\n\nIn one language only\n")[0] ?? "";
+
 describe("wastech-learn check with goals", () => {
   it("lists planned topics in a Goals block and keeps exit code 0", async () => {
     const root = await goalsCopy();
     const result = await cli(["check", "--content", root, "--lang", "en"]);
     expect(result).toMatchObject({ code: 0, err: "" });
-    expect(result.out).toBe(
+    expect(beforeSecondLang(result.out)).toBe(
       [
         "30 cards checked, no findings",
         "",
@@ -90,10 +95,8 @@ describe("wastech-learn check with goals", () => {
       );
     }
     const result = await cli(["check", "--content", root, "--lang", "en"]);
-    expect(result).toMatchObject({
-      code: 0,
-      out: "30 cards checked, no findings",
-    });
+    expect(result.code).toBe(0);
+    expect(beforeSecondLang(result.out)).toBe("30 cards checked, no findings");
   }, 30_000);
 });
 

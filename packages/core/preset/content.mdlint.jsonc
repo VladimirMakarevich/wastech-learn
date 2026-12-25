@@ -1,5 +1,5 @@
 {
-  // The canonical wastech-mdlint preset for a wastech-learn content repository, preset version 1.
+  // The canonical wastech-mdlint preset for a wastech-learn content repository, preset version 2.
   // mdlint has no `extends`, so the content repository keeps a copy as its wastech-mdlint.config.json;
   // `wastech-learn check` warns when a rule of this preset is missing from the copy or has other options.
   // The copy may add rules of its own, and its descriptions may be in the content's language.
@@ -94,7 +94,7 @@
     {
       "rule": "FM-001",
       "options": {
-        "files": ["content/*/*/summary.md"],
+        "files": ["content/*/*/summary.md", "content/*/*/summary.*.md"],
         "required": ["status", "updated"],
       },
     },
@@ -119,6 +119,7 @@
         "required": ["title", "lang", "status", "created", "origin", "phases"],
         "allowed": {
           "lang": ["en", "ru", "pl"],
+          "studyLang": ["ru", "en"],
           "status": ["draft", "active", "done", "archived"],
           "origin": ["claude-code", "codex", "chatgpt", "manual", "import"],
         },
@@ -150,7 +151,21 @@
       "options": {
         "files": ["content/**/cards/*.md"],
         "level": 2,
-        "order": ["Question", "Answer", "Rubric", "Explanation", "Sources"],
+        "order": [
+          "Question",
+          "Answer",
+          "Rubric",
+          "Explanation",
+          "Sources",
+          "Question@ru",
+          "Answer@ru",
+          "Rubric@ru",
+          "Explanation@ru",
+          "Question@en",
+          "Answer@en",
+          "Rubric@en",
+          "Explanation@en",
+        ],
       },
     },
     {
@@ -199,6 +214,49 @@
           "Self-check",
           "Related",
           "Open questions",
+          "Sources",
+        ],
+      },
+    },
+    // A summary in the second language: the same template without the open questions, which stay in the
+    // primary language only.
+    {
+      "rule": "SEC-001",
+      "options": {
+        "files": ["content/*/*/summary.*.md"],
+        "exclude": ["content/lang-*/**"],
+        "sections": [
+          "TL;DR",
+          "Mental model",
+          "Diagram",
+          "Worked example",
+          "Trade-offs",
+          "When not to use",
+          "Misconceptions",
+          "Comparison",
+          "Self-check",
+          "Related",
+          "Sources",
+        ],
+      },
+    },
+    {
+      "rule": "SEC-002",
+      "options": {
+        "files": ["content/*/*/summary.*.md"],
+        "exclude": ["content/lang-*/**"],
+        "level": 2,
+        "order": [
+          "TL;DR",
+          "Mental model",
+          "Diagram",
+          "Worked example",
+          "Trade-offs",
+          "When not to use",
+          "Misconceptions",
+          "Comparison",
+          "Self-check",
+          "Related",
           "Sources",
         ],
       },
@@ -257,8 +315,8 @@
         "overrides": [
           {
             "pattern": "content/**/cards/*.md",
-            "lines": { "warn": 40, "error": 60 },
-            "bytes": { "warn": 2048, "error": 3072 },
+            "lines": { "warn": 80, "error": 120 },
+            "bytes": { "warn": 4096, "error": 6144 },
           },
           {
             "pattern": "content/*/*/index.md",
@@ -267,6 +325,11 @@
           },
           {
             "pattern": "content/*/*/summary.md",
+            "lines": { "warn": 150, "error": 220 },
+            "bytes": { "warn": 12288, "error": 18432 },
+          },
+          {
+            "pattern": "content/*/*/summary.*.md",
             "lines": { "warn": 150, "error": 220 },
             "bytes": { "warn": 12288, "error": 18432 },
           },
@@ -334,7 +397,7 @@
         "files": ["content/**/cards/*.md"],
         "assert": {
           "kind": "contentNotMatch",
-          "pattern": "## Question\\s+(\\[[^\\]]+\\]\\s*)?(Верно ли|Можно ли|Является ли|Is |Does |Can )",
+          "pattern": "## Question(@\\w+)?\\s+(\\[[^\\]]+\\]\\s*)?(Верно ли|Можно ли|Является ли|Is |Does |Can )",
         },
       },
     },

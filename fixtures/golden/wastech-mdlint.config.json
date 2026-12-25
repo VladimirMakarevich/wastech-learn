@@ -1,5 +1,5 @@
 {
-  // Пресет контента из wastech-learn: docs/quality/mdlint-policy.md (версия пресета 1).
+  // Пресет контента из wastech-learn: docs/quality/mdlint-policy.md (версия пресета 2).
   // В mdlint нет `extends`, поэтому пресет копируется; расхождение с пресетом из CLI покажет `wastech-learn check`.
   "$schema": "./node_modules/@wastech-mdlint/cli/schema.json",
   "include": ["content/**/*.md", "goals/**/*.md", "inbox/*.md", "journal/*.md", "./*.md"],
@@ -43,7 +43,7 @@
         "patterns": { "created": "^\\d{4}-\\d{2}-\\d{2}$", "related": "^[a-z0-9-]+/[a-z0-9-]+$" }
       }
     },
-    { "rule": "FM-001", "options": { "files": ["content/*/*/summary.md"], "required": ["status", "updated"] } },
+    { "rule": "FM-001", "options": { "files": ["content/*/*/summary.md", "content/*/*/summary.*.md"], "required": ["status", "updated"] } },
     { "rule": "FM-001", "options": { "files": ["content/*/*/materials.md"], "required": ["updated"] } },
     { "rule": "FM-001", "options": { "files": ["content/*/*/glossary.md"], "required": ["updated"] } },
     {
@@ -53,6 +53,7 @@
         "required": ["title", "lang", "status", "created", "origin", "phases"],
         "allowed": {
           "lang": ["en", "ru", "pl"],
+          "studyLang": ["ru", "en"],
           "status": ["draft", "active", "done", "archived"],
           "origin": ["claude-code", "codex", "chatgpt", "manual", "import"]
         },
@@ -68,7 +69,11 @@
       "options": {
         "files": ["content/**/cards/*.md"],
         "level": 2,
-        "order": ["Question", "Answer", "Rubric", "Explanation", "Sources"]
+        "order": [
+          "Question", "Answer", "Rubric", "Explanation", "Sources",
+          "Question@ru", "Answer@ru", "Rubric@ru", "Explanation@ru",
+          "Question@en", "Answer@en", "Rubric@en", "Explanation@en"
+        ]
       }
     },
     { "rule": "SEC-001", "options": { "files": ["content/*/*/index.md"], "sections": ["Key idea", "Pretest", "Cards"] } },
@@ -91,6 +96,30 @@
                   "Misconceptions", "Comparison", "Self-check", "Related", "Open questions", "Sources"]
       }
     },
+    // Summary на втором языке: тот же шаблон без Open questions - вопросы остаются на основном языке.
+    {
+      "rule": "SEC-001",
+      "options": {
+        "files": ["content/*/*/summary.*.md"],
+        "exclude": ["content/lang-*/**"],
+        "sections": [
+          "TL;DR", "Mental model", "Diagram", "Worked example", "Trade-offs", "When not to use",
+          "Misconceptions", "Comparison", "Self-check", "Related", "Sources"
+        ]
+      }
+    },
+    {
+      "rule": "SEC-002",
+      "options": {
+        "files": ["content/*/*/summary.*.md"],
+        "exclude": ["content/lang-*/**"],
+        "level": 2,
+        "order": [
+          "TL;DR", "Mental model", "Diagram", "Worked example", "Trade-offs", "When not to use",
+          "Misconceptions", "Comparison", "Self-check", "Related", "Sources"
+        ]
+      }
+    },
     {
       "rule": "SEC-001",
       "options": {
@@ -109,9 +138,10 @@
       "options": {
         "lines": { "warn": 300 },
         "overrides": [
-          { "pattern": "content/**/cards/*.md", "lines": { "warn": 40, "error": 60 }, "bytes": { "warn": 2048, "error": 3072 } },
+          { "pattern": "content/**/cards/*.md", "lines": { "warn": 80, "error": 120 }, "bytes": { "warn": 4096, "error": 6144 } },
           { "pattern": "content/*/*/index.md", "lines": { "warn": 60, "error": 90 }, "bytes": { "warn": 4096, "error": 6144 } },
           { "pattern": "content/*/*/summary.md", "lines": { "warn": 150, "error": 220 }, "bytes": { "warn": 12288, "error": 18432 } },
+          { "pattern": "content/*/*/summary.*.md", "lines": { "warn": 150, "error": 220 }, "bytes": { "warn": 12288, "error": 18432 } },
           { "pattern": "content/*/*/materials.md", "lines": { "warn": 120, "error": 200 }, "bytes": { "warn": 10240, "error": 16384 } },
           { "pattern": "content/*/*/glossary.md", "lines": { "warn": 120, "error": 200 }, "bytes": { "warn": 12288, "error": 18432 } },
           { "pattern": "goals/*/index.md", "lines": { "warn": 60, "error": 90 }, "bytes": { "warn": 4096, "error": 6144 } },
@@ -146,7 +176,7 @@
         "files": ["content/**/cards/*.md"],
         "assert": {
           "kind": "contentNotMatch",
-          "pattern": "## Question\\s+(\\[[^\\]]+\\]\\s*)?(Верно ли|Можно ли|Является ли|Is |Does |Can )"
+          "pattern": "## Question(@\\w+)?\\s+(\\[[^\\]]+\\]\\s*)?(Верно ли|Можно ли|Является ли|Is |Does |Can )"
         }
       }
     },
