@@ -15,7 +15,7 @@
 - [ ] Ни в одном `package.json` нет новых зависимостей (AE-N06); бюджет `initial` в `angular.json` не превышен.
 - [ ] Границы пакетов не ослаблены: `eslint.config.js` не менялся ради импорта; `core` без Node API.
 - [ ] Тесты работают на копиях: `fixtures/golden` после `npm test` и `npm run test:e2e` не изменён (`git status` чистый).
-- [ ] Редактор в Cards, на Topic и на Review прошёл ревью дизайна по [DESIGN.md](../../../DESIGN.md) (skill `impeccable`) в тёмной и светлой темах; замечания исправлены или записаны в [questions.md](questions.md).
+- [x] Редактор в Cards, на Topic и на Review прошёл ревью дизайна по [DESIGN.md](../../../DESIGN.md) (skill `impeccable`) в тёмной и светлой темах; замечания исправлены или записаны в [questions.md](questions.md). Принято владельцем 2026-12-25.
 - [ ] Прототип `prototypes/desktop-ui` не изменён.
 
 ## Документы, которые двигаются вместе с кодом
