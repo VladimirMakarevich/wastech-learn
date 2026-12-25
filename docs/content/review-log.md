@@ -27,6 +27,7 @@
   "grader": "self",
   "confidence": 2,
   "durMs": 8400,
+  "lang": "ru",
   "contentHash": "sha256:9f2c…",
   "sched": "ts-fsrs@6.0.1/FSRS-7"
 }
@@ -46,7 +47,8 @@
 | `grader` | string | `self` или `ai:<client>` (например, `ai:claude-code`) |
 | `confidence` | 1-3 / null | Уверенность до показа ответа (LP-08) |
 | `durMs` | int | Время ответа, обрезается сверху на 120 000 |
-| `contentHash` | string | Хэш секций Question и Answer в момент события |
+| `lang` | `en` / `ru` / `pl` | Необязательно: язык, на котором показан ответ ([multilang](multilang.md)). На расписание не влияет; в старых строках его нет |
+| `contentHash` | string | Хэш вопроса и ответа на этом языке в момент события |
 | `sched` | string | Версия планировщика и модели |
 | `target` | ULID | Для `undo`: id отменяемого события |
 | `due` | ISO-8601 | Для `manual_due`: новая дата |

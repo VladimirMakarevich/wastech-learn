@@ -47,7 +47,8 @@ flowchart LR
 - Смешанные сессии и cram (FR-212, FR-213), журнал рефлексии (FR-406).
 - Новые типы карточек: `design`, `bug`, `explain`, `occlusion`, `draw`, `salience`.
 - D2 и Excalidraw (FR-114), карта знаний (FR-308).
-- Piper TTS, type-in answer, переводы (FR-506…FR-508).
+- Piper TTS, type-in answer (FR-506, FR-508).
+- Второй язык технических тем (FR-507, FR-511, FR-512) делается раньше фазы, вместе с обкаткой: спека [bilingual-content](tasks/bilingual-content/index.md).
 - Экспорт в Anki (FR-314), подключаемые грейдеры `claude-cli` и `api`.
 - MCP Apps для квиза в локальном чате (FR-113).
 

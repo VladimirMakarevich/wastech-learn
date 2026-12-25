@@ -1,6 +1,6 @@
 # Файлы темы
 
-Тема - это папка `content/<domain>/<topic>/`. В ней три обязательных файла (`index.md`, `summary.md`, `materials.md`), необязательный [глоссарий](topic-glossary.md) `glossary.md` и папки `cards/` и `diagrams/`. Front matter проверяется FM-001, секции - SEC-001 и SEC-002 ([mdlint-policy](../quality/mdlint-policy.md)). Заголовки секций - фиксированные английские ключи на любом языке темы. UI показывает их в переводе.
+Тема - это папка `content/<domain>/<topic>/`. В ней три обязательных файла (`index.md`, `summary.md`, `materials.md`), необязательные [глоссарий](topic-glossary.md) `glossary.md` и summary на втором языке `summary.<lang>.md`, папки `cards/` и `diagrams/`. Front matter проверяется FM-001, секции - SEC-001 и SEC-002 ([mdlint-policy](../quality/mdlint-policy.md)). Заголовки секций - фиксированные английские ключи на любом языке темы. UI показывает их в переводе.
 
 ## `index.md` - паспорт темы
 
@@ -8,7 +8,7 @@
 ---
 title: Backpressure
 domain: architecture
-lang: en               # en | ru | pl - язык контента темы
+lang: en               # en | ru | pl - основной язык темы
 status: active         # draft | active | archived
 familiarity: new       # new | familiar - влияет на поведение тьютора (LP-14)
 created: 2026-11-25
@@ -21,6 +21,7 @@ related: [architecture/rate-limiting, dotnet/channels]
 | Секция | Содержание |
 | --- | --- |
 | `## Key idea` | Суть в одном предложении, своими словами (из brain dump) |
+| `## Key idea@<lang>` | Необязательно: та же мысль на втором языке, сразу после `## Key idea` |
 | `## Pretest` | 3-5 pre-questions с первым ответом и уверенностью. Потом можно сравнить с итоговым пониманием |
 | `## Cards` | Ссылки на карточки: `- [Короткий заголовок](cards/7k2m9xqd.md)`. Список ведут инструменты |
 
@@ -50,6 +51,15 @@ Summary нужен для чтения и углубления, а не для �
 **Шаблон языковой темы** (`content/lang-*/`): `TL;DR`, `Rules`, `Examples`, `Exceptions`, `Comparison`, `Self-check`, `Related`, `Sources`.
 
 Лимит - 150/220 строк, 12/18 KB. Если summary перерос лимит, тема слишком широкая: её делят на две темы и связывают через `related`. При повторном визите summary уплотняют (progressive summarization), а не наращивают.
+
+### `summary.<lang>.md` - второй язык
+
+У технической темы на ru или en рядом может лежать summary на другом языке пары: `summary.ru.md` у английской темы, `summary.en.md` у русской ([ADR-0020](../adr/0020-bilingual-topics.md)).
+
+- Начинается с `# <название темы на втором языке>`; front matter, ключи и порядок секций те же, поэтому якорь `#trade-offs` ведёт к одной секции любого текста.
+- Секции `## Open questions` в нём нет: это вопросы пользователя к самому себе, они остаются на основном языке.
+- Лимиты те же и считаются для каждого файла отдельно.
+- `materials.md`, `glossary.md`, pretest и подписи внутри диаграмм второго языка не имеют.
 
 ## `materials.md` - материалы для углубления
 

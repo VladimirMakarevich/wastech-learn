@@ -39,7 +39,8 @@
 | Самооценка + ИИ для открытых карточек | FR-209, FR-210, [ADR-0009](../adr/0009-ai-suggests-user-confirms.md) |
 | 4 кнопки | FR-202, FR-216, [ADR-0005](../adr/0005-four-button-rating.md) |
 | Нерегулярный ритм | FR-207, FR-208, FR-401 |
-| Языки en/ru/pl, польский с самого начала | FR-501…FR-509, [ADR-0011](../adr/0011-language-per-topic.md) |
+| Языки en/ru/pl, польский с самого начала | FR-501…FR-509, [ADR-0020](../adr/0020-bilingual-topics.md) |
+| Карточки и summary сразу на ru и en, прогресс общий | FR-507, FR-511, FR-512, [ADR-0020](../adr/0020-bilingual-topics.md) |
 | ИИ предлагает, я отбираю | FR-102, FR-103 |
 | Визуал: схемы, таблицы, карты, код | FR-111, FR-114, FR-308, FR-309 |
 | VS Code | FR-215, FR-312 |
