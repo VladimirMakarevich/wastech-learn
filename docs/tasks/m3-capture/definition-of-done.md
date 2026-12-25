@@ -16,10 +16,10 @@
 
 ## Документы, которые двигаются вместе с кодом
 
-- [ ] Статусы: FR-101…FR-111, FR-115…FR-117, FR-210 → `done`; FR-205 и FR-211 → `accepted` (в вебе - M4).
+- [x] Статусы: FR-101…FR-111, FR-115…FR-117, FR-210 → `done`; FR-205 и FR-211 планировались в `accepted`, но уже `done` после M4.
 - [x] [mcp-tools](../../ai/mcp-tools.md): `archive_package`, коды ошибок `PATH_OUTSIDE_CONTENT`, `REQUEST_ID_REUSED`, `ITEM_NOT_ACTIVE`.
 - [x] [capture](../../ai/capture.md): `.mcp.json` с `npx --no-install`, hook через `wastech-learn hook post-tool-use`.
 - [x] [learning-package](../../ai/learning-package.md): шаг `archive_package` вместо переноса внутри импорта, путь к промптам на трёх языках.
 - [x] [components](../../architecture/components.md): `serialize`, `search`, транзакция и хранилище `requestId`.
-- [ ] [roadmap](../../roadmap.md): M3 отмечена сделанной с датой; `AGENTS.md` и `README.md` называют следующую веху.
-- [ ] `index.md` спеки: статус `done`, таблица фаз и журнал изменений актуальны.
+- [x] [roadmap](../../roadmap.md): M3 отмечена сделанной с датой; `AGENTS.md` и `README.md` называют следующую веху.
+- [x] `index.md` спеки: статус `done`, таблица фаз и журнал изменений актуальны.
