@@ -10,6 +10,10 @@ https://github.com/VladimirMakarevich/wastech-learn/tree/main/docs (content/, le
   topic's `index.md` `## Cards` list.
 - Card sections in order: `Question`, `Answer`, then optional `Rubric`, `Explanation`, `Sources`.
   Section headings are fixed English keys in every language; the content is in the topic's `lang`.
+- A technical topic (`lang: ru` or `en`, not `lang-*`) has a second language, the other one of the pair: in a card
+  the sections `Question@<lang>`, `Answer@<lang>`, `Rubric@<lang>`, `Explanation@<lang>` after `Sources`, in the topic
+  `## Key idea@<lang>` and `summary.<lang>.md` without `Open questions`. Both texts say the same; change the meaning
+  in both. The id and the review history are shared.
 - Propose cards as candidates; the user selects and edits them. Never add cards without approval.
 - Fixing a typo keeps the `id`. A change of meaning means a new card and `status: retired` on the old one.
 - Never edit or delete lines in `reviews/**/*.jsonl`. They are append-only; undo is a new event.
@@ -38,7 +42,7 @@ https://github.com/VladimirMakarevich/wastech-learn/tree/main/docs (content/, le
 
 ```bash
 npm run lint                          # must report zero errors before a commit
-npx wastech-learn check --content .   # card limits, cloze, ids; CI runs both
+npx wastech-learn check --content .   # limits, cloze, ids, what has no second language; CI runs both
 ```
 
 The `wastech-mdlint` MCP server is registered in [.mcp.json](.mcp.json). Use its `lint` tool on a draft
@@ -51,7 +55,7 @@ card before writing the file.
   glossaries and diagrams after validating them, and runs the quiz. Prefer its tools to editing content files by hand.
 - Skills: `learn-capture` (study a topic in this chat), `learn-import` (a learning package in `inbox/`),
   `learn-quiz` (review due cards), `learn-goal` (a learning plan as a goal), `learn-glossary` (key terms and
-  buzzwords of a topic). They live in `.claude/skills/` and,
+  buzzwords of a topic), `learn-translate` (the second language of a captured topic). They live in `.claude/skills/` and,
   for Codex, `.agents/skills/`, pinned in `skills-lock.json`. Pass `origin` and the `ai:<origin>` grader of the
   client you run in.
 - A `PostToolUse` hook in `.claude/settings.json` checks every Write or Edit under `content/` and `goals/` and hands

@@ -11,6 +11,7 @@ Turn a conversation into a topic the learner owns: files that pass validation, c
 ## Ground rules
 
 - Speak the user's language. Write every artifact - key idea, cards, summary - in the topic's `lang`; terms of the craft stay in English.
+- A technical topic (`lang` `ru` or `en`, any domain but `lang-*`) is kept in both languages: write its title, key idea, summary and cards in the other one too, natively rather than word for word and with the same meaning. The learner sees both texts before anything is written. Materials, the glossary, the pretest and the open questions stay in `lang`.
 - Never give an answer before the learner has tried. Hints go one step at a time and only after a new attempt: a leading question, a direction, a keyword or partial answer, a worked example, and only then the full answer.
 - One idea at a time, in short segments. Ask the learner to predict ("what does this print?") before showing. Use contrast pairs (Saga vs 2PC) and examples from their stack and projects.
 - Short replies: no preambles, no recaps of what was just said. Every message costs the subscription.
@@ -19,7 +20,7 @@ Turn a conversation into a topic the learner owns: files that pass validation, c
 
 ## Steps
 
-1. **Place the topic.** Settle the domain (kebab-case; a language is `lang-<iso>`), the topic slug (kebab-case, English even for a ru or pl topic), `lang` and `familiarity` (`new` or `familiar`). Call `search` with the topic's words: if the topic exists, extend it instead of creating a second one.
+1. **Place the topic.** Settle the domain (kebab-case; a language is `lang-<iso>`), the topic slug (kebab-case, English even for a ru or pl topic), `lang` and `familiarity` (`new` or `familiar`). For a new technical topic `lang` is the language of this conversation, `ru` or `en`; a topic that exists keeps its own, whatever language you speak now. Call `search` with the topic's words: if the topic exists, extend it instead of creating a second one.
    - The capture command `/learn-capture <domain>/<topic> goal=<slug> module=<id>` names the path, the goal and the module: keep the path exactly as given, because the module already plans it and a renamed topic would stay planned.
    - Without the command, when the learner studies for a goal, `goal_status` shows each module's topics: a planned one keeps the path the module gives it, never a new slug.
 2. **Glossary first, for a new area.** With `familiarity: new`, propose 5-12 key terms and buzzwords with one-line definitions, the way [learn-glossary](../learn-glossary/SKILL.md) does, before any question. The learner edits and confirms them; keep them in the chat and write them with `save_terms` right after `create_topic` (step 6). Skip this for `familiar`, or when the learner declines.
@@ -33,15 +34,17 @@ Turn a conversation into a topic the learner owns: files that pass validation, c
 7. **Candidates.**
    - `search` each idea for duplicates.
    - Draft 8-15 candidates of mixed types, 2-3 per idea from different angles, by the card rules below.
+   - Give each candidate of a technical topic its second text in `translation`: `lang`, question, answer, and a rubric and an explanation when the card has them, with the same cloze gap numbers and the same rubric points in the same order. The limits hold for each text.
    - Check them with `add_cards` and `dryRun: true`; fix limit findings yourself before showing anything.
-   - Show them in the format of [templates/candidates.md](templates/candidates.md), a duplicate from `search` next to its candidate.
-   - The learner keeps, edits or drops each one; what they want later gets `status: draft`. Write only the picked ones with `add_cards`.
+   - Show them in the format of [templates/candidates.md](templates/candidates.md), a duplicate from `search` next to its candidate: the text in the language of the conversation first, the other one under it.
+   - The learner keeps, edits or drops each one, in either language; an edit that changes the meaning goes into both texts. What they want later gets `status: draft`. Write only the picked ones with `add_cards`.
 8. **Summary, materials, diagram, glossary.**
    - `save_summary`: TL;DR and Mental model in the learner's own words from the brain dump; the rest from the dialogue; leave a section empty rather than pad it.
    - `save_materials`: the sources the conversation used or recommended, plus 1-3 primary sources to go deeper - the official documentation or specification, the project's own repository, or a source the field treats as authoritative, such as the maintainers' writing or a standard. Open every link before saving it and keep only those that load and say what the row claims; never write a URL from memory. A primary source gets `Kind` `docs` or `repo`.
    - `save_terms`: terms the dialogue brought up that the learner asked to keep ("add this to the glossary"), confirmed one line each. A term never becomes a card here unless the learner asks to remember it (`remember_term`).
    - `save_diagram`: Mermaid, at most 7 nodes, labels on the edges, alt text that says what the diagram shows. Put the returned `embed` with one or two lines of explanation into the summary's Diagram section with `save_summary`.
-9. **Mini quiz.** `quiz_next` with `scope.topic` and `limit: 3`. For each item: ask, wait for the answer and the confidence, `reveal`, suggest a rating with one line of reasons, then `record_review` with the rating the learner settled on, `aiSuggested`, `grader: ai:<origin>` and the confidence. When the day's new-card limit is used up, `quiz_next` returns fewer items: say so in one line and run the rest with `mode: practice`, which does not schedule them.
+   - `save_translation`, last, once the diagram is in the summary: `title`, `keyIdea` and every written section but Open questions in the second language, the diagram's alt text translated too. Show it to the learner first and write what they confirm. For a topic that existed before, translate only what this conversation added or changed, and offer learn-translate for the rest.
+9. **Mini quiz.** `quiz_next` with `scope.topic` and `limit: 3`. Pass `lang`, the language of the conversation, and give `reveal` and `record_review` the `lang` each item came with. For each item: ask, wait for the answer and the confidence, `reveal`, suggest a rating with one line of reasons, then `record_review` with the rating the learner settled on, `aiSuggested`, `grader: ai:<origin>` and the confidence. When the day's new-card limit is used up, `quiz_next` returns fewer items: say so in one line and run the rest with `mode: practice`, which does not schedule them.
 10. **Close** with one line in the format of [templates/result.md](templates/result.md).
 
 ## Card rules
@@ -63,6 +66,7 @@ Turn a conversation into a topic the learner owns: files that pass validation, c
 
 - The topic has its index, summary, materials and at least one diagram, and `validate` on the topic's files reports 0 errors.
 - A topic captured for a goal sits in its module under the path the module planned.
+- A technical topic has both languages: `wastech-learn check` does not list what this capture wrote.
 - The learner picked 5-12 cards and they are written; the mini quiz is recorded.
 - The one-line result is given.
 

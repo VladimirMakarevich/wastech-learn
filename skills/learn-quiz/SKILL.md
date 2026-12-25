@@ -10,7 +10,7 @@ Recall first, then the answer, then a rating the learner owns. The server never 
 
 ## Ground rules
 
-- Speak the user's language; quote cards in their own language.
+- Speak the user's language; quote each card in the `lang` `quiz_next` gave it.
 - Never show, hint at or paraphrase the answer before the learner has answered. Do not show a card's title either: it can give the answer away.
 - The AI suggests a rating with one line of reasons; the learner's rating is the one recorded.
 - Calm and brief: no praise, no guilt, no "only N left". Numbers, not adjectives ("≈ 6 min").
@@ -22,13 +22,15 @@ Recall first, then the answer, then a rating the learner owns. The server never 
 2. **Batch.** `quiz_next` with `limit` 5 (at most 10), a `scope` when the user named one, `mode: practice` for drilling without moving the schedule.
    - `scope` takes a domain, a topic, a tag, a `goal` (the topics of its active modules) and a `module` with its `goal`; each field narrows the scope further.
    - A goal or module the learner names loosely: read the slug and module id from `goal_status`. A draft module gives an empty scope: say so in one line.
+   - `lang`: leave it out when the scope is a goal with a `studyLang` (`goal_status` shows it) - the goal's language decides. Otherwise pass the language of the conversation. A card without a text in that language comes in its own; ask it as it is and do not translate it.
 3. **Ask.** Show the item's `question` Markdown as it is; a hidden cloze gap shows as `[…]`. Ask for the answer and the confidence: 1 guess, 2 unsure, 3 sure.
-4. **Reveal** with `reveal` only after the answer.
+4. **Reveal** with `reveal` only after the answer, with the `lang` the item came with: a card with two texts fails with `INPUT_INVALID` without it.
+   - The answer in the other language is a second `reveal` with that `lang`, only when the learner asks for it and never before they answered.
    - Types graded by the learner (basic, cloze, reversed, vocab, grammar-cloze): show the answer and ask for the rating.
    - Open answers (scenario, design, explain, and any card with a rubric): grade in the format of [templates/grading.md](templates/grading.md) - each rubric point present, partial or missing with a quote from the answer, then the suggested rating.
    - Rating rules: a required `(!)` point missing → Again (1); all required points with mistakes or slowly → Hard (2); all required points → Good (3); everything, quickly and with extra precision → Easy (4).
    - After a miss, explain it in 1-3 sentences and name the summary section to reread.
-5. **Record** with `record_review`: the rating the learner settled on, `aiSuggested` when you suggested one, `grader: ai:claude-code` (in Codex, `ai:codex`) when you graded and `self` when the learner did, the confidence, `mode` as in step 2, and a `requestId` unique to this answer, such as `quiz-<YYYYMMDD-HHMM>-<item>`. Reuse an id only to retry the same call after a lost reply.
+5. **Record** with `record_review`: the rating the learner settled on, `aiSuggested` when you suggested one, `grader: ai:claude-code` (in Codex, `ai:codex`) when you graded and `self` when the learner did, the confidence, the item's `lang`, `mode` as in step 2, and a `requestId` unique to this answer, such as `quiz-<YYYYMMDD-HHMM>-<item>`. Reuse an id only to retry the same call after a lost reply.
 6. **Follow up.**
    - `suspended: true` means the card lapsed too often and was set aside: say in one line that it waits to be rewritten, not repeated.
    - A wrong answer given with confidence 3 is worth a card that tells the two ideas apart: offer it, and write it only through learn-capture's picking step.
@@ -50,5 +52,5 @@ Recall first, then the answer, then a rating the learner owns. The server never 
 - Do not record a rating the learner did not confirm, and do not record twice for one answer.
 - Do not ask for more than 10 items in one batch.
 - Do not tick an exercise the learner did not do or did not agree to tick.
-- Do not edit cards during the quiz; note the wording problem and fix it later with `update_card` when the learner agrees.
+- Do not edit cards during the quiz; note the wording problem and fix it later with `update_card` when the learner agrees, in both languages when the meaning is touched.
 - Do not use guilt or pressure ("you forgot again", "streak"): a miss is a normal step.

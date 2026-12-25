@@ -14,7 +14,8 @@ When the learner asks how to export from another chat, give them the prompt in t
 
 ## Ground rules
 
-- Speak the user's language; artifacts stay in the package's `lang`.
+- Speak the user's language; a new topic takes the package's `lang`. A package has one language: for a technical topic (`ru` or `en`, not `lang-*`) you write the second one, and the learner sees both before anything is saved.
+- An existing topic keeps its own `lang`. When the package is in the other language of the pair, its text is the second one: cards take it as `translation`, the summary sections go through `save_translation`, and you write the primary text in the topic's `lang`.
 - Change files only through the MCP tools, each write with a `requestId` unique to that write, such as `<topic>-<YYYYMMDD-HHMM>-import-cards`; repeat an id only to retry the same call.
 - An existing topic is extended, never overwritten: summary text the learner already has stays where it is.
 
@@ -25,7 +26,7 @@ When the learner asks how to export from another chat, give them the prompt in t
    - No `package` in the answer: the front matter is unusable. Say which field to fix, in one line, and stop.
    - Findings about candidate cards or material rows: mention them in one line each; broken candidates can still be fixed in the conversation before picking.
 3. **Check for duplicates.** `search` the topic and each candidate's idea. Show what already exists.
-4. **Pick the cards.** Draft every candidate into card fields - a short title, the type, bloom and idea from its heading, the topic's summary section in `sources`, `R:` lines as the rubric, `E:` as the explanation - and validate them with `add_cards` and `dryRun: true`, fixing limit findings yourself. Present them as learn-capture does; the learner keeps, edits or drops each, and what they want later gets `status: draft`.
+4. **Pick the cards.** Draft every candidate into card fields - a short title, the type, bloom and idea from its heading, the topic's summary section in `sources`, `R:` lines as the rubric, `E:` as the explanation, and for a technical topic its second text in `translation`, by the rules of learn-capture - and validate them with `add_cards` and `dryRun: true`, fixing limit findings yourself. Present them as learn-capture does; the learner keeps, edits or drops each, and what they want later gets `status: draft`.
 5. **Write.**
    - A new topic (`topicExists: false`): `create_topic` with the package's domain, topic, `lang`, `familiarity` and key idea, `origin: chatgpt` when `source` is chatgpt and `import` otherwise; then `save_summary` with the package's summary sections.
    - An existing topic: `save_summary` with `merge: true`. Empty sections take the imported text; sections that already say something keep it, and the imported version lands under Open questions for the learner to reconcile.
@@ -33,6 +34,7 @@ When the learner asks how to export from another chat, give them the prompt in t
    - `save_materials` with the package's materials. Open every link first and drop the ones that do not load. When no row is a primary source (official docs or specification, the project's repository), add 1-3 the way learn-capture does.
    - `save_terms` with the package's glossary terms, if the learner keeps them; show them in the format of the learn-glossary draft first.
    - `save_diagram` for each Mermaid block: a kebab-case name and alt text you write from what the diagram shows. Put the returned `embed` into the summary's Diagram section when that section is empty.
+   - `save_translation`, last, for a technical topic: the title, the key idea and the summary sections this import wrote, in the second language, except Open questions. Show it first and write what the learner confirms.
 6. **Validate** the topic's files with `validate`; fix what it reports.
 7. **Archive** the package with `archive_package` and a `requestId`.
 8. **Close** with one line: what was imported and how many cards, as learn-capture does.

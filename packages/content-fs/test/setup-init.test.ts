@@ -68,6 +68,7 @@ describe("init", () => {
       "learn-goal",
       "learn-import",
       "learn-quiz",
+      "learn-translate",
     ]);
     expect(report.skills).toHaveLength(skills.length * 2);
     expect(
@@ -384,6 +385,7 @@ describe("init", () => {
       "learn-goal",
       "learn-import",
       "learn-quiz",
+      "learn-translate",
       "zz-other",
     ]);
   });

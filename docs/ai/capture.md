@@ -6,7 +6,7 @@
 
 | Клиент | Механизм | Фаза |
 | --- | --- | --- |
-| Claude Code (CLI, Desktop Code) | Skills `learn-capture`/`learn-import`/`learn-quiz`/`learn-goal`/`learn-glossary` + stdio MCP `wastech-learn-mcp` + MCP `wastech-mdlint` + hook | MVP |
+| Claude Code (CLI, Desktop Code) | Skills `learn-capture`/`learn-import`/`learn-quiz`/`learn-goal`/`learn-glossary`/`learn-translate` + stdio MCP `wastech-learn-mcp` + MCP `wastech-mdlint` + hook | MVP |
 | Codex (приложение ChatGPT на десктопе, CLI) | Те же skills из `.agents/skills` + тот же stdio MCP через `.codex/config.toml` контент-репозитория; hook нет - правки через `apply_patch` проверяют только инструменты MCP и `check` | MVP |
 | Чаты в браузере (chatgpt.com, Gemini и другие) без MCP | Промпт экспорта → один MD-файл [learning package](learning-package.md) → `inbox/` → `learn-import` в Claude Code | MVP |
 | Claude Desktop (чат) | Тот же stdio MCP через `claude_desktop_config.json` | Later |
@@ -29,18 +29,19 @@ Skills лежат в `wastech-learn/skills/<name>/SKILL.md` и ставятся 
 | [`learn-quiz`](../../skills/learn-quiz/SKILL.md) | «погоняй меня», «квиз 10 минут» | Квиз по due review items с самооценкой или ИИ-оценкой | Батч пройден, события записаны |
 | [`learn-goal`](../../skills/learn-goal/SKILL.md) | «составь план подготовки», «добавь модуль в цель» | Превращает разговор о плане в [цель](../content/goals.md) или дополняет существующую: паспорт, фазы, модули; через `search` отмечает темы «уже есть» и ставит остальные «в план»; черновик правит пользователь, затем `save_goal` с `dryRun` и запись; фокус - только по просьбе | Черновик подтверждён, `save_goal` ответил `written`, назван следующий шаг |
 | [`learn-glossary`](../../skills/learn-glossary/SKILL.md) | «собери глоссарий», «добавь в глоссарий» | Черновик из 8-15 терминов и buzzwords с определениями, правка пользователем, `save_terms` в [глоссарий темы](../content/topic-glossary.md); `remember_term` - только по просьбе | `save_terms` ответил `written` |
+| [`learn-translate`](../../skills/learn-translate/SKILL.md) | «переведи тему на английский», «что ещё не переведено» | Берёт из `wastech-learn check` список без второго языка, показывает перевод частями, пишет подтверждённое через `save_translation`; основной текст и прогресс не меняются | Всё записанное подтвердил пользователь, `check` без ошибок |
 | `learn-fix` | «починим leech» | Разбор fix list | Later |
 | `learn-journal` | «рефлексия» | Три вопроса рефлексии → `journal/YYYY-MM.md` | Later |
 
 ## Ход `learn-capture`
 
-1. Определить домен, тему, `lang` и `familiarity`. Через `search` проверить, нет ли такой темы. Если есть - дополнять её, а не создавать вторую.
+1. Определить домен, тему, `lang` и `familiarity`. У новой технической темы `lang` - язык разговора (ru или en), у существующей он не меняется. Через `search` проверить, нет ли такой темы. Если есть - дополнять её, а не создавать вторую.
 2. **Глоссарий** для `familiarity: new`: 5-12 терминов, после подтверждения - `save_terms` вслед за `create_topic`.
 3. **Pre-questions:** 3-5 вопросов, к каждому ответ и уверенность. Ответы сохраняются в `## Pretest`.
 4. **Диалог** по правилам [тьютора](tutor-and-grading.md).
 5. **Brain dump:** пользователь формулирует TL;DR и ментальную модель. ИИ отмечает пробелы.
-6. **Кандидаты:** `search` по дублям → 8-15 кандидатов разных типов → `add_cards` с `dryRun: true` (валидация) → пользователь отбирает и правит → `add_cards` без `dryRun`.
-7. **Summary, материалы, визуал:** `save_summary`, `save_materials`, `save_diagram`. В материалы, кроме источников из разговора, идут 1-3 первоисточника для углубления: официальная документация или спецификация, репозиторий проекта, признанный источник. Каждую ссылку агент открывает перед записью; адреса по памяти не пишутся.
+6. **Кандидаты:** `search` по дублям → 8-15 кандидатов разных типов с текстом на обоих языках (`translation`) → `add_cards` с `dryRun: true` (валидация) → пользователь видит оба текста, отбирает и правит любой из них → `add_cards` без `dryRun`.
+7. **Summary, материалы, визуал:** `save_summary`, `save_materials`, `save_diagram`. В материалы, кроме источников из разговора, идут 1-3 первоисточника для углубления: официальная документация или спецификация, репозиторий проекта, признанный источник. Каждую ссылку агент открывает перед записью; адреса по памяти не пишутся. Последней записью, когда диаграмма уже в summary, `save_translation` добавляет название, ключевую идею и секции на втором языке.
 8. **Мини-квиз:** 3 только что созданные карточки через `quiz_next` и `record_review`.
 9. Короткий итог: что создано, сколько карточек, сколько времени займёт первое повторение.
 
