@@ -4,6 +4,7 @@ import {
   type Goal,
   type GoalStatus as GoalLifecycle,
   type GoalStatusInput,
+  type StudyLang,
 } from "@wastech-learn/core";
 import {
   goalProgress,
@@ -62,6 +63,8 @@ export interface GoalStatusEntry {
   /** The goal whose topics the queue introduces first, by the same rules the app follows. */
   readonly focus: boolean;
   readonly horizon: string | null;
+  /** The language to quiz the goal's cards in; `null` when the passport names none. */
+  readonly studyLang: StudyLang | null;
   readonly coverage: { readonly captured: number; readonly total: number };
   /** Mean retrievability now of the reviewed items; `null` while none was reviewed. */
   readonly retrievability: number | null;
@@ -118,6 +121,7 @@ const entryOf = (
     status: frontMatter.status,
     focus: focus === goal.slug,
     horizon: frontMatter.horizon ?? null,
+    studyLang: frontMatter.studyLang ?? null,
     coverage: progress.coverage,
     retrievability: rounded(progress.retrievability),
     forecast: rounded(progress.forecast),

@@ -21,6 +21,7 @@ const ALL_TOOLS = [
   "save_materials",
   "save_summary",
   "save_terms",
+  "save_translation",
   "search",
   "undo_last",
   "update_card",

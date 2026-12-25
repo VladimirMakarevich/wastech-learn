@@ -2,7 +2,7 @@
 
 [⌂ plan](index.md) · [спека](../index.md)
 
-- **Статус:** ☐
+- **Статус:** ☑
 - **Зависит от:** 04, 05
 - **Даёт:** `save_translation`, язык в инструментах контента и квиза
 
@@ -33,5 +33,5 @@
 
 ## Приёмка фазы
 
-- [ ] AC-F06, AC-F09a, AC-F09b, AC-F10a, AC-F10b, AC-F10e, AC-F11b, AC-F18, AC-F18b, часть AC-F19 о `record_review`.
-- [ ] `npm run lint` и `npm test` зелёные.
+- [x] AC-F06, AC-F09a, AC-F09b, AC-F10a, AC-F10b, AC-F10e, AC-F11b, AC-F18, AC-F18b, часть AC-F19 о `record_review`.
+- [x] `npm run lint` и `npm test` зелёные.

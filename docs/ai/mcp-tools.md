@@ -17,9 +17,10 @@
 | Инструмент | Вход | Выход | Побочные эффекты | Фаза |
 | --- | --- | --- | --- | --- |
 | `create_topic` | `domain`, `topic`, `title`, `lang`, `familiarity`, `keyIdea`, `pretest[]` (`question`, `answer?`, `confidence?`), `tags[]`, `related[]`, `origin`, `goal?` и `module?` (только вместе) | тема, пути, находки | Создаёт `index.md`, а также пустые по шаблону `summary.md` и `materials.md`; с `goal` и `module` дописывает путь темы в `topics` модуля, если его там нет, - той же записью | MVP |
-| `add_cards` | `topic`, `cards[]` (`title`, `type`, `bloom`, `grading`, `status`, `idea`, `tags`, `question`, `answer`, `rubric[]?`, `explanation?`, `sources[]`), `origin` | `ids[]`, пути, находки | Создаёт `cards/<id>.md`, дописывает ссылки в `## Cards` в `index.md` | MVP |
-| `update_card` | `id`, `fields`, `meaningChanged` | id, `retired`, пути, находки | Правит файл; новый `title` обновляет и строку в `## Cards`; при `meaningChanged` старая карточка уходит в `retired`, новая получает новый `id` | MVP |
+| `add_cards` | `topic`, `cards[]` (`title`, `type`, `bloom`, `grading`, `status`, `idea`, `tags`, `question`, `answer`, `rubric[]?`, `explanation?`, `sources[]`, `translation?`), `origin` | `ids[]`, пути, находки | Создаёт `cards/<id>.md` с обоими текстами, дописывает ссылки в `## Cards` в `index.md` | MVP |
+| `update_card` | `id`, `fields` (и `translation`), `meaningChanged` | id, `retired`, пути, находки | Правит файл; новый `title` обновляет и строку в `## Cards`; при `meaningChanged` старая карточка уходит в `retired`, новая получает новый `id` | MVP |
 | `save_summary` | `topic`, `sections` (по именам шаблона), `status?`, `merge?` | путь, находки | Переписывает переданные секции, остальные оставляет; с `merge` заполняет только пустые секции, а новый текст непустых кладёт в `## Open questions`. Файл, который не читается как front matter плюс секции, не перезаписывается | MVP |
+| `save_translation` | `topic`, `lang`, `title?`, `keyIdea?`, `sections?`, `cards[]?` (`id`, `question`, `answer`, `rubric[]?`, `explanation?`; до 20) | тема, пути, id карточек, находки | Создаёт или дополняет второй язык темы одной записью; основной текст не меняет | Later |
 | `save_materials` | `topic`, `items[]` (`title`, `url`, `kind`, `why`, `status`) | путь, находки | Дописывает строки в таблицу; ссылка, которая уже есть, остаётся как есть | MVP |
 | `save_terms` | `topic`, `terms[]` (`term`, `kind`: `term`/`buzzword`, `definition`) | путь, `added`, `updated`, `unchanged`, `elsewhere`, находки | Создаёт или дополняет [глоссарий](../content/topic-glossary.md): новый термин в конец, известный - новое определение | MVP |
 | `remember_term` | `topic`, `term`, `origin` | `id`, пути, находки | Карточка `reversed`, ссылка в `## Cards` и id термина - одной записью | MVP |
@@ -29,6 +30,8 @@
 | `import_package` | путь в `inbox/` | разобранный пакет: тема, summary, материалы, диаграммы, кандидаты; `topicExists`; находки | - (запись идёт через инструменты выше) | MVP |
 | `archive_package` | путь в `inbox/`, `requestId`, `dryRun` | откуда и куда | Переносит пакет в `inbox/done/` после отбора | MVP |
 
+**Второй язык** ([формат](../content/multilang.md#второй-язык)). `translation` - `{ lang, question, answer, rubric?, explanation? }`, `lang` - второй язык темы или карточки. В `update_card` меняются только переданные поля; первый перевод и `meaningChanged` требуют весь второй текст, `translation: null` его убирает. Без `translation` при `meaningChanged` новая карточка второго текста не получает. `save_translation` берёт секции по именам шаблона summary, кроме `Open questions`; новому `summary.<lang>.md` нужен `title`, остальные секции в нём пустые. Чего не хватает на втором языке, перечисляет `wastech-learn check`.
+
 `save_diagram` с синтаксической ошибкой Mermaid отвечает находкой `diagram-render` с первой строкой ошибки и ничего не пишет; без `alt` - ошибка входа; рендер прерывается через 5 минут. `embed` - вставка `![alt](diagrams/<name>.svg)` для summary.
 
 ## Инструменты целей
@@ -37,9 +40,9 @@
 
 | Инструмент | Вход | Выход | Побочные эффекты | Фаза |
 | --- | --- | --- | --- | --- |
-| `save_goal` | `goal`, поля паспорта (`title`, `lang`, `status`, `horizon`, `phases[]`, `why`, `readyWhen`, `rhythm`, `focus`), `modules[]` (`id`, `order?`, `title`, `phase`, `status`, `outcome`, `addTopics[]`, `removeTopics[]`, `addExercises[]`), `origin` | цель, пути, `created`, находки | Создаёт цель или дополняет её: переданные поля заменяются, новый модуль - новый файл и ссылка в `## Modules`, отметки и неназванные модули не меняются; новый модуль без `order` - после всех занятых номеров; `focus: true` снимает фокус других целей, `focus: false` у цели в фокусе - тоже | MVP |
+| `save_goal` | `goal`, поля паспорта (`title`, `lang`, `studyLang`, `status`, `horizon`, `phases[]`, `why`, `readyWhen`, `rhythm`, `focus`), `modules[]` (`id`, `order?`, `title`, `phase`, `status`, `outcome`, `addTopics[]`, `removeTopics[]`, `addExercises[]`), `origin` | цель, пути, `created`, находки | Создаёт цель или дополняет её: переданные поля заменяются, новый модуль - новый файл и ссылка в `## Modules`, отметки и неназванные модули не меняются; новый модуль без `order` - после всех занятых номеров; `focus: true` снимает фокус других целей, `focus: false` у цели в фокусе - тоже | MVP |
 | `mark_exercise` | `goal`, `module`, `index` (с нуля среди заданий модуля), `text`, `done` (по умолчанию `true`) | статус, цель, `paths[]`, находки | Ставит или снимает флажок задания с сегодняшней датой; задание уже в нужном состоянии не меняется; старая находка в файле модуля отметку не останавливает | MVP |
-| `goal_status` | `goal?` | `goals[]`: цель, название, статус, `focus`, горизонт, покрытие, R, прогноз, «новых», шаги, модули | - | MVP |
+| `goal_status` | `goal?` | `goals[]`: цель, название, статус, `focus`, горизонт, `studyLang`, покрытие, R, прогноз, «новых», шаги, модули | - | MVP |
 
 `save_goal`, который ничего не меняет (всё переданное уже в файлах), отвечает `written` с пустым `paths` и ничего не пишет. Новая тема в `create_topic` с модулем, путь которой модуль уже планирует, модуль не меняет: тема станет захваченной сама. Ошибка в теме или в модуле - ни один файл не записан.
 
@@ -51,16 +54,7 @@
 
 ## Инструменты повторения
 
-| Инструмент | Вход | Выход | Побочные эффекты | Фаза |
-| --- | --- | --- | --- | --- |
-| `queue_status` | - | due, новые, бэклог, оценка в минутах, длина сессии, домены с паузой новых | - | MVP |
-| `quiz_next` | `limit` (≤10, по умолчанию 5), `scope?` (domain, topic, tag, goal, module), `mode: review \| practice` | review items: вопрос (Markdown), тип, вариант, тема, язык; ни ответа, ни рубрики, ни объяснения | - | MVP |
-| `reveal` | `item` | ответ, скрытые пропуски cloze, пример (обратная сторона vocab), рубрика, объяснение, `contentHash` | - | MVP |
-| `record_review` | `item`, `rating`, `aiSuggested?`, `grader`, `confidence?`, `durMs?`, `mode`, `requestId` | следующий due, интервал, фаза, `lapses`, `suspended` | Дописывает событие в `reviews/<device>/mcp-YYYY-MM.jsonl`; оценка, на которой `lapses` достигают `leechThreshold`, дописывает и `suspend` - тем же вызовом | MVP |
-| `undo_last` | `requestId` | отменённые события | Пишет `undo` для последней оценки с этого устройства и для `suspend`, который она вызвала | MVP |
-| `suspend` / `unsuspend` | `item` | - | Пишет событие | Later |
-
-`quiz_next` и `reveal` разделены, чтобы ИИ не видел ответ до попытки пользователя и не подсказывал раньше времени (LP-15). Заголовок карточки в `quiz_next` тоже не попадает: у слова в vocab он и есть ответ. Обратная сторона vocab спрашивается переводом без примера: пример содержит само слово и приходит в `reveal`. `scope` сужает уже построенную очередь дня, поэтому лимиты новых, пауза при бэклоге и разнесение siblings действуют и для области. `mode: practice` не двигает due. `goal` в `scope` берёт темы активных модулей цели, `module` (только вместе с `goal`) - темы одного модуля, по тому же правилу, что сессии приложения; каждое поле `scope` сужает область дальше, так что `goal` с `domain` - темы цели в этом домене.
+`queue_status`, `quiz_next`, `reveal`, `record_review`, `undo_last` - на странице [инструменты повторения](mcp-quiz-tools.md).
 
 ## Ошибки
 
@@ -68,7 +62,7 @@
 
 | Код | Когда |
 | --- | --- |
-| `INPUT_INVALID` | Вход не прошёл схему; `field` называет поле, `detail` - причину схемы по-английски |
+| `INPUT_INVALID` | Вход не прошёл схему или не подходит к контенту: чужой `lang`, неполный второй текст, нет `lang` у карточки с двумя текстами; `field` называет поле, `detail` - причину по-английски |
 | `TOOL_UNKNOWN` | Такого инструмента нет |
 | `PATH_OUTSIDE_CONTENT` | Путь ведёт за пределы `--content`, в том числе через `goals/` или папку цели - символическую ссылку наружу |
 | `REQUEST_ID_REUSED` | Тот же `requestId` уже использован для другого вызова |
@@ -97,4 +91,4 @@ MCP Apps (с 2026-01; Claude, ChatGPT, VS Code): карточка с кнопк�
 
 ## См. также
 
-- [Захват](capture.md) · [Тьютор и оценка](tutor-and-grading.md) · [Потоки данных](../architecture/data-flows.md)
+- [Инструменты повторения](mcp-quiz-tools.md) · [Захват](capture.md) · [Тьютор и оценка](tutor-and-grading.md) · [Потоки данных](../architecture/data-flows.md)

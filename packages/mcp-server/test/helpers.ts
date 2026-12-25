@@ -74,6 +74,17 @@ export const goalsCopy = async (): Promise<string> => {
   return dir;
 };
 
+/** A golden copy with the second texts and the two goals of the bilingual fixture laid over it. */
+export const bilingualCopy = async (): Promise<string> => {
+  const dir = await goldenCopy();
+  await cp(
+    fileURLToPath(new URL("../../../fixtures/bilingual", import.meta.url)),
+    dir,
+    { recursive: true },
+  );
+  return dir;
+};
+
 /** Edits a JSON file of the copy, such as learn.config.json, in place. */
 export const editJson = async (
   root: string,

@@ -1,6 +1,7 @@
 import * as z from "zod";
 import {
   CARD_ID_PATTERN,
+  CONTENT_LANGS,
   goalSlugSchema,
   kebabSchema,
   topicPathSchema,
@@ -42,6 +43,8 @@ export const quizNextInputSchema = z.strictObject({
   limit: z.int().min(1).max(10).default(5),
   scope: quizScopeSchema.optional(),
   mode: z.enum(QUIZ_MODES).default("review"),
+  /** A wish: a card without a text in it comes in its own language, so a batch never skips a card. */
+  lang: z.enum(CONTENT_LANGS).optional(),
 });
 export type QuizNextInput = z.infer<typeof quizNextInputSchema>;
 
@@ -51,13 +54,23 @@ export const goalStatusInputSchema = z.strictObject({
 });
 export type GoalStatusInput = z.infer<typeof goalStatusInputSchema>;
 
-export const revealInputSchema = z.strictObject({ item: reviewItemSchema });
+/**
+ * The language the question was asked in. The server keeps no memory of what it asked, so for a card with
+ * two texts the caller has to say it; for a card with one it may be left out.
+ */
+const answeredLangSchema = z.enum(CONTENT_LANGS).optional();
+
+export const revealInputSchema = z.strictObject({
+  item: reviewItemSchema,
+  lang: answeredLangSchema,
+});
 export type RevealInput = z.infer<typeof revealInputSchema>;
 
 const ratingSchema = z.literal([1, 2, 3, 4]);
 
 export const recordReviewInputSchema = z.strictObject({
   item: reviewItemSchema,
+  lang: answeredLangSchema,
   /** The learner's final rating: Again 1, Hard 2, Good 3, Easy 4. */
   rating: ratingSchema,
   /** What the AI proposed before the learner decided; kept to see how often the two disagree. */

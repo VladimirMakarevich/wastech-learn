@@ -8,6 +8,7 @@ import {
   saveMaterials,
   saveSummary,
   saveTerms,
+  saveTranslation,
   setExercise,
   updateCard,
   validateFiles,
@@ -29,7 +30,7 @@ export const contentTools: readonly Tool[] = [
   ),
   defineTool(
     "add_cards",
-    `Add cards the learner picked to a topic: new random ids, files cards/<id>.md, links in the topic's ## Cards. Call with dryRun first to validate candidates. ${WRITE_NOTE}`,
+    `Add cards the learner picked to a topic: new random ids, files cards/<id>.md, links in the topic's ## Cards. In a technical topic pass translation (lang, question, answer, rubric and explanation when the card has them) with the same card in the other language of the ru/en pair: both texts go into one file and share one progress. Call with dryRun first to validate candidates. ${WRITE_NOTE}`,
     (input, ctx) =>
       contentWrite(ctx, "add_cards", input, () =>
         addCards(ctx.workspace, input),
@@ -37,7 +38,7 @@ export const contentTools: readonly Tool[] = [
   ),
   defineTool(
     "update_card",
-    `Edit a card by id. A wording fix keeps the id; with meaningChanged: true the card is retired and a successor with a new id gets the new text. ${WRITE_NOTE}`,
+    `Edit a card by id. A wording fix keeps the id; with meaningChanged: true the card is retired and a successor with a new id gets the new text. fields.translation changes the parts given of the second text; the first translation of a card needs all its parts, and null removes the second text. With meaningChanged the successor has a second text only when translation gives it whole. ${WRITE_NOTE}`,
     (input, ctx) =>
       contentWrite(ctx, "update_card", input, () =>
         updateCard(ctx.workspace, input),
@@ -49,6 +50,14 @@ export const contentTools: readonly Tool[] = [
     (input, ctx) =>
       contentWrite(ctx, "save_summary", input, () =>
         saveSummary(ctx.workspace, input),
+      ),
+  ),
+  defineTool(
+    "save_translation",
+    `Write the second language (ru or en, the one the topic is not in) of a topic already captured, in one write: title and sections of summary.<lang>.md by template names without Open questions, keyIdea, and up to 20 cards by id, each with its whole second text. Primary texts are never changed, so due dates and history stay. A new summary.<lang>.md needs title; sections left out keep their text. wastech-learn check lists what has no second language. Show the learner the translation first and save what they confirm. ${WRITE_NOTE}`,
+    (input, ctx) =>
+      contentWrite(ctx, "save_translation", input, () =>
+        saveTranslation(ctx.workspace, input),
       ),
   ),
   defineTool(
@@ -89,7 +98,7 @@ export const contentTools: readonly Tool[] = [
   ),
   defineTool(
     "save_goal",
-    `Create a learning goal under goals/<goal>/ or add to one: passport fields given replace the file's, modules are named by id. A new id creates modules/NN-<id>.md and its link in ## Modules; for a module already there only the fields given change, addTopics and removeTopics edit its topics, addExercises appends exercises. Exercise marks and modules not named stay as they are; nothing is deleted. focus: true takes the focus off any other goal in the same write; focus: false on the goal in focus leaves no goal in focus. A new module without order goes after every number taken, the call's own included. Answers the goal, the paths written and created; a call that changes nothing is written with no paths. ${WRITE_NOTE}`,
+    `Create a learning goal under goals/<goal>/ or add to one: passport fields given replace the file's, modules are named by id. lang is the language of the plan's text; studyLang (ru, en or null to remove) is the language its cards are quizzed in. A new id creates modules/NN-<id>.md and its link in ## Modules; for a module already there only the fields given change, addTopics and removeTopics edit its topics, addExercises appends exercises. Exercise marks and modules not named stay as they are; nothing is deleted. focus: true takes the focus off any other goal in the same write; focus: false on the goal in focus leaves no goal in focus. A new module without order goes after every number taken, the call's own included. Answers the goal, the paths written and created; a call that changes nothing is written with no paths. ${WRITE_NOTE}`,
     (input, ctx) =>
       contentWrite(ctx, "save_goal", input, () =>
         saveGoal(ctx.workspace, input),

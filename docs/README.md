@@ -58,7 +58,8 @@
 | --- | --- |
 | [capture.md](ai/capture.md) | Захват темы из Claude Code и других чатов |
 | [learning-package.md](ai/learning-package.md) | Формат пакета и промпт экспорта для ChatGPT и других чатов |
-| [mcp-tools.md](ai/mcp-tools.md) | Инструменты MCP-сервера `wastech-learn-mcp` |
+| [mcp-tools.md](ai/mcp-tools.md) | MCP-сервер `wastech-learn-mcp`: принципы, инструменты контента и целей, ошибки |
+| [mcp-quiz-tools.md](ai/mcp-quiz-tools.md) | Инструменты повторения: квиз в чате, язык вопроса и ответа |
 | [tutor-and-grading.md](ai/tutor-and-grading.md) | Поведение ИИ-тьютора, оценка ответа по рубрике |
 
 ## Архитектура и UX

@@ -2,9 +2,13 @@ import { glob, stat } from "node:fs/promises";
 import { join } from "node:path";
 import {
   LearnError,
+  cardTexts,
   promptMarkdown,
   revealFor,
+  shownLang,
   type Card,
+  type CardText,
+  type ContentLang,
   type LearnConfig,
   type GoalStatusInput,
   type QuizNextInput,
@@ -66,17 +70,20 @@ export interface QuizItem {
   readonly type: string;
   readonly kind: EntryKind | "practice";
   readonly topic: string;
-  readonly lang: string;
+  /** The language of `question`; `reveal` and `record_review` take it back. */
+  readonly lang: ContentLang;
   /** Markdown of what is asked; never the answer, the rubric or the explanation. */
   readonly question: string;
 }
 
 export interface Revealed {
   readonly item: string;
+  readonly lang: ContentLang;
   readonly answer: string;
   readonly cloze: readonly string[];
   readonly rubric: string | undefined;
   readonly explanation: string | undefined;
+  /** Hash of the text in `lang`. */
   readonly contentHash: string;
 }
 
@@ -147,6 +154,27 @@ const cardOfItem = (snapshot: Snapshot, item: string): Card | undefined => {
 };
 
 const variantOf = (item: string): string => item.slice(item.indexOf(":") + 1);
+
+/**
+ * The text a call means. For a card with two texts the language has to be said: the server does not know
+ * which one was on the learner's screen, and a silent guess would write the hash of the other text into the
+ * log, where it can never be corrected.
+ */
+const answeredText = (card: Card, lang: ContentLang | undefined): CardText => {
+  const texts = cardTexts(card);
+  const [primary] = texts;
+  const found =
+    lang === undefined && texts.length === 1
+      ? primary
+      : texts.find((text) => text.lang === lang);
+  if (found === undefined)
+    throw new LearnError(
+      "input-invalid",
+      `Card ${card.id} has a text in ${texts.map((text) => text.lang).join(" and ")}: pass the lang quiz_next answered`,
+      { field: "lang", subject: card.id },
+    );
+  return found;
+};
 
 /**
  * The topic paths a goal or one of its modules covers, by the same rule as the app's sessions; `undefined`
@@ -339,6 +367,11 @@ export const createStudy = (workspace: Workspace): Study => {
       const snapshot = await workspace.snapshot();
       const now = workspace.options.now();
       const topics = goalTopics(snapshot, input.scope);
+      const goal = input.scope?.goal;
+      const studyLang =
+        goal === undefined
+          ? undefined
+          : requireGoal(snapshot, goal).index.frontMatter.studyLang;
       const scoped = new Set(
         snapshot.parsed.model.cards
           .filter((card) => inScope(card, snapshot, input.scope, topics))
@@ -368,6 +401,10 @@ export const createStudy = (workspace: Workspace): Study => {
         const card = cardOfItem(snapshot, item);
         if (card === undefined) return [];
         const variant = variantOf(item);
+        const lang = shownLang(card.lang, card.translation?.lang, {
+          onCard: input.lang,
+          goal: studyLang,
+        });
         return [
           {
             item,
@@ -376,8 +413,8 @@ export const createStudy = (workspace: Workspace): Study => {
             type: card.frontMatter.type,
             kind,
             topic: card.topic,
-            lang: card.lang,
-            question: promptMarkdown(card, variant),
+            lang,
+            question: promptMarkdown(card, variant, lang),
           },
         ];
       });
@@ -387,22 +424,24 @@ export const createStudy = (workspace: Workspace): Study => {
       const snapshot = await workspace.snapshot();
       const card = cardOfItem(snapshot, input.item);
       if (card === undefined) throw notActive(input.item);
-      const revealed = revealFor(card, variantOf(input.item));
-      return { item: input.item, ...revealed, contentHash: card.contentHash };
+      const { lang, contentHash } = answeredText(card, input.lang);
+      const revealed = revealFor(card, variantOf(input.item), lang);
+      return { item: input.item, lang, ...revealed, contentHash };
     },
 
     record: async (input) => {
       const snapshot = await workspace.snapshot();
       const card = cardOfItem(snapshot, input.item);
       if (card?.frontMatter.status !== "active") throw notActive(input.item);
+      const { lang, contentHash } = answeredText(card, input.lang);
       const now = workspace.options.now();
       const from = await origin(snapshot);
       const review = ratingEvent(from, now, {
         item: input.item,
         kind: input.mode,
         rating: input.rating,
-        lang: card.lang,
-        contentHash: card.contentHash,
+        lang,
+        contentHash,
         confidence: input.confidence,
         durMs: input.durMs,
         aiSuggested: input.aiSuggested,
