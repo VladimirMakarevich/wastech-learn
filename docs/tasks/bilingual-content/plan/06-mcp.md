@@ -13,7 +13,7 @@
 ## Шаги
 
 1. `save_translation` в `content-tools.ts`; описания `add_cards`, `update_card`, `save_goal`.
-2. `schema/mcp/quiz.ts` и `study.ts`: `lang` в `quiz_next`, `reveal`, `record_review`; порядок выбора из [design-display](../design-display.md).
+2. `schema/mcp/quiz.ts` и `study.ts`: `lang` в `quiz_next`, `reveal`, `record_review`; порядок выбора и обязательность из [design-display](../design-display.md) (D17).
 3. `goal_status` возвращает `studyLang`.
 4. [mcp-tools](../../../ai/mcp-tools.md): страница весит 18418 байт при пределе 18432, поэтому сначала её делят (например, инструменты повторения - отдельной страницей), затем дополняют.
 
@@ -33,5 +33,5 @@
 
 ## Приёмка фазы
 
-- [ ] AC-F06, AC-F09a, AC-F09b, AC-F10a, AC-F10b, AC-F18, часть AC-F19 о `record_review`.
+- [ ] AC-F06, AC-F09a, AC-F09b, AC-F10a, AC-F10b, AC-F10e, AC-F11b, AC-F18, AC-F18b, часть AC-F19 о `record_review`.
 - [ ] `npm run lint` и `npm test` зелёные.

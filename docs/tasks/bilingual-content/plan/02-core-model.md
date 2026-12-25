@@ -14,7 +14,7 @@
 
 1. `fixtures/bilingual/` по [критериям](../acceptance-criteria.md), тестовый помощник `bilingualCopy`, раздел в `fixtures/README.md`.
 2. `study/lang.ts`: `STUDY_LANGS`, `secondLang(lang, domain)`, `shownLang`.
-3. `parse/content.ts`, `model.ts`: `Card.translation` из секций `@<lang>` с собственным `contentHash`; `Topic.translation` из `summary.<lang>.md` и `Key idea@<lang>`. `promptMarkdown` и `revealFor` принимают язык.
+3. `parse/content.ts`, `model.ts`: `Card.translation` из секций `@<lang>` с собственным `contentHash`; `Topic.translation` из `summary.<lang>.md` и `Key idea@<lang>`, каждая часть отдельно (D16). `promptMarkdown` и `revealFor` принимают язык.
 4. `schema/front-matter.ts`: `studyLang` в паспорте цели.
 5. `bundle/types.ts`, `bundle/compile.ts`: необязательные `translation` и `studyLang`; HTML через тот же санитайзер; экспорт в `browser.ts`.
 6. `search/search.ts`: слова второго текста в том же документе индекса, сниппет на основном языке.

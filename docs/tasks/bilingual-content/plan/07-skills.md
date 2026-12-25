@@ -12,11 +12,11 @@
 
 ## Шаги
 
-1. `learn-capture`: основной язык новой темы - язык разговора; кандидат с двумя текстами в `templates/candidates.md`; `add_cards` с `translation`; после `save_summary` - `save_translation` с названием, ключевой идеей и секциями.
+1. `learn-capture`: основной язык новой темы - язык разговора; кандидат с двумя текстами в `templates/candidates.md`; `add_cards` с `translation`; `save_translation` с названием, ключевой идеей и секциями - последней записью, когда диаграмма уже вставлена в summary.
 2. `learn-import`: второй текст готовит skill, пакет не меняется.
-3. `learn-quiz`: язык цели, иначе язык разговора; один `lang` на весь вопрос; второй текст по просьбе.
+3. `learn-quiz`: язык цели, иначе язык разговора; `reveal` и `record_review` получают язык из ответа `quiz_next`; второй текст по просьбе.
 4. `learn-goal`: спросить `studyLang`, если событие на другом языке.
-5. `skills/learn-translate/`: найти карточки и темы без второго языка, показать перевод частями, записать подтверждённое через `save_translation`. Смысл не меняется, термины остаются в оригинале.
+5. `skills/learn-translate/`: взять карточки и части тем из списка `wastech-learn check`, показать перевод частями, записать подтверждённое через `save_translation`. Смысл не меняется, термины остаются в оригинале.
 6. `templates/content-repo/AGENTS.md`, [capture](../../../ai/capture.md), [tutor-and-grading](../../../ai/tutor-and-grading.md), [learning-package](../../../ai/learning-package.md).
 
 ## Затронутые файлы
