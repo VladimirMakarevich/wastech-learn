@@ -12,7 +12,7 @@
 | FR-504 | Озвучка текста на `pl` через Web Speech API (`pl-PL`); кнопка скрыта, если голос недоступен | MVP | done | LP-12 | J-05 |
 | FR-505 | Лимиты новых карточек и повторений задаются отдельно для каждого домена; языковые не вытесняют технические | MVP | done | LP-13 | J-05 |
 | FR-506 | Офлайн-аудио: Piper рендерит `audio/<id>.opus` для карточек на `pl`; приложение отдаёт файлу приоритет перед Web Speech | Later | proposed | LP-12 | J-05 |
-| FR-507 | Переводы summary (`summary.<lang>.md`) и карточек (секции `@<lang>`) с общим прогрессом по `id` | Later | proposed | LP-05 | J-05 |
+| FR-507 | Переводы summary (`summary.<lang>.md`) и карточек (секции `@<lang>`) с общим прогрессом по `id`. Спека - [bilingual-content](../tasks/bilingual-content/index.md) | Later | proposed | LP-05 | J-05 |
 | FR-508 | Type-in answer для точных форм с проверкой польской диакритики и подсветкой расхождений | Later | proposed | LP-01, LP-10 | J-05 |
 | FR-509 | Интерфейс на ru, en и pl с формами множественного числа CLDR; переключение в настройках без перезагрузки | MVP | done | - | J-03, J-05 |
 | FR-510 | Языковой шаблон summary: `TL;DR`, `Rules`, `Examples`, `Exceptions`, `Comparison`, `Self-check`, `Related`, `Sources` | MVP | proposed | LP-09, LP-12 | J-05 |
