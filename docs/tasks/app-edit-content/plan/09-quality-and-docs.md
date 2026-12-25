@@ -2,7 +2,7 @@
 
 [⌂ plan](index.md) · [спека](../index.md)
 
-- **Статус:** ☐ ждёт замера AC-N03 и ревью дизайна владельцем
+- **Статус:** ☑
 - **Зависит от:** 06-08
 - **Даёт:** Доступность, сеть, бюджет, ревью дизайна, замер, документы
 
@@ -35,5 +35,5 @@ Playwright с `@axe-core/playwright`, аудит сети; `npm run lint` про
 
 ## Приёмка фазы
 
-- [ ] AC-N03, AC-N04, AC-N05, AC-N06, AC-F16 проходят; все ворота [definition-of-done.md](../definition-of-done.md) отмечены.
-- [ ] `npm run lint`, `npm test`, `npm run build` и `npm run test:e2e` зелёные.
+- [x] AC-N03, AC-N04, AC-N05, AC-N06, AC-F16 проходят; все ворота [definition-of-done.md](../definition-of-done.md) отмечены.
+- [x] `npm run lint`, `npm test`, `npm run build` и `npm run test:e2e` зелёные.
