@@ -422,6 +422,8 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
   "edit.field": "Tekst pliku {file}",
   "edit.tabs": "Pliki tematu",
   "edit.tab.summary": "Summary",
+  "edit.tab.summary-ru": "Summary po rosyjsku",
+  "edit.tab.summary-en": "Summary po angielsku",
   "edit.tab.index": "Paszport",
   "edit.tab.materials": "Materiały",
   "edit.tab.glossary": "Słowniczek",
@@ -430,6 +432,8 @@ export const pl: Readonly<Record<MessageKey, Message>> = {
   "edit.saving": "Zapisuję…",
   "edit.cancel": "Anuluj",
   "edit.saved": "Zapisano",
+  "edit.saved-translation-dropped":
+    "Zapisano jako nową kartę. Tłumaczenie zostało na starej: ta edycja go nie zmieniła",
   "edit.saved-warning": "Zapisano. Warto zerknąć: {detail}",
   "edit.blocked": "Nie zapisano: sprawdzenie znalazło coś do poprawienia",
   "edit.finding-here": "Wiersz {line}: {detail}",

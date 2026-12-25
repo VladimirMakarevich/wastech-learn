@@ -13,9 +13,10 @@ test.describe("topic", () => {
     const article = page.locator("article.summary");
     await expect(article.locator("svg").first()).toBeVisible();
     await expect(article.locator("pre.shiki").first()).toBeVisible();
-    await page.getByRole("button", { name: "EN" }).click();
+    const uiLang = page.locator(".lang-switch");
+    await uiLang.getByRole("button", { name: "EN" }).click();
     await expect(toc.first()).toHaveText("TL;DR");
-    await page.getByRole("button", { name: "RU" }).click();
+    await uiLang.getByRole("button", { name: "RU" }).click();
     await expect(toc.first()).toHaveText("Коротко");
     await expect(page.locator("article.summary h2").first()).toHaveText(
       "Коротко",

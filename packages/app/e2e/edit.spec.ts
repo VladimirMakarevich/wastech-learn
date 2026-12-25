@@ -471,4 +471,93 @@ test.describe("editing in the app", () => {
       await restore(CARD);
     }
   });
+
+  test("Topic: the second summary is a tab of its own, and the pencil opens the text on screen", async ({
+    page,
+  }) => {
+    const SECOND = `${TOPIC}/summary.ru.md`;
+    try {
+      await page.goto("/topic/architecture/backpressure");
+      await expect(page.locator(".topic-head h2")).toBeVisible();
+      await page.keyboard.press("l");
+      await expect(page.locator(".topic-head h2")).toHaveAttribute(
+        "lang",
+        "ru",
+      );
+      await page.locator('[data-edit-section="Trade-offs"]').click();
+      await expect(editor(page)).toHaveValue(await read(SECOND));
+      await expect(editor(page)).toHaveAttribute("lang", "ru");
+      const at = await editor(page).evaluate((area: HTMLTextAreaElement) =>
+        area.value.slice(area.selectionStart).trimStart().slice(0, 12),
+      );
+      expect(at).toMatch(/^(## Trade-off|\| Стратегия)/);
+
+      await page.locator(`[data-tab="${SUMMARY}"]`).click();
+      await expect(editor(page)).toHaveValue(await read(SUMMARY));
+      await expect(editor(page)).toHaveAttribute("lang", "en");
+      await page.locator(`[data-tab="${SECOND}"]`).click();
+      await expect(editor(page)).toHaveValue(await read(SECOND));
+
+      // Broken for mdlint: a template section is gone.
+      const text = await read(SECOND);
+      await setText(page, text.replace("## Comparison", "## Compare"));
+      await save(page);
+      await expect(page.locator("[data-blocked]")).toBeVisible();
+      expect(await read(SECOND)).toBe(text);
+
+      await setText(
+        page,
+        text.replace("Раковина с узким сливом", "Раковина с узким стоком"),
+      );
+      await save(page);
+      await expect(page.locator(".toast")).toContainText("Saved");
+      await expect(page.locator("article.summary")).toContainText(
+        "Раковина с узким стоком",
+      );
+    } finally {
+      await restore(SECOND);
+    }
+
+    // The questions are shown in the topic's own language, so their pencil leads to the primary file.
+    await page.locator('[data-edit-section="Open questions"]').click();
+    await expect(editor(page)).toHaveValue(await read(SUMMARY));
+  });
+
+  test("Cards: a new meaning leaves an untouched translation on the old card and says so", async ({
+    page,
+  }) => {
+    const KAFKA = `${TOPIC}/cards/1rd53181.md`;
+    let created: string | undefined;
+    try {
+      await openCard(page, "1rd53181");
+      await page.keyboard.press("e");
+      const text = await loadedText(page);
+      await setText(
+        page,
+        text.replace(
+          /## Answer\n\n.*\n/,
+          "## Answer\n\nPause the partitions, drain what is in memory, and only then look at the group size.\n",
+        ),
+      );
+      await save(page);
+      await page.getByRole("button", { name: "New card" }).click();
+      await expect(page.locator(".toast")).toContainText(
+        "The translation stayed on the old one",
+      );
+      expect(await read(KAFKA)).toContain("## Question@ru");
+      const drawer = page.locator("aside.drawer");
+      await expect(drawer.locator(".answer")).toContainText(
+        "Pause the partitions",
+      );
+      await expect(drawer.locator("[data-lang-switch]")).toHaveCount(0);
+      created = (
+        await git(contentRoot(), "ls-files", "--others", `${TOPIC}/cards`)
+      ).trim();
+      expect(await read(created)).not.toContain("@ru");
+    } finally {
+      await restore(KAFKA, INDEX);
+      if (created !== undefined && created !== "")
+        await rm(join(contentRoot(), created), { force: true });
+    }
+  });
 });

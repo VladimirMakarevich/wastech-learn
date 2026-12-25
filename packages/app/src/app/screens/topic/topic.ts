@@ -14,7 +14,7 @@ import {
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
-import type { TopicMeta } from "@wastech-learn/core";
+import type { StudyLang, TopicMeta } from "@wastech-learn/core";
 import { AppData } from "../../data/app-data";
 import { CardActions } from "../../data/card-actions";
 import { topicEntries } from "../../data/git-model";
@@ -27,6 +27,9 @@ import { I18n } from "../../i18n/i18n";
 import { sectionAnchor, sectionKey } from "../../i18n/sections";
 import { TPipe } from "../../i18n/t.pipe";
 import { Keyboard } from "../../keys/keyboard";
+import { LangSwitch } from "../../lang/lang-switch";
+import { StudyLanguage } from "../../lang/study-language";
+import { topicIn, switched } from "../../lang/texts";
 import { vscodeLink } from "../../shell/vscode";
 import { SourceEditor, type EditorFile } from "../../edit/source-editor";
 import { flipCards } from "../flip/flip-model";
@@ -42,6 +45,10 @@ const selfCheckQuestions = (html: string): number =>
     .parseFromString(html, "text/html")
     .body.querySelectorAll(":scope > ol > li, :scope > ul > li").length;
 
+/** Where a section's heading is in the window; `undefined` when the section is not on the page. */
+const headingTop = (anchor: string): number | undefined =>
+  document.getElementById(anchor)?.getBoundingClientRect().top;
+
 /**
  * A topic to read before reviewing it and after a mistake, after the prototype: its sections with a table of
  * contents in the interface language, the text in the topic's own, the self-check opened one question at a
@@ -52,7 +59,15 @@ const GLOSSARY_PREVIEW = 6;
 
 @Component({
   selector: "wl-topic",
-  imports: [RouterLink, TPipe, BundleHtml, MemoryPoint, SourceEditor, Icon],
+  imports: [
+    RouterLink,
+    TPipe,
+    BundleHtml,
+    MemoryPoint,
+    SourceEditor,
+    Icon,
+    LangSwitch,
+  ],
   templateUrl: "./topic.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -79,6 +94,7 @@ export class Topic {
       ?.topics.find((candidate) => candidate.path === path);
   });
 
+  private readonly language = inject(StudyLanguage);
   private readonly router = inject(Router);
   private readonly git = inject(GitStatus);
   private readonly cardActions = inject(CardActions);
@@ -108,13 +124,27 @@ export class Topic {
     );
   }
 
+  /** The language chosen for reading; a part that is not translated still comes in the topic's own. */
+  protected readonly lang = computed(() => {
+    const topic = this.shownMeta();
+    return topic === undefined ? undefined : this.language.shown(topic);
+  });
+  protected readonly text = computed(() => {
+    const topic = this.shownMeta();
+    const lang = this.lang();
+    return topic === undefined || lang === undefined
+      ? undefined
+      : topicIn(topic, lang);
+  });
+
   protected readonly sections = computed(() =>
-    (this.meta()?.summary ?? []).map((section) => {
+    (this.text()?.sections ?? []).map((section) => {
       const key = sectionKey(section.name);
       return {
         name: section.name,
         title: key === undefined ? section.name : this.i18n.t(key),
         anchor: sectionAnchor(section.name),
+        lang: section.lang,
         html: section.html,
         empty: section.html.trim() === "",
         selfCheck: section.name === SELF_CHECK,
@@ -128,7 +158,7 @@ export class Topic {
    */
   protected readonly questions = computed(() => {
     const html =
-      this.meta()?.summary.find((section) => section.name === SELF_CHECK)
+      this.text()?.sections.find((section) => section.name === SELF_CHECK)
         ?.html ?? "";
     return selfCheckQuestions(html);
   });
@@ -145,6 +175,18 @@ export class Topic {
       ...(meta.summary.length > 0
         ? [{ path: `${dir}/summary.md`, label: "edit.tab.summary" as const }]
         : []),
+      ...(meta.translation?.summary === undefined
+        ? []
+        : [
+            {
+              path: `${dir}/summary.${meta.translation.lang}.md`,
+              label:
+                meta.translation.lang === "ru"
+                  ? ("edit.tab.summary-ru" as const)
+                  : ("edit.tab.summary-en" as const),
+              lang: meta.translation.lang,
+            },
+          ]),
       { path: `${dir}/index.md`, label: "edit.tab.index" },
       ...(meta.materialsHtml !== ""
         ? [
@@ -164,6 +206,15 @@ export class Topic {
           ]),
     ];
   });
+
+  /** The summary file a section on screen was read from: the pencil must open the text it stands beside. */
+  private fileOf(lang: string | undefined): EditorFile | undefined {
+    const files = this.files();
+    return (
+      files.find((file) => file.lang !== undefined && file.lang === lang) ??
+      files[0]
+    );
+  }
 
   /** The topic's terms; the side column shows the first few, the glossary screen all of them. */
   protected readonly glossary = computed(() => this.meta()?.glossary ?? []);
@@ -217,13 +268,13 @@ export class Topic {
   private readonly injector = inject(Injector);
   private returnFocus: "edit" | "materials" = "edit";
 
-  /** VS Code opens the file the pencil would edit: the summary the page shows, not the passport. */
+  /** VS Code opens the file the pencil would edit: the summary on screen, not the passport. */
   protected readonly editorHref = computed(() => {
     const root = this.data.status()?.contentPath;
-    const first = this.files()[0];
-    return root === undefined || first === undefined
+    const file = this.fileOf(this.lang());
+    return root === undefined || file === undefined
       ? null
-      : vscodeLink(root, first.path);
+      : vscodeLink(root, file.path);
   });
 
   protected readonly cards = computed(() => {
@@ -302,30 +353,52 @@ export class Topic {
   }
 
   /**
-   * Opens the editor on the topic's first file, at the section given or, without one, at the section
-   * whose heading is the last one in the top fifth of the window or above it: the one being read. A short
-   * section leaves the next heading in view too, so the band stays narrow.
+   * The section being read: the last whose heading is in the top fifth of the window or above it. A short
+   * section leaves the next heading in view too, so the band stays narrow. `undefined` above the first one.
    */
-  protected edit(section?: string): void {
-    const first = this.files()[0];
-    const topic = this.meta();
-    if (first === undefined || topic === undefined) return;
-    if (section !== undefined) {
-      this.returnFocus = "edit";
-      this.editing.set({ initial: first.path, section, topic });
-      return;
-    }
+  private reading() {
     const limit = window.innerHeight / 5;
-    const reading = this.sections()
+    return this.sections()
       .filter((section) => {
-        const top = document
-          .getElementById(section.anchor)
-          ?.getBoundingClientRect().top;
+        const top = headingTop(section.anchor);
         return top !== undefined && top <= limit;
       })
       .at(-1);
+  }
+
+  /**
+   * Opens the editor on the summary the reader sees, at the section given or, without one, at the one
+   * being read. A section shown in the topic's own language is in the primary file whatever was chosen.
+   */
+  protected edit(name?: string): void {
+    const topic = this.meta();
+    const section =
+      name === undefined
+        ? this.reading()
+        : this.sections().find((candidate) => candidate.name === name);
+    const file = this.fileOf(section?.lang ?? this.lang());
+    if (file === undefined || topic === undefined) return;
     this.returnFocus = "edit";
-    this.editing.set({ initial: first.path, section: reading?.name, topic });
+    this.editing.set({ initial: file.path, section: section?.name, topic });
+  }
+
+  /**
+   * Reads the topic in the other language without losing the place: the two texts differ in length, so
+   * the section being read is put back where its heading was.
+   */
+  protected switchLang(lang: StudyLang): void {
+    const anchor = this.reading()?.anchor;
+    const before = anchor === undefined ? undefined : headingTop(anchor);
+    this.language.remember(lang);
+    if (anchor === undefined || before === undefined) return;
+    afterNextRender(
+      () => {
+        const after = headingTop(anchor);
+        const page = document.getElementById(anchor)?.closest("main");
+        if (after !== undefined) page?.scrollBy({ top: after - before });
+      },
+      { injector: this.injector },
+    );
   }
 
   protected editMaterials(): void {
@@ -357,6 +430,10 @@ export class Topic {
     if (this.editing() !== undefined || this.meta() === undefined) return false;
     if (name === "e") {
       this.edit();
+      return true;
+    }
+    if (name === "l" && this.meta()?.translation !== undefined) {
+      this.switchLang(switched(this.lang() ?? "en"));
       return true;
     }
     if (name === "Shift+e") {

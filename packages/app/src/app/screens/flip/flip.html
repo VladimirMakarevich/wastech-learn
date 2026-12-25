@@ -57,7 +57,9 @@
       </span>
       <span class="meta-tags">
         <span class="chip">{{ card.type }}</span>
-        @if (editorHref(); as href) {
+        @if (card.translation !== undefined && text(); as text) {
+        <wl-lang-switch [lang]="text.lang" (picked)="switchLang($event)" />
+        } @if (editorHref(); as href) {
         <a
           #vscode
           class="icon-btn"
@@ -69,30 +71,35 @@
         }
       </span>
     </header>
-    <div class="q-body" [attr.lang]="card.lang">
+    @if (text(); as text) {
+    <div class="q-body" [attr.lang]="text.lang">
       <div
         class="question"
-        [wlBundleHtml]="card.questionHtml"
+        [wlBundleHtml]="text.questionHtml"
         [cloze]="clozeView"
       ></div>
       <section class="answer-block">
-        @if (card.rubric.length > 0) {
+        @if (text.rubric.length > 0) {
         <ul class="rubric flip-rubric">
-          @for (item of card.rubric; track $index) {
+          @for (item of text.rubric; track $index) {
           <li [wlBundleHtml]="item.html"></li>
           }
         </ul>
-        } @if (card.answerHtml !== "") {
-        <div class="answer" [wlBundleHtml]="card.answerHtml"></div>
-        } @if (card.explanationHtml !== "") {
-        <div class="explanation" [wlBundleHtml]="card.explanationHtml"></div>
+        } @if (text.answerHtml !== "") {
+        <div class="answer" [wlBundleHtml]="text.answerHtml"></div>
+        } @if (text.explanationHtml !== "") {
+        <div class="explanation" [wlBundleHtml]="text.explanationHtml"></div>
         }
       </section>
     </div>
+    }
     <footer class="shortcuts">
       <span><kbd>←</kbd><kbd>→</kbd>{{ "shortcut.flip-move" | t }}</span>
       <span><kbd>s</kbd>{{ "shortcut.flip-shuffle" | t }}</span>
       <span><kbd>r</kbd>{{ "shortcut.flip-again" | t }}</span>
+      @if (card.translation !== undefined) {
+      <span><kbd>l</kbd>{{ "shortcut.lang" | t }}</span>
+      }
     </footer>
   </article>
   <div class="row flip-nav">

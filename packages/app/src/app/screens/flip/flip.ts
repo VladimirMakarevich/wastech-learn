@@ -10,13 +10,16 @@ import {
   viewChild,
 } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
-import type { CardEntry } from "@wastech-learn/core";
+import type { CardEntry, StudyLang } from "@wastech-learn/core";
 import { AppData } from "../../data/app-data";
 import { BundleHtml } from "../../html/bundle-html";
 import type { ClozeView } from "../../html/cloze";
 import { I18n } from "../../i18n/i18n";
 import { TPipe } from "../../i18n/t.pipe";
 import { Keyboard } from "../../keys/keyboard";
+import { LangSwitch } from "../../lang/lang-switch";
+import { StudyLanguage } from "../../lang/study-language";
+import { textIn, switched } from "../../lang/texts";
 import { vscodeLink } from "../../shell/vscode";
 import { Icon } from "../../ui/icon";
 import { Segmented, type Segment } from "../../ui/segmented";
@@ -51,7 +54,7 @@ interface FlipHeading {
  */
 @Component({
   selector: "wl-flip",
-  imports: [RouterLink, TPipe, BundleHtml, Icon, Segmented],
+  imports: [RouterLink, TPipe, BundleHtml, Icon, Segmented, LangSwitch],
   templateUrl: "./flip.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -65,6 +68,7 @@ export class Flip {
 
   protected readonly data = inject(AppData);
   protected readonly i18n = inject(I18n);
+  private readonly language = inject(StudyLanguage);
   private readonly router = inject(Router);
   protected readonly clozeView = ALL_GAPS_OPEN;
 
@@ -179,6 +183,26 @@ export class Flip {
 
   protected readonly total = computed(() => this.deck().length);
   protected readonly card = computed(() => this.deck()[this.index()]);
+  /** A switch made on this card of a goal's look-through; the next card is in the goal's language again. */
+  private readonly langOnCard = linkedSignal<
+    string | undefined,
+    StudyLang | undefined
+  >({
+    source: () => this.card()?.id,
+    computation: () => undefined,
+  });
+  protected readonly text = computed(() => {
+    const card = this.card();
+    return card === undefined
+      ? undefined
+      : textIn(
+          card,
+          this.language.shown(card, {
+            onCard: this.langOnCard(),
+            goal: this.scope()?.goal.studyLang,
+          }),
+        );
+  });
   protected readonly finished = computed(
     () => this.total() > 0 && this.index() >= this.total(),
   );
@@ -205,6 +229,12 @@ export class Flip {
     if (order === undefined || order === this.order()) return;
     this.order.set(order);
     this.restart();
+  }
+
+  /** A topic's look-through follows and changes the remembered choice; a goal's is about this card only. */
+  protected switchLang(lang: StudyLang): void {
+    if (this.scope() === undefined) this.language.remember(lang);
+    else this.langOnCard.set(lang);
   }
 
   protected move(delta: number): void {
@@ -243,6 +273,13 @@ export class Flip {
       case "r":
         this.restart();
         return true;
+      case "l": {
+        const text = this.text();
+        if (text === undefined || this.card()?.translation === undefined)
+          return false;
+        this.switchLang(switched(text.lang));
+        return true;
+      }
       case "Shift+e":
         this.vscode()?.nativeElement.click();
         return this.vscode() !== undefined;

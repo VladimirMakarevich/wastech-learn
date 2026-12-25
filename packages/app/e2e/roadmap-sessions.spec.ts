@@ -46,8 +46,9 @@ const twoMonthsLater = async (page: Page): Promise<void> => {
 
 const card = (page: Page) => page.locator("article.review-card");
 
-const currentItem = async (page: Page): Promise<string> =>
-  (await card(page).getAttribute("data-item")) ?? "";
+// Read at once, without waiting for a card: the last one may leave the screen between two questions about it.
+const currentItem = (page: Page): Promise<string> =>
+  card(page).evaluateAll((cards) => cards[0]?.getAttribute("data-item") ?? "");
 
 const cardOf = (item: string): string => item.slice(0, item.indexOf(":"));
 

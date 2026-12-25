@@ -17,7 +17,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
-import type { CardEntry, GitEntry } from "@wastech-learn/core";
+import type { CardEntry, GitEntry, StudyLang } from "@wastech-learn/core";
 import { unsuspendEvent } from "@wastech-learn/session";
 import { AppData } from "../../data/app-data";
 import { CardActions } from "../../data/card-actions";
@@ -35,6 +35,9 @@ import type { MessageKey } from "../../i18n/en";
 import { I18n } from "../../i18n/i18n";
 import { TPipe } from "../../i18n/t.pipe";
 import { Keyboard } from "../../keys/keyboard";
+import { LangSwitch } from "../../lang/lang-switch";
+import { StudyLanguage } from "../../lang/study-language";
+import { textIn, switched } from "../../lang/texts";
 import { SourceEditor, type EditorClose } from "../../edit/source-editor";
 import { UnsavedEdits } from "../../edit/unsaved-guard";
 import { ReviewSession } from "../../session/review-session";
@@ -93,6 +96,7 @@ interface DrawerPanel {
     MemoryPoint,
     CdkTrapFocus,
     SourceEditor,
+    LangSwitch,
   ],
   templateUrl: "./browser.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -106,6 +110,7 @@ export class Browser {
   private readonly session = inject(ReviewSession);
   private readonly clock = inject(Clock);
   private readonly toasts = inject(Toasts);
+  private readonly language = inject(StudyLanguage);
   private readonly router = inject(Router);
   protected readonly data = inject(AppData);
   protected readonly i18n = inject(I18n);
@@ -201,6 +206,18 @@ export class Browser {
 
   /** What the side panel shows: the card being edited, else the chosen row's card. */
   protected readonly drawer = computed(() => this.editing() ?? this.panel());
+
+  /** The card of the side panel in the language last chosen, when it has a text there. */
+  protected readonly text = computed(() => {
+    const card = this.drawer()?.card;
+    return card === undefined
+      ? undefined
+      : textIn(card, this.language.shown(card));
+  });
+
+  protected switchLang(lang: StudyLang): void {
+    this.language.remember(lang);
+  }
 
   constructor() {
     effect(() => {
@@ -347,6 +364,13 @@ export class Browser {
       case "e":
         this.edit();
         return true;
+      case "l": {
+        const text = this.text();
+        if (text === undefined || panel.card.translation === undefined)
+          return false;
+        this.switchLang(switched(text.lang));
+        return true;
+      }
       case "Shift+e":
         this.editorLink()?.nativeElement.click();
         return true;

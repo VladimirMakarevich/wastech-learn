@@ -19,7 +19,10 @@ test.describe("glossary", () => {
 
     await page.goto(TOPIC);
     // The labels below are the English ones; the copy's config starts the app in Russian.
-    await page.getByRole("button", { name: "EN" }).click();
+    await page
+      .locator(".lang-switch")
+      .getByRole("button", { name: "EN" })
+      .click();
     await expect(page.locator("[data-topic-glossary-terms]")).toContainText(
       "Bounded buffer",
     );
@@ -79,7 +82,10 @@ test.describe("glossary", () => {
     await expect(page).toHaveURL(new RegExp(`${TOPIC}$`));
     expect(writes).toEqual([]);
     expect((await webEvents()).length).toBe(before);
-    await page.getByRole("button", { name: "RU" }).click();
+    await page
+      .locator(".lang-switch")
+      .getByRole("button", { name: "RU" })
+      .click();
   });
 
   test("remembers a term as a card linked from the glossary", async ({

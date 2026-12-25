@@ -30,8 +30,7 @@ import { I18n } from "../../i18n/i18n";
 import { TPipe } from "../../i18n/t.pipe";
 import { Keyboard } from "../../keys/keyboard";
 import { LangSwitch } from "../../lang/lang-switch";
-import { switched } from "../../lang/study-language";
-import { keyIdeaIn } from "../../lang/texts";
+import { keyIdeaIn, switched } from "../../lang/texts";
 import { Preferences } from "../../prefs/preferences";
 import {
   ReviewSession,

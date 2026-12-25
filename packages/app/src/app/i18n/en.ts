@@ -406,6 +406,8 @@ export const en = {
   "edit.field": "Text of {file}",
   "edit.tabs": "Topic files",
   "edit.tab.summary": "Summary",
+  "edit.tab.summary-ru": "Summary in Russian",
+  "edit.tab.summary-en": "Summary in English",
   "edit.tab.index": "Passport",
   "edit.tab.materials": "Materials",
   "edit.tab.glossary": "Glossary",
@@ -414,6 +416,8 @@ export const en = {
   "edit.saving": "Saving…",
   "edit.cancel": "Cancel",
   "edit.saved": "Saved",
+  "edit.saved-translation-dropped":
+    "Saved as a new card. The translation stayed on the old one: this edit did not change it",
   "edit.saved-warning": "Saved. One thing worth a look: {detail}",
   "edit.blocked": "Not saved: the check found something to fix",
   "edit.finding-here": "Line {line}: {detail}",

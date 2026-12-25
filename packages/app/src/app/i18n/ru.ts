@@ -421,6 +421,8 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
   "edit.field": "Текст файла {file}",
   "edit.tabs": "Файлы темы",
   "edit.tab.summary": "Summary",
+  "edit.tab.summary-ru": "Summary на русском",
+  "edit.tab.summary-en": "Summary на английском",
   "edit.tab.index": "Паспорт",
   "edit.tab.materials": "Материалы",
   "edit.tab.glossary": "Глоссарий",
@@ -429,6 +431,8 @@ export const ru: Readonly<Record<MessageKey, Message>> = {
   "edit.saving": "Сохраняю…",
   "edit.cancel": "Отмена",
   "edit.saved": "Сохранено",
+  "edit.saved-translation-dropped":
+    "Сохранено новой карточкой. Перевод остался на старой: в этой правке он не менялся",
   "edit.saved-warning": "Сохранено. Стоит взглянуть: {detail}",
   "edit.blocked": "Не сохранено: проверка нашла, что поправить",
   "edit.finding-here": "Строка {line}: {detail}",

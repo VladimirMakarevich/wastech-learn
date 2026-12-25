@@ -265,25 +265,29 @@
     <div class="row">
       <span class="chip">{{ panel.card.type }} · {{ panel.card.bloom }}</span>
       <span class="chip">{{ panel.row.item }}</span>
+      @if (panel.card.translation !== undefined && text(); as text) {
+      <wl-lang-switch [lang]="text.lang" (picked)="switchLang($event)" />
+      }
     </div>
     <h3 [attr.lang]="panel.card.lang">{{ panel.card.title }}</h3>
+    @if (text(); as text) {
     <div
       class="question"
-      [attr.lang]="panel.card.lang"
-      [wlBundleHtml]="panel.card.questionHtml"
+      [attr.lang]="text.lang"
+      [wlBundleHtml]="text.questionHtml"
     ></div>
     <div
       class="answer"
-      [attr.lang]="panel.card.lang"
-      [wlBundleHtml]="panel.card.answerHtml"
+      [attr.lang]="text.lang"
+      [wlBundleHtml]="text.answerHtml"
     ></div>
-    @if (panel.card.explanationHtml !== "") {
+    @if (text.explanationHtml !== "") {
     <div
       class="explanation"
-      [attr.lang]="panel.card.lang"
-      [wlBundleHtml]="panel.card.explanationHtml"
+      [attr.lang]="text.lang"
+      [wlBundleHtml]="text.explanationHtml"
     ></div>
-    }
+    } }
     <div class="row">
       @if (panel.row.status === "suspended") {
       <button

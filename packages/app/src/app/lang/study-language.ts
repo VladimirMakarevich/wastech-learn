@@ -37,7 +37,3 @@ export class StudyLanguage {
     this.preferences.setStudyLang(lang);
   }
 }
-
-/** The language a switch goes to: the one of the pair that is not on screen. */
-export const switched = (shown: ContentLang): StudyLang =>
-  shown === "ru" ? "en" : "ru";

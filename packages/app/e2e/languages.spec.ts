@@ -228,3 +228,122 @@ test.describe("a card in two languages", () => {
     await expect(idea).toContainText("не блокирует поток");
   });
 });
+
+test.describe("a topic and its cards in two languages", () => {
+  const TOPIC = "/topic/architecture/backpressure";
+  const topicSwitch = (page: Page) =>
+    page.locator(".topic-head [data-lang-switch]");
+
+  test("Topic switches the title, the key idea and the summary, and keeps the place", async ({
+    page,
+  }) => {
+    await page.goto(TOPIC);
+    const title = page.locator(".topic-head h2");
+    const idea = page.locator(".topic-idea");
+    await expect(title).toHaveText("Backpressure");
+    await page.locator("nav.toc a").nth(6).click();
+    const heading = page.locator("#misconceptions");
+    const top = () =>
+      heading.evaluate((element) => element.getBoundingClientRect().top);
+    await expect.poll(top).toBeLessThan(200);
+    const before = await top();
+    await page.keyboard.press("l");
+    await expect(title).toHaveText("Backpressure: обратное давление");
+    await expect(title).toHaveAttribute("lang", "ru");
+    await expect(idea).toContainText("Медленный консюмер");
+    await expect(page.locator("article.summary")).toContainText(
+      "Буфер побольше всё исправит",
+    );
+    await expect
+      .poll(async () => Math.abs((await top()) - before))
+      .toBeLessThan(3);
+
+    // The questions the owner asked themselves have no second text.
+    const questions = page
+      .locator("#open-questions")
+      .locator("xpath=../following-sibling::div[1]");
+    await expect(questions).toHaveAttribute("lang", "en");
+    await expect(questions).toContainText("How do gRPC streams");
+    // Lists stay in the topic's own language: only its own screen is translated.
+    await page.goto("/browser");
+    await expect(
+      page.locator('[data-filter="topic"] option', {
+        hasText: /^Backpressure$/,
+      }),
+    ).toHaveCount(1);
+  });
+
+  test("a topic without a second text has no switch and keeps its language", async ({
+    page,
+  }) => {
+    await page.goto("/topic/dotnet/async-await");
+    await expect(page.locator(".topic-head h2")).toHaveAttribute("lang", "ru");
+    await expect(topicSwitch(page)).toHaveCount(0);
+    await page.keyboard.press("l");
+    await expect(page.locator(".topic-head h2")).toHaveText(
+      "Async/await в .NET",
+    );
+  });
+
+  test("the choice made on Topic or in Cards is remembered everywhere", async ({
+    page,
+  }) => {
+    await page.goto(TOPIC);
+    await topicSwitch(page).getByRole("button", { name: "RU" }).click();
+    await page.reload();
+    await expect(page.locator(".topic-head h2")).toHaveAttribute("lang", "ru");
+
+    await page.goto(`/browser?items=${KAFKA}:main`);
+    await page.locator(".row-open").first().click();
+    const drawer = page.locator("aside.drawer");
+    await expect(drawer.locator(".question")).toHaveAttribute("lang", "ru");
+    await page.keyboard.press("l");
+    await expect(drawer.locator(".question")).toContainText("A Kafka consumer");
+    await expect(drawer.locator(".answer")).toHaveAttribute("lang", "en");
+    await page.reload();
+    await page.locator(".row-open").first().click();
+    await expect(drawer.locator(".question")).toHaveAttribute("lang", "en");
+  });
+
+  test("a topic's quick look switches its cards, a goal's follows the goal", async ({
+    page,
+  }) => {
+    const flip = page.locator("article.flip-card");
+    const flipTo = async (id: string): Promise<void> => {
+      await page.keyboard.press("Home");
+      for (let step = 0; step < 40; step++) {
+        // The counter first: the card on screen a moment after a click may still be the previous one.
+        await expect(page.locator("[data-flip-counter]")).toHaveText(
+          new RegExp(`^\\s*${String(step + 1)} /`),
+        );
+        if ((await flip.getAttribute("data-card")) === id) return;
+        await page.locator("[data-flip-next]").click();
+      }
+      throw new Error("the wanted card is not in the look-through");
+    };
+    await page.goto(`${TOPIC}/flip`);
+    await expect(flip).toBeVisible();
+    await flipTo(KAFKA);
+    await page.keyboard.press("l");
+    await expect(flip.locator(".q-body")).toHaveAttribute("lang", "ru");
+    await expect(flip.locator(".answer")).toContainText("Ограничить работу");
+    await page.reload();
+    await expect(flip).toBeVisible();
+    await flipTo(KAFKA);
+    await expect(flip.locator(".q-body")).toHaveAttribute("lang", "ru");
+
+    await page.goto("/goal/english-interview/flip");
+    await expect(flip).toBeVisible();
+    await flipTo("c0a0v9nh");
+    await expect(flip.locator(".q-body")).toHaveAttribute("lang", "en");
+    await page.keyboard.press("l");
+    await expect(flip.locator(".q-body")).toHaveAttribute("lang", "ru");
+    await flipTo("dsz616wb");
+    await expect(flip.locator(".q-body")).toHaveAttribute("lang", "en");
+    expect(
+      await page.evaluate(() =>
+        localStorage.getItem("wastech-learn.study-lang"),
+      ),
+    ).toBe("ru");
+  });
+});

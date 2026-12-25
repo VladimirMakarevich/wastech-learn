@@ -4,7 +4,12 @@
     <div>
       <div class="row topic-tags">
         <span class="chip">{{ topic.domain }}</span>
+        @if (topic.translation !== undefined && editing() === undefined &&
+        lang(); as shown) {
+        <wl-lang-switch [lang]="shown" (picked)="switchLang($event)" />
+        } @else {
         <span class="chip">{{ topic.lang.toUpperCase() }}</span>
+        }
         <span class="chip">{{ topic.familiarity }}</span>
         @if (goals().length > 0) {
         <span
@@ -24,12 +29,14 @@
         </span>
         }
       </div>
-      <h2 [attr.lang]="topic.lang">{{ topic.title }}</h2>
+      @if (text(); as text) {
+      <h2 [attr.lang]="text.title.lang">{{ text.title.text }}</h2>
       <div
         class="topic-idea"
-        [attr.lang]="topic.lang"
-        [wlBundleHtml]="topic.keyIdeaHtml"
+        [attr.lang]="text.keyIdea.lang"
+        [wlBundleHtml]="text.keyIdea.html"
       ></div>
+      }
     </div>
     <div class="row topic-actions">
       @if (flipCount() > 0) {
@@ -107,7 +114,7 @@
       >
       }
     </nav>
-    <article class="card md summary" [attr.lang]="topic.lang">
+    <article class="card md summary">
       @for (section of sections(); track section.anchor) {
       <div class="section-h">
         <h2 [id]="section.anchor">{{ section.title }}</h2>
@@ -127,6 +134,7 @@
       } @else if (section.selfCheck) {
       <div
         class="self-check"
+        [attr.lang]="section.lang"
         [wlBundleHtml]="section.html"
         [listShown]="shown()"
       ></div>
@@ -138,7 +146,7 @@
       } @else {
       <p class="muted">{{ "topic.selfcheck-done" | t }}</p>
       } } @else {
-      <div [wlBundleHtml]="section.html"></div>
+      <div [attr.lang]="section.lang" [wlBundleHtml]="section.html"></div>
       } }
     </article>
     <aside class="context">

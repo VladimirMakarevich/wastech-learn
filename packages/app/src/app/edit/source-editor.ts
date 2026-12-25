@@ -28,7 +28,12 @@ import { UnsavedEdits } from "./unsaved-guard";
 export interface EditorFile {
   readonly path: string;
   readonly label: MessageKey;
+  /** The file's own language when it is not the one the editor was opened for. */
+  readonly lang?: string;
 }
+
+/** `summary.md` and its second-language neighbour: both have the sections a pencil points at. */
+const SUMMARY_FILE = /\/summary(?:\.[a-z]{2})?\.md$/;
 
 /** How the editor closed; a save names the card the text now lives on, which may be a new one. */
 export type EditorClose =
@@ -75,6 +80,12 @@ export class SourceEditor {
     () => this.model.path()?.split("/").at(-1) ?? "",
   );
 
+  protected readonly fileLang = computed(
+    () =>
+      this.files().find((file) => file.path === this.model.path())?.lang ??
+      this.lang(),
+  );
+
   /** Why nothing happened: the file did not open, or the text did not save, or it was too large to send. */
   protected readonly failureText = computed(() => {
     const failure = this.model.failure();
@@ -110,9 +121,9 @@ export class SourceEditor {
         // An empty field while the file loads is no place to put the cursor yet.
         if (this.model.phase() === "loading") return;
         const section = this.section();
-        const opensSummary = this.model.path()?.endsWith("/summary.md");
+        const opensSummary = SUMMARY_FILE.test(this.model.path() ?? "");
         const line =
-          section !== undefined && opensSummary === true
+          section !== undefined && opensSummary
             ? sectionLine(area.value, section) + 1
             : 1;
         this.goTo(line);
@@ -152,11 +163,17 @@ export class SourceEditor {
     }
     if (result === undefined) return;
     const warning = result.warnings[0];
-    this.toasts.show(
-      warning === undefined
-        ? this.i18n.t("edit.saved")
-        : this.i18n.t("edit.saved-warning", { detail: this.describe(warning) }),
-    );
+    // The learner had a second text and the new card has none: that comes before any advice on wording.
+    if (result.card?.translationDropped === true)
+      this.toasts.show(this.i18n.t("edit.saved-translation-dropped"));
+    else
+      this.toasts.show(
+        warning === undefined
+          ? this.i18n.t("edit.saved")
+          : this.i18n.t("edit.saved-warning", {
+              detail: this.describe(warning),
+            }),
+      );
     if (!this.destroyed) this.closed.emit({ kind: "saved", card: result.card });
   }
 
