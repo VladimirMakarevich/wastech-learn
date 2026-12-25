@@ -1,6 +1,7 @@
 import type { Card } from "../model.js";
-import { findSection } from "../parse/sections.js";
+import type { ContentLang } from "../schema/common.js";
 import { CLOZE_GAP, isClozeType } from "../parse/variants.js";
+import { cardTextIn } from "./card-text.js";
 
 // Variants are numbered by value (`{{c01::` is variant `c1`), so gap numbers are compared as numbers too.
 const askedGap = (variant: string): number => Number(variant.replace(/^c/, ""));
@@ -19,8 +20,7 @@ const EMPHASIS = /(\*[^*\n]+\*|_[^_\n]+_)/g;
  * example sentence, which would give the word away. A reversed card has no such sentence and is asked
  * with its whole answer.
  */
-const reversePrompt = (card: Card): string => {
-  const answer = card.answer.markdown;
+const reversePrompt = (card: Card, answer: string): string => {
   if (card.frontMatter.type !== "vocab") return answer;
   return answer
     .replace(EMPHASIS, "")
@@ -32,13 +32,18 @@ const reversePrompt = (card: Card): string => {
  * What the learner sees before answering one review item, as Markdown: the question, with the gaps of
  * the asked cloze variant hidden (its hint, if any, stays visible) and the other gaps filled in; for the
  * reverse side of a two-way card, the answer side without the example sentence. Never contains the
- * answer of the item asked.
+ * answer of the item asked. In a language the card has no text in, it is the primary text.
  */
-export const promptMarkdown = (card: Card, variant: string): string => {
-  if (isReverse(card, variant)) return reversePrompt(card);
-  if (!isClozeType(card.frontMatter.type)) return card.question.markdown;
+export const promptMarkdown = (
+  card: Card,
+  variant: string,
+  lang: ContentLang = card.lang,
+): string => {
+  const { question, answer } = cardTextIn(card, lang);
+  if (isReverse(card, variant)) return reversePrompt(card, answer.markdown);
+  if (!isClozeType(card.frontMatter.type)) return question.markdown;
   const asked = askedGap(variant);
-  return card.question.markdown.replace(
+  return question.markdown.replace(
     CLOZE_GAP,
     (_match, number: string, answer: string, hint: string | undefined) =>
       Number(number) === asked ? `[${hint ?? "…"}]` : answer,
@@ -56,22 +61,27 @@ export interface Reveal {
   readonly explanation: string | undefined;
 }
 
-export const revealFor = (card: Card, variant: string): Reveal => {
+export const revealFor = (
+  card: Card,
+  variant: string,
+  lang: ContentLang = card.lang,
+): Reveal => {
+  const text = cardTextIn(card, lang);
   const asked = askedGap(variant);
   const reverse = isReverse(card, variant);
   const cloze = isClozeType(card.frontMatter.type)
-    ? [...card.question.markdown.matchAll(CLOZE_GAP)]
+    ? [...text.question.markdown.matchAll(CLOZE_GAP)]
         .filter((match) => Number(match[1]) === asked)
         .map((match) => match[2] ?? "")
     : [];
   return {
-    answer: reverse ? card.question.markdown : card.answer.markdown,
+    answer: reverse ? text.question.markdown : text.answer.markdown,
     cloze,
     example:
       reverse && card.frontMatter.type === "vocab"
-        ? card.answer.markdown
+        ? text.answer.markdown
         : undefined,
-    rubric: findSection(card.sections, "Rubric")?.markdown,
-    explanation: findSection(card.sections, "Explanation")?.markdown,
+    rubric: text.rubric?.markdown,
+    explanation: text.explanation?.markdown,
   };
 };

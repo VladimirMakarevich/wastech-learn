@@ -3,10 +3,12 @@ import { compareFindings, type Finding } from "../finding.js";
 import { contentHash } from "../hash.js";
 import type {
   Card,
+  CardText,
   ContentModel,
   Diagram,
   ParsedContent,
   Topic,
+  TopicTranslation,
 } from "../model.js";
 import {
   cardFrontMatterSchema,
@@ -14,10 +16,13 @@ import {
   materialsFrontMatterSchema,
   summaryFrontMatterSchema,
   topicIndexFrontMatterSchema,
+  type CardType,
 } from "../schema/front-matter.js";
 import { parseDoc, sortedPaths, type ContentFiles } from "./doc.js";
 import { parseGoals } from "./goals.js";
-import { findSection } from "./sections.js";
+import { findSection, type Section } from "./sections.js";
+import { secondLang, type StudyLang } from "../study/lang.js";
+import { translatedSection, translatedSummaryFile } from "../template.js";
 import { variantsFor } from "./variants.js";
 
 const TOPIC_FILE =
@@ -26,6 +31,53 @@ const CARD_FILE = /^content\/([^/]+)\/([^/]+)\/cards\/[^/]+\.md$/;
 const DIAGRAM_SOURCE = /^content\/.+\/diagrams\/[^/]+\.mmd$/;
 
 export type { ContentFiles } from "./doc.js";
+
+// An empty section is a heading someone meant to fill in, not a text to show or grade against.
+const writtenSection = (
+  sections: readonly Section[],
+  name: string,
+  lang: StudyLang,
+): Section | undefined => {
+  const section = findSection(sections, translatedSection(name, lang));
+  return section === undefined || section.markdown === "" ? undefined : section;
+};
+
+const cardTranslation = async (
+  sections: readonly Section[],
+  type: CardType,
+  lang: StudyLang | undefined,
+): Promise<CardText | undefined> => {
+  if (lang === undefined) return undefined;
+  const question = writtenSection(sections, "Question", lang);
+  const answer = writtenSection(sections, "Answer", lang);
+  if (question === undefined || answer === undefined) return undefined;
+  const rubric = writtenSection(sections, "Rubric", lang);
+  const explanation = writtenSection(sections, "Explanation", lang);
+  const primaryHas = (name: string): boolean =>
+    (findSection(sections, name)?.markdown ?? "") !== "";
+  if (
+    primaryHas("Rubric") !== (rubric !== undefined) ||
+    primaryHas("Explanation") !== (explanation !== undefined)
+  )
+    return undefined;
+  // The primary question decides the variants. A second text without one of its gaps would have nothing to
+  // hide for that variant, and the prompt would show the answer.
+  const variants = (markdown: string): string =>
+    variantsFor(type, markdown).join();
+  if (
+    variants(findSection(sections, "Question")?.markdown ?? "") !==
+    variants(question.markdown)
+  )
+    return undefined;
+  return {
+    lang,
+    question,
+    answer,
+    rubric,
+    explanation,
+    contentHash: await contentHash(question.markdown, answer.markdown),
+  };
+};
 
 /**
  * Turns the content files into the typed model every later step works on: topics, cards with their
@@ -73,6 +125,19 @@ export const parseContent = async (
       findings.push(doc.finding);
       return undefined;
     };
+    const second = secondLang(index.doc.frontMatter.lang, domain);
+    const translation = ((): TopicTranslation | undefined => {
+      if (second === undefined) return undefined;
+      const keyIdea = writtenSection(index.doc.sections, "Key idea", second);
+      const summary = companion(
+        translatedSummaryFile(second),
+        summaryFrontMatterSchema,
+        false,
+      );
+      return keyIdea === undefined && summary === undefined
+        ? undefined
+        : { lang: second, keyIdea, summary };
+    })();
     topics.set(`${domain}/${slug}`, {
       path: `${domain}/${slug}`,
       domain,
@@ -81,6 +146,7 @@ export const parseContent = async (
       summary: companion("summary.md", summaryFrontMatterSchema),
       materials: companion("materials.md", materialsFrontMatterSchema),
       glossary: companion("glossary.md", glossaryFrontMatterSchema, false),
+      translation,
     });
   }
 
@@ -122,13 +188,14 @@ export const parseContent = async (
       continue;
     }
     const variants = variantsFor(frontMatter.type, question.markdown);
+    const lang = frontMatter.lang ?? topic.index.frontMatter.lang;
     cards.push({
       file,
       id: frontMatter.id,
       topic: topic.path,
       domain,
       frontMatter,
-      lang: frontMatter.lang ?? topic.index.frontMatter.lang,
+      lang,
       title,
       sections,
       question,
@@ -136,6 +203,11 @@ export const parseContent = async (
       variants,
       items: variants.map((variant) => `${frontMatter.id}:${variant}`),
       contentHash: await contentHash(question.markdown, answer.markdown),
+      translation: await cardTranslation(
+        sections,
+        frontMatter.type,
+        secondLang(lang, domain),
+      ),
     });
   }
 

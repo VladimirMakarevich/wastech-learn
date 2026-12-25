@@ -38,6 +38,7 @@ export type { GoalFallbackInput, GoalFallbacks } from "./goal-fallbacks.js";
 
 export type {
   Card,
+  CardText,
   ContentModel,
   Diagram,
   Goal,
@@ -47,10 +48,12 @@ export type {
   ParsedContent,
   Topic,
   TopicDoc,
+  TopicTranslation,
 } from "./model.js";
 
 export type {
   CardEntry,
+  CardTranslationEntry,
   ContentBundle,
   DomainMeta,
   GlossaryTermMeta,
@@ -62,6 +65,7 @@ export type {
   RubricItem,
   SummarySection,
   TopicMeta,
+  TopicTranslationMeta,
 } from "./bundle/types.js";
 
 export { CATALOGS, formatFinding, formatMessage } from "./messages/format.js";
@@ -165,3 +169,6 @@ export type {
   SourceSaveAnswer,
   SourceSaveBody,
 } from "./schema/source.js";
+
+export { STUDY_LANGS, secondLang, shownLang } from "./study/lang.js";
+export type { LangWishes, StudyLang } from "./study/lang.js";

@@ -58,3 +58,17 @@ export const glossaryCopy = async (): Promise<string> => {
   await cp(GLOSSARY, dir, { recursive: true });
   return dir;
 };
+
+const BILINGUAL = fileURLToPath(
+  new URL("../../../fixtures/bilingual", import.meta.url),
+);
+
+/**
+ * A golden copy with second texts, and two goals over them, laid over its topics. A fixture of its own, so
+ * the bundle of golden itself keeps proving that content without a second language did not change.
+ */
+export const bilingualCopy = async (): Promise<string> => {
+  const dir = await goldenCopy();
+  await cp(BILINGUAL, dir, { recursive: true });
+  return dir;
+};

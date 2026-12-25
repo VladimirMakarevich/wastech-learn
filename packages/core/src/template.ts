@@ -104,3 +104,14 @@ export const GLOSSARY_TITLE_SUFFIX: Readonly<
   ru: "глоссарий",
   pl: "słowniczek",
 };
+
+/**
+ * The key of a section written in a topic's second language: `Question@en`. Sections without a suffix are
+ * always the primary language, so files written before translations existed keep their meaning and hashes.
+ */
+export const translatedSection = (name: string, lang: string): string =>
+  `${name}@${lang}`;
+
+/** The file with a topic's summary in its second language, next to `summary.md`. */
+export const translatedSummaryFile = (lang: string): string =>
+  `summary.${lang}.md`;

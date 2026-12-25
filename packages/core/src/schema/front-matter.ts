@@ -7,6 +7,7 @@ import {
   kebabSchema,
   topicPathSchema,
 } from "./common.js";
+import { STUDY_LANGS } from "../study/lang.js";
 
 /**
  * Every card type the content model knows, the MVP ones and those planned for later. A type outside this
@@ -120,6 +121,8 @@ export type GoalPhase = z.infer<typeof goalPhaseSchema>;
 export const goalIndexFrontMatterSchema = z.object({
   title: z.string().min(1),
   lang: z.enum(CONTENT_LANGS),
+  // Which language the goal is prepared for; `lang` is only the language the plan itself is written in.
+  studyLang: z.enum(STUDY_LANGS).optional(),
   status: z.enum(GOAL_STATUSES),
   focus: z.boolean().optional(),
   created: isoDateSchema,

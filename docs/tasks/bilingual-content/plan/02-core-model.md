@@ -2,7 +2,7 @@
 
 [⌂ plan](index.md) · [спека](../index.md)
 
-- **Статус:** ☐
+- **Статус:** ☑
 - **Зависит от:** 01
 - **Даёт:** Разбор второго текста, хеши, bundle, поиск, `shownLang`, фикстура
 
@@ -35,6 +35,6 @@ Unit: разбор, хеши, `shownLang` таблицей, поиск. Golden-�
 
 ## Приёмка фазы
 
-- [ ] AC-F01, AC-F02, AC-F21, AC-L1.
-- [ ] Снимок bundle golden не изменился (AC-F03, AC-N02).
-- [ ] `npm run lint` и `npm test` зелёные.
+- [x] AC-F01, AC-F02, AC-F21, AC-L1.
+- [x] Снимок bundle golden не изменился (AC-F03, AC-N02).
+- [x] `npm run lint` и `npm test` зелёные.

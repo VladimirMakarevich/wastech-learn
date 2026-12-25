@@ -73,6 +73,7 @@ export { contentHash, sha256Hex } from "./hash.js";
 
 export type {
   Card,
+  CardText,
   ContentModel,
   Diagram,
   Goal,
@@ -82,6 +83,7 @@ export type {
   ParsedContent,
   Topic,
   TopicDoc,
+  TopicTranslation,
 } from "./model.js";
 
 export { parseContent } from "./parse/content.js";
@@ -126,6 +128,7 @@ export { compileBundle } from "./bundle/compile.js";
 export type { CompileOptions } from "./bundle/compile.js";
 export type {
   CardEntry,
+  CardTranslationEntry,
   ContentBundle,
   DomainMeta,
   GoalExerciseMeta,
@@ -137,6 +140,7 @@ export type {
   RubricItem,
   SummarySection,
   TopicMeta,
+  TopicTranslationMeta,
 } from "./bundle/types.js";
 
 export { checkContent } from "./check/check.js";
@@ -197,6 +201,8 @@ export {
   TERM_KINDS,
   isLanguageDomain,
   summaryTemplateFor,
+  translatedSection,
+  translatedSummaryFile,
 } from "./template.js";
 export type { TermKind } from "./template.js";
 export type {
@@ -361,6 +367,7 @@ export type {
   SearchHitKind,
 } from "./search/search.js";
 
+export { cardTextIn, cardTexts, primaryText } from "./study/card-text.js";
 export { promptMarkdown, revealFor } from "./study/prompt.js";
 export type { Reveal } from "./study/prompt.js";
 
@@ -417,3 +424,6 @@ export type {
   GoalFocusBody,
   TopicStatusBody,
 } from "./schema/app.js";
+
+export { STUDY_LANGS, secondLang, shownLang } from "./study/lang.js";
+export type { LangWishes, StudyLang } from "./study/lang.js";

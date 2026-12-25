@@ -5,6 +5,7 @@ import type {
   GoalModuleStatus,
   GoalStatus,
 } from "../schema/front-matter.js";
+import type { StudyLang } from "../study/lang.js";
 import type { TermKind } from "../template.js";
 
 export interface DomainMeta {
@@ -17,6 +18,19 @@ export interface SummarySection {
   /** The fixed English section key, translated by the UI. */
   readonly name: string;
   readonly html: string;
+}
+
+/**
+ * What a topic has in its second language, part by part. A part that is not written is absent rather than
+ * filled with the primary text: the screen shows the primary one itself and marks it with its own `lang`.
+ */
+export interface TopicTranslationMeta {
+  readonly lang: StudyLang;
+  /** The heading of `summary.<lang>.md`, so it comes with the summary. */
+  readonly title?: string;
+  readonly keyIdeaHtml?: string;
+  /** Written sections only, in the order of the file. */
+  readonly summary?: readonly SummarySection[];
 }
 
 export interface TopicMeta {
@@ -36,6 +50,8 @@ export interface TopicMeta {
   readonly cards: readonly string[];
   /** Terms of `glossary.md` in file order; absent when the topic has no glossary, so such a bundle stays as it was. */
   readonly glossary?: readonly GlossaryTermMeta[];
+  /** Absent when nothing is translated, so such a bundle stays as it was. */
+  readonly translation?: TopicTranslationMeta;
 }
 
 export interface GlossaryTermMeta {
@@ -52,6 +68,17 @@ export interface RubricItem {
   /** Marked `(!)` in the source: naming it is required for a passing grade. */
   readonly required: boolean;
   readonly html: string;
+}
+
+/** The card in its second language: everything the language changes, and nothing it does not. */
+export interface CardTranslationEntry {
+  readonly lang: ContentLang;
+  readonly questionHtml: string;
+  readonly reverseHtml: string | null;
+  readonly answerHtml: string;
+  readonly rubric: readonly RubricItem[];
+  readonly explanationHtml: string;
+  readonly contentHash: string;
 }
 
 export interface CardEntry {
@@ -84,6 +111,8 @@ export interface CardEntry {
   readonly explanationHtml: string;
   readonly sourcesHtml: string;
   readonly contentHash: string;
+  /** Absent without a complete translation, so such a bundle stays as it was. */
+  readonly translation?: CardTranslationEntry;
 }
 
 export interface GoalPhaseMeta {
@@ -133,6 +162,8 @@ export interface GoalMeta {
   readonly slug: string;
   readonly title: string;
   readonly lang: ContentLang;
+  /** The language to study the goal's cards in; absent when the passport names none. */
+  readonly studyLang?: StudyLang;
   readonly status: GoalStatus;
   readonly focus: boolean;
   readonly created: string;

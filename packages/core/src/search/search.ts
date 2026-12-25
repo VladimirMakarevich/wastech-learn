@@ -1,7 +1,8 @@
 import MiniSearch from "minisearch";
-import type { ContentModel } from "../model.js";
+import type { ContentModel, Topic } from "../model.js";
 import { findSection } from "../parse/sections.js";
 import { readGlossaryRows } from "../serialize/glossary.js";
+import { cardTexts } from "../study/card-text.js";
 import { GLOSSARY_SECTION } from "../template.js";
 import { oneLine } from "../serialize/inline.js";
 import {
@@ -33,11 +34,20 @@ const documentsOf = (model: ContentModel): readonly IndexedDoc[] => {
   const topics = model.topics.map((topic): IndexedDoc => {
     const keyIdea =
       findSection(topic.index.sections, "Key idea")?.markdown ?? "";
-    const summary =
-      topic.summary?.sections.map((section) => section.markdown).join("\n") ??
-      "";
+    const summaryText = (doc: Topic["summary"]): string =>
+      doc?.sections.map((section) => section.markdown).join("\n") ?? "";
+    const { translation } = topic;
+    // The second title goes into the body: a hit is shown under the primary one.
+    const second =
+      translation === undefined
+        ? ""
+        : `\n${[
+            translation.summary?.title ?? "",
+            translation.keyIdea?.markdown ?? "",
+            summaryText(translation.summary),
+          ].join("\n")}`;
     const { title, tags = [], status } = topic.index.frontMatter;
-    const body = `${keyIdea}\n${summary}`;
+    const body = `${keyIdea}\n${summaryText(topic.summary)}${second}`;
     return {
       key: `topic:${topic.path}`,
       kind: "topic",
@@ -59,19 +69,21 @@ const documentsOf = (model: ContentModel): readonly IndexedDoc[] => {
   const cards = model.cards.map((card): IndexedDoc => {
     const title = card.title ?? card.id;
     const tags = (card.frontMatter.tags ?? []).join(" ");
+    // Both texts in one document: a card found by a word of either language is still one hit.
+    const texts = cardTexts(card);
+    const question = texts.map((text) => text.question.markdown).join("\n");
+    const answer = texts.map((text) => text.answer.markdown).join("\n");
     return {
       // Keyed by file, not id: two files sharing an id are a `check` error, and must not take search down.
       key: `card:${card.file}`,
       kind: "card",
       ref: card.id,
       title,
-      question: card.question.markdown,
-      answer: card.answer.markdown,
+      question,
+      answer,
       body: "",
       tags,
-      folded: foldDiacritics(
-        `${title}\n${card.question.markdown}\n${card.answer.markdown}\n${tags}`,
-      ),
+      folded: foldDiacritics(`${title}\n${question}\n${answer}\n${tags}`),
       file: card.file,
       topic: card.topic,
       domain: card.domain,

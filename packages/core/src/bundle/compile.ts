@@ -2,6 +2,7 @@ import type { List } from "mdast";
 import { toString } from "mdast-util-to-string";
 import type {
   Card,
+  CardText,
   ContentModel,
   Goal,
   GoalModule,
@@ -11,8 +12,9 @@ import type {
 import { goalFallbackInput, goalFallbacks } from "../goal-fallbacks.js";
 import type { ContentFiles } from "../parse/content.js";
 import { parseMarkdown } from "../parse/markdown.js";
+import { primaryText } from "../study/card-text.js";
 import { promptMarkdown } from "../study/prompt.js";
-import { findSection } from "../parse/sections.js";
+import { findSection, type Section } from "../parse/sections.js";
 import { RUBRIC_REQUIRED_MARK } from "../check/limits.js";
 import { readGlossaryRows } from "../serialize/glossary.js";
 import { GLOSSARY_SECTION } from "../template.js";
@@ -23,6 +25,7 @@ import {
 } from "./render.js";
 import type {
   CardEntry,
+  CardTranslationEntry,
   ContentBundle,
   DomainMeta,
   GlossaryTermMeta,
@@ -30,6 +33,7 @@ import type {
   GoalModuleMeta,
   RubricItem,
   TopicMeta,
+  TopicTranslationMeta,
 } from "./types.js";
 
 export interface CompileOptions {
@@ -50,9 +54,9 @@ const sectionHtml = (
 
 const rubricItems = (
   renderer: MarkdownRenderer,
-  card: Card,
+  rubric: Section | undefined,
+  file: string,
 ): readonly RubricItem[] => {
-  const rubric = findSection(card.sections, "Rubric");
   if (rubric === undefined) return [];
   const lists = parseMarkdown(rubric.markdown).children.filter(
     (node): node is List => node.type === "list",
@@ -66,7 +70,7 @@ const rubricItems = (
       const text = required
         ? source.slice(RUBRIC_REQUIRED_MARK.length).trim()
         : source;
-      return { required, html: renderer.render(text, card.file) };
+      return { required, html: renderer.render(text, file) };
     }),
   );
 };
@@ -90,6 +94,31 @@ const glossaryTerms = (
   }));
 };
 
+const topicTranslation = (
+  renderer: MarkdownRenderer,
+  { index, translation }: Topic,
+): TopicTranslationMeta | undefined => {
+  if (translation === undefined) return undefined;
+  const { lang, keyIdea, summary } = translation;
+  return {
+    lang,
+    ...(summary?.title === undefined ? {} : { title: summary.title }),
+    ...(keyIdea === undefined
+      ? {}
+      : { keyIdeaHtml: renderer.render(keyIdea.markdown, index.file) }),
+    ...(summary === undefined
+      ? {}
+      : {
+          summary: summary.sections
+            .filter((section) => section.markdown !== "")
+            .map((section) => ({
+              name: section.name,
+              html: renderer.render(section.markdown, summary.file),
+            })),
+        }),
+  };
+};
+
 const topicMeta = (
   renderer: MarkdownRenderer,
   topic: Topic,
@@ -97,6 +126,7 @@ const topicMeta = (
 ): TopicMeta => {
   const { frontMatter } = topic.index;
   const glossary = glossaryTerms(renderer, topic);
+  const translation = topicTranslation(renderer, topic);
   return {
     path: topic.path,
     domain: topic.domain,
@@ -125,11 +155,32 @@ const topicMeta = (
       .map((card) => card.id)
       .sort(),
     ...(glossary === undefined ? {} : { glossary }),
+    ...(translation === undefined ? {} : { translation }),
   };
 };
 
+/** Both texts of a card go through the same steps, so neither can miss a sanitizer or a hidden example. */
+const textEntry = (
+  renderer: MarkdownRenderer,
+  card: Card,
+  text: CardText,
+): Omit<CardTranslationEntry, "lang"> => ({
+  questionHtml: renderer.render(text.question.markdown, card.file),
+  reverseHtml: card.variants.includes("rev")
+    ? renderer.render(promptMarkdown(card, "rev", text.lang), card.file)
+    : null,
+  answerHtml: renderer.render(text.answer.markdown, card.file),
+  rubric: rubricItems(renderer, text.rubric, card.file),
+  explanationHtml:
+    text.explanation === undefined
+      ? ""
+      : renderer.render(text.explanation.markdown, card.file),
+  contentHash: text.contentHash,
+});
+
 const cardEntry = (renderer: MarkdownRenderer, card: Card): CardEntry => {
-  const { frontMatter } = card;
+  const { frontMatter, translation } = card;
+  const { contentHash, ...text } = textEntry(renderer, card, primaryText(card));
   return {
     id: card.id,
     topic: card.topic,
@@ -146,15 +197,17 @@ const cardEntry = (renderer: MarkdownRenderer, card: Card): CardEntry => {
     title: card.title ?? card.id,
     variants: card.variants,
     file: card.file,
-    questionHtml: renderer.render(card.question.markdown, card.file),
-    reverseHtml: card.variants.includes("rev")
-      ? renderer.render(promptMarkdown(card, "rev"), card.file)
-      : null,
-    answerHtml: renderer.render(card.answer.markdown, card.file),
-    rubric: rubricItems(renderer, card),
-    explanationHtml: sectionHtml(renderer, card, "Explanation"),
+    ...text,
     sourcesHtml: sectionHtml(renderer, card, "Sources"),
-    contentHash: card.contentHash,
+    contentHash,
+    ...(translation === undefined
+      ? {}
+      : {
+          translation: {
+            lang: translation.lang,
+            ...textEntry(renderer, card, translation),
+          },
+        }),
   };
 };
 
@@ -198,6 +251,9 @@ const goalMeta = (
     slug: goal.slug,
     title: frontMatter.title,
     lang: frontMatter.lang,
+    ...(frontMatter.studyLang === undefined
+      ? {}
+      : { studyLang: frontMatter.studyLang }),
     status: frontMatter.status,
     focus: goal.slug === focus,
     created: frontMatter.created,
@@ -232,9 +288,13 @@ export const compileBundle = async (
       card.sections.map((section) => section.markdown),
     ),
     ...model.topics.flatMap((topic) =>
-      [topic.index, topic.summary, topic.materials, topic.glossary].flatMap(
-        (doc) => doc?.sections.map((s) => s.markdown) ?? [],
-      ),
+      [
+        topic.index,
+        topic.summary,
+        topic.translation?.summary,
+        topic.materials,
+        topic.glossary,
+      ].flatMap((doc) => doc?.sections.map((s) => s.markdown) ?? []),
     ),
     ...model.goals.flatMap((goal) =>
       [goal.index, ...goal.modules].flatMap((doc) =>

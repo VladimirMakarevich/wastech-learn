@@ -35,3 +35,14 @@ cp -r ../wastech-learn-content/content ../wastech-learn-content/learn.config.jso
 - **Почему отдельно от golden:** golden - байтовая копия контент-репозитория, а глоссариев в нём пока нет.
 - **Как используется:** тестовый помощник `glossaryCopy` кладёт оверлей поверх временной копии golden; e2e кладёт его в свою копию в `global-setup.ts`. Тесты в оригиналы не пишут, это проверяет тот же `scripts/fixtures-guard.mjs`.
 - **Правка:** руками здесь; `check` на копии с оверлеем должен оставаться без находок.
+
+## `bilingual/` - темы на двух языках
+
+Оверлей поверх копии golden для спеки [bilingual-content](../docs/tasks/bilingual-content/acceptance-criteria.md). Формат - [карточки](../docs/content/cards.md#второй-язык) и [файлы темы](../docs/content/topic-files.md).
+
+- `architecture/backpressure` (en): `summary.ru.md`, `Key idea@ru`, русский текст у `0d1gjcys` (why) и `1rd53181` (scenario с рубрикой); остальные карточки без перевода.
+- `dotnet/async-await` (ru): английский текст у `c0a0v9nh` (cloze) и `dsz616wb` (`reversed`), `summary.en.md` нет.
+- Цели `english-interview` (`lang: ru`, `studyLang: en`) и `team-talk` (без `studyLang`) - обе не в фокусе, с одним и тем же модулем из этих двух тем.
+- **Почему отдельно от golden:** golden - байтовая копия контент-репозитория, и снимок bundle без второго языка должен оставаться прежним.
+- **Как используется:** тестовый помощник `bilingualCopy` кладёт оверлей поверх временной копии golden. Файлы `index.md` и карточек - копии golden с добавленными секциями `@<lang>`, поэтому после обновления golden их сверяют с ним.
+- **Правка:** руками здесь; `check` на копии с оверлеем должен оставаться без находок.

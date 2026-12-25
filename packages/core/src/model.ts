@@ -10,6 +10,7 @@ import type {
   SummaryFrontMatter,
   TopicIndexFrontMatter,
 } from "./schema/front-matter.js";
+import type { StudyLang } from "./study/lang.js";
 
 /** One Markdown file of a topic or a goal after its front matter passed the schema. */
 export interface TopicDoc<FrontMatter> {
@@ -17,6 +18,15 @@ export interface TopicDoc<FrontMatter> {
   readonly frontMatter: FrontMatter;
   readonly title: string | undefined;
   readonly sections: readonly Section[];
+}
+
+/** The parts of a topic written in its second language. Each is optional on its own: a missing part is
+ * shown in the primary language, and only the reader of the topic knows how to say so. */
+export interface TopicTranslation {
+  readonly lang: StudyLang;
+  readonly keyIdea: Section | undefined;
+  /** `summary.<lang>.md`; its `#` heading is the topic's title in this language. */
+  readonly summary: TopicDoc<SummaryFrontMatter> | undefined;
 }
 
 export interface Topic {
@@ -30,6 +40,18 @@ export interface Topic {
   readonly materials: TopicDoc<MaterialsFrontMatter> | undefined;
   /** Optional: most topics have no glossary, and its absence is not a finding. */
   readonly glossary: TopicDoc<GlossaryFrontMatter> | undefined;
+  /** Absent when nothing of the topic is translated. */
+  readonly translation: TopicTranslation | undefined;
+}
+
+/** One language's text of a card, with what tells whether it changed since it was last answered. */
+export interface CardText {
+  readonly lang: ContentLang;
+  readonly question: Section;
+  readonly answer: Section;
+  readonly rubric: Section | undefined;
+  readonly explanation: Section | undefined;
+  readonly contentHash: string;
 }
 
 export interface Card {
@@ -48,7 +70,13 @@ export interface Card {
   readonly variants: readonly string[];
   /** Scheduled units, `<id>:<variant>`, in variant order. */
   readonly items: readonly string[];
+  /** Hash of the primary text; the second text has its own, so adding it does not mark the card changed. */
   readonly contentHash: string;
+  /**
+   * The card in its second language, only when it is complete: half a translation cannot be asked or
+   * graded, so the card is shown in its primary language and `check` names what is missing.
+   */
+  readonly translation: CardText | undefined;
 }
 
 /** A Mermaid source and the SVG rendered next to it, both as text. */
