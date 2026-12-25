@@ -7,6 +7,7 @@ import {
   frontMatterBlock,
   frontMatterText,
   sectionMarkdown,
+  withDocumentTitle,
   withFrontMatterBlock,
   withFrontMatterValue,
   withSection,
@@ -69,6 +70,7 @@ export type GoalPassportPatch = Pick<
   SaveGoalInput,
   | "title"
   | "lang"
+  | "studyLang"
   | "status"
   | "horizon"
   | "phases"
@@ -162,26 +164,6 @@ export const withModuleTopics = (
   );
 };
 
-const withTitle = (
-  document: ContentDocument,
-  title: string,
-): ContentDocument => {
-  const heading = `# ${oneLine(title)}`;
-  const lines = document.head === "" ? [] : document.head.split("\n");
-  const at = lines.findIndex((line) => /^#\s/.test(line));
-  if (at === -1)
-    return {
-      ...document,
-      head: document.head === "" ? heading : `${heading}\n\n${document.head}`,
-    };
-  return {
-    ...document,
-    head: lines
-      .map((line, index) => (index === at ? heading : line))
-      .join("\n"),
-  };
-};
-
 /**
  * Lines appended to a section: right under a list that ends it, so they continue that list, or after a
  * blank line when the section ends with something else.
@@ -233,7 +215,8 @@ export const withGoalModule = (
     patch.addTopics ?? [],
     patch.removeTopics ?? [],
   );
-  if (patch.title !== undefined) edited = withTitle(edited, patch.title);
+  if (patch.title !== undefined)
+    edited = withDocumentTitle(edited, patch.title);
   if (patch.outcome !== undefined)
     edited = withSection(edited, "Outcome", patch.outcome, MODULE_SECTIONS);
   return withAddedExercises(edited, patch.addExercises ?? []);
@@ -268,10 +251,16 @@ export const withGoalPassport = (
   let edited = document;
   if (patch.title !== undefined) {
     edited = withFrontMatterValue(edited, "title", oneLine(patch.title));
-    edited = withTitle(edited, patch.title);
+    edited = withDocumentTitle(edited, patch.title);
   }
   if (patch.lang !== undefined)
     edited = withFrontMatterValue(edited, "lang", patch.lang);
+  if (patch.studyLang !== undefined)
+    edited = withFrontMatterValue(
+      edited,
+      "studyLang",
+      patch.studyLang ?? undefined,
+    );
   if (patch.status !== undefined)
     edited = withFrontMatterValue(edited, "status", patch.status);
   if (patch.focus !== undefined)
@@ -310,6 +299,7 @@ export const goalPassportDocument = (
   const keys = frontMatterText([
     ["title", patch.title === undefined ? undefined : oneLine(patch.title)],
     ["lang", patch.lang],
+    ["studyLang", patch.studyLang ?? undefined],
     ["status", patch.status ?? "active"],
     ["focus", patch.focus === true ? true : undefined],
     ["created", meta.created],
@@ -328,6 +318,7 @@ export const goalPassportDocument = (
     {
       ...patch,
       lang: undefined,
+      studyLang: undefined,
       status: undefined,
       focus: undefined,
       horizon: undefined,

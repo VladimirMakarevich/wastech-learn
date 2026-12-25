@@ -22,9 +22,12 @@ import {
 import {
   MATERIAL_KINDS,
   MATERIAL_STATUSES,
+  OPEN_QUESTIONS_SECTION,
+  SUMMARY_SECTIONS,
   SUMMARY_SECTION_NAMES,
   TERM_KINDS,
 } from "../../template.js";
+import { STUDY_LANGS } from "../../study/lang.js";
 import { parseMarkdown } from "../../parse/markdown.js";
 import { mutationShape, repoPathSchema, requireRequestId } from "./common.js";
 
@@ -101,6 +104,27 @@ export const cardSourceSchema = z.strictObject({
 });
 export type CardSource = z.infer<typeof cardSourceSchema>;
 
+const cardTextShape = {
+  question: sectionMarkdownSchema,
+  answer: sectionMarkdownSchema,
+  /** Checklist points; a required one starts with `(!)`. */
+  rubric: z.array(markdownSchema).optional(),
+  explanation: sectionMarkdownSchema.optional(),
+};
+
+/** The card in the other language of the ru/en pair: the parts of the primary text, all of them. */
+export const cardTranslationSchema = z.strictObject({
+  lang: z.enum(STUDY_LANGS),
+  ...cardTextShape,
+});
+export type CardTranslationFields = z.infer<typeof cardTranslationSchema>;
+
+const cardTranslationPatchSchema = z.strictObject({
+  ...z.strictObject(cardTextShape).partial().shape,
+  lang: z.enum(STUDY_LANGS),
+});
+export type CardTranslationPatch = z.infer<typeof cardTranslationPatchSchema>;
+
 /** What a tool may say about a card; the id, origin and creation date are the tool's to assign. */
 export const cardFieldsSchema = z.strictObject({
   /** Short `#` title for lists, search and the topic's `## Cards`; never shown while recalling. */
@@ -114,11 +138,9 @@ export const cardFieldsSchema = z.strictObject({
   tags: z.array(kebabSchema).optional(),
   lang: z.enum(CONTENT_LANGS).optional(),
   langPair: z.enum(LANG_PAIRS).optional(),
-  question: sectionMarkdownSchema,
-  answer: sectionMarkdownSchema,
-  /** Checklist points; a required one starts with `(!)`. */
-  rubric: z.array(markdownSchema).optional(),
-  explanation: sectionMarkdownSchema.optional(),
+  ...cardTextShape,
+  /** The same card in the second language of its topic; written into the same file. */
+  translation: cardTranslationSchema.optional(),
   sources: z.array(cardSourceSchema).default([]),
 });
 export type CardFields = z.infer<typeof cardFieldsSchema>;
@@ -134,10 +156,12 @@ export const addCardsInputSchema = z
 export type AddCardsInput = z.infer<typeof addCardsInputSchema>;
 
 export const cardPatchSchema = cardFieldsSchema
-  .omit({ status: true, sources: true })
+  .omit({ status: true, sources: true, translation: true })
   .extend({
     status: z.enum(["draft", "active", "retired"]),
     sources: z.array(cardSourceSchema),
+    /** Only the parts given change; `null` takes the whole second text off the card. */
+    translation: cardTranslationPatchSchema.nullable(),
   })
   .partial();
 export type CardPatch = z.infer<typeof cardPatchSchema>;
@@ -152,6 +176,17 @@ export const updateCardInputSchema = z
      */
     meaningChanged: z.boolean().default(false),
     ...mutationShape,
+  })
+  .superRefine((input, ctx) => {
+    // A new card starts with whole texts only: a part of the old translation would describe the old card.
+    if (!input.meaningChanged || !input.fields.translation) return;
+    for (const part of ["question", "answer"] as const)
+      if (input.fields.translation[part] === undefined)
+        ctx.addIssue({
+          code: "custom",
+          path: ["fields", "translation", part],
+          message: "With meaningChanged the second text has to be given whole",
+        });
   })
   .superRefine(requireRequestId);
 export type UpdateCardInput = z.infer<typeof updateCardInputSchema>;
@@ -171,6 +206,54 @@ export const saveSummaryInputSchema = z
   })
   .superRefine(requireRequestId);
 export type SaveSummaryInput = z.infer<typeof saveSummaryInputSchema>;
+
+const TRANSLATED_SUMMARY_SECTIONS = SUMMARY_SECTIONS.filter(
+  (name) => name !== OPEN_QUESTIONS_SECTION,
+);
+
+const translatedCardSchema = z.strictObject({
+  id: cardIdSchema,
+  ...cardTextShape,
+});
+
+/** The second language of a topic already captured, in parts of any size; primary texts are never written. */
+export const saveTranslationInputSchema = z
+  .strictObject({
+    topic: topicPathSchema,
+    lang: z.enum(STUDY_LANGS),
+    /** The topic's title in `lang`: the heading of `summary.<lang>.md`, needed to create that file. */
+    title: markdownSchema.max(120).optional(),
+    keyIdea: sectionMarkdownSchema.optional(),
+    /** Section name → Markdown of `summary.<lang>.md`; sections left out keep their text. */
+    sections: z
+      .partialRecord(z.enum(TRANSLATED_SUMMARY_SECTIONS), sectionMarkdownSchema)
+      .optional(),
+    cards: z.array(translatedCardSchema).min(1).max(20).optional(),
+    ...mutationShape,
+  })
+  .superRefine((input, ctx) => {
+    if (
+      input.title === undefined &&
+      input.keyIdea === undefined &&
+      input.sections === undefined &&
+      input.cards === undefined
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["cards"],
+        message: "Pass a title, a key idea, sections or cards to write",
+      });
+    (input.cards ?? []).forEach((card, index) => {
+      if (input.cards?.findIndex((other) => other.id === card.id) !== index)
+        ctx.addIssue({
+          code: "custom",
+          path: ["cards", index, "id"],
+          message: `Card ${card.id} is given twice`,
+        });
+    });
+  })
+  .superRefine(requireRequestId);
+export type SaveTranslationInput = z.infer<typeof saveTranslationInputSchema>;
 
 export const materialItemSchema = z.strictObject({
   title: markdownSchema,
@@ -293,7 +376,10 @@ export const saveGoalInputSchema = z
     /** The folder name under `goals/`: a new one creates the goal. */
     goal: kebabSchema,
     title: lineSchema.optional(),
+    /** The language the plan is written in. */
     lang: z.enum(CONTENT_LANGS).optional(),
+    /** The language to study the goal's cards in; `null` takes the key off. */
+    studyLang: z.enum(STUDY_LANGS).nullable().optional(),
     status: z.enum(GOAL_STATUSES).optional(),
     /** `null` takes the horizon off. */
     horizon: isoDateSchema.nullable().optional(),

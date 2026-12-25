@@ -4,6 +4,7 @@
  * so hosts and tests match on it instead of on the message.
  */
 export type LearnErrorCode =
+  | "input-invalid"
   | "config-invalid"
   | "event-invalid"
   | "repository-not-found"

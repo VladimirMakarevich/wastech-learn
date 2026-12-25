@@ -61,6 +61,17 @@ export const goalsCopy = async (): Promise<string> => {
   return dir;
 };
 
+/** A golden copy with the second texts of the bilingual fixture laid over its topics. */
+export const bilingualCopy = async (): Promise<string> => {
+  const dir = await goldenCopy();
+  await cp(
+    fileURLToPath(new URL("../../../fixtures/bilingual", import.meta.url)),
+    dir,
+    { recursive: true },
+  );
+  return dir;
+};
+
 /** A watcher that never touches the disk: the test announces changes itself. */
 export interface FakeWatcher {
   readonly announce: WatchOptions["onChange"];

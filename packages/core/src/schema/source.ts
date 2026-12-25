@@ -52,6 +52,11 @@ export type LintFinding = Readonly<z.infer<typeof lintFindingSchema>>;
 export const savedCardSchema = z.object({
   id: z.string(),
   retired: z.string().nullable(),
+  /**
+   * The edit changed the meaning and left the second text alone, so the new card starts without one. Told,
+   * because the text the learner had is now only on the retired card.
+   */
+  translationDropped: z.boolean().optional(),
 });
 export type SavedCard = Readonly<z.infer<typeof savedCardSchema>>;
 

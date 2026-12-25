@@ -239,6 +239,8 @@ export type { ToolInput, ToolName } from "./schema/mcp/index.js";
 export type {
   AddCardsInput,
   CardFields,
+  CardTranslationFields,
+  CardTranslationPatch,
   CardPatch,
   CardSource,
   CreateTopicInput,
@@ -252,6 +254,7 @@ export type {
   SaveMaterialsInput,
   SaveSummaryInput,
   SaveTermsInput,
+  SaveTranslationInput,
   SearchInput,
   SummarySections,
   TermItem,
@@ -278,6 +281,7 @@ export {
   frontMatterBlock,
   readDocument,
   sectionMarkdown,
+  withDocumentTitle,
   withFrontMatterBlock,
   withFrontMatterValue,
   withSection,
@@ -296,6 +300,13 @@ export {
   successorCardDocument,
 } from "./serialize/card.js";
 export type { NewCardMeta } from "./serialize/card.js";
+export {
+  missingTranslationPart,
+  translationText,
+  withTranslatedKeyIdea,
+  withTranslation,
+  withoutTranslation,
+} from "./serialize/translation.js";
 export {
   cardLinkTarget,
   pretestMarkdown,

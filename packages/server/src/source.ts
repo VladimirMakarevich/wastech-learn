@@ -36,9 +36,12 @@ const namedByBundle = (
     bundle.topics.some(
       (topic) =>
         TOPIC_FILES.some((name) => `content/${topic.path}/${name}` === path) ||
-        // The glossary is optional: only a topic the bundle shows with one has it to open.
+        // These two are optional: only a topic the bundle shows with one has it to open.
         (topic.glossary !== undefined &&
-          `content/${topic.path}/glossary.md` === path),
+          `content/${topic.path}/glossary.md` === path) ||
+        (topic.translation?.summary !== undefined &&
+          `content/${topic.path}/summary.${topic.translation.lang}.md` ===
+            path),
     ));
 
 const NOT_FOUND = { code: "source-not-found" } as const;

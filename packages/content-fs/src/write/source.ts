@@ -4,8 +4,10 @@ import {
   needsMeaningDecision,
   readDocument,
   sha256Hex,
+  translationText,
   withCardLinks,
   withFrontMatterValue,
+  withoutTranslation,
   writeDocument,
   type CardEditDecision,
   type SavedCard,
@@ -77,6 +79,8 @@ const planCardEdit = (snapshot: Snapshot, path: string, text: string): Plan => {
  * The old card retired with its text as on disk, and the edited text as a new card. `undefined` when the
  * card is not in the content model (its topic does not parse, say): there is then no topic to list the
  * new card in.
+ *
+ * A second text the edit did not touch stays on the old card: it still says what the card used to mean.
  */
 const planNewCard = (
   workspace: Workspace,
@@ -92,6 +96,9 @@ const planNewCard = (
   const successor = readDocument(text);
   if (card === undefined || document === undefined || successor === undefined)
     return undefined;
+  const translation = translationText(document);
+  const dropped =
+    translation !== "" && translationText(successor) === translation;
   const next = planSuccessor(
     workspace,
     snapshot,
@@ -102,7 +109,11 @@ const planNewCard = (
       document,
     },
     (meta) => {
-      let result = withFrontMatterValue(successor, "id", meta.id);
+      let result = withFrontMatterValue(
+        dropped ? withoutTranslation(successor) : successor,
+        "id",
+        meta.id,
+      );
       result = withFrontMatterValue(result, "created", meta.created);
       result = withFrontMatterValue(result, "status", "active");
       result = withFrontMatterValue(result, "origin", meta.origin);
@@ -112,7 +123,11 @@ const planNewCard = (
   return {
     files: next.files,
     incidental: next.incidental,
-    card: { id: next.id, retired: card.id },
+    card: {
+      id: next.id,
+      retired: card.id,
+      ...(dropped ? { translationDropped: true } : {}),
+    },
   };
 };
 

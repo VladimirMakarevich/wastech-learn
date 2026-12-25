@@ -14,7 +14,8 @@ import {
 import { calendarDate, type Snapshot, type Workspace } from "../workspace.js";
 import { applyWrite, type WriteOutcomeOf } from "./apply.js";
 import { planSuccessor, takenCardIds } from "./successor.js";
-import { requireTopic, type TopicFiles } from "./topic-paths.js";
+import { requireTopic, topicLang, type TopicFiles } from "./topic-paths.js";
+import { requireSecondLang, requireWholeTranslation } from "./translation.js";
 
 export interface AddedCards {
   readonly ids: readonly string[];
@@ -32,6 +33,16 @@ export const addCards = async (
 ): Promise<WriteOutcomeOf<AddedCards>> => {
   const snapshot = await workspace.snapshot();
   const topic = requireTopic(snapshot, input.topic);
+  const primary = topicLang(snapshot, input.topic);
+  input.cards.forEach(({ lang, translation }, index) => {
+    if (translation !== undefined)
+      requireSecondLang(
+        translation.lang,
+        lang ?? primary,
+        topic.domain,
+        `cards[${String(index)}].translation.lang`,
+      );
+  });
   const { files, cards } = planNewCards(
     workspace,
     snapshot,
@@ -103,7 +114,8 @@ export interface UpdatedCard {
 /**
  * Edits a card. A wording fix keeps the id and with it the review history. When the learner says the
  * meaning changed, the old card is retired and a successor with a new id takes the new text, because
- * the old history describes a different question; both files and the index change in one transaction.
+ * the old history describes a different question; both files and the index change in one transaction. The
+ * second text moves to the successor only when the call gives it whole.
  */
 export const updateCard = async (
   workspace: Workspace,
@@ -122,6 +134,23 @@ export const updateCard = async (
   }
   const dryRun = input.dryRun === true;
   const topic = requireTopic(snapshot, card.topic);
+  const { translation } = input.fields;
+  if (translation) {
+    const field = "fields.translation";
+    requireSecondLang(
+      translation.lang,
+      input.fields.lang ?? card.lang,
+      card.domain,
+      `${field}.lang`,
+    );
+    // Parts are enough only on top of a text that is already whole.
+    if (card.translation === undefined || input.meaningChanged)
+      requireWholeTranslation(
+        patchCardDocument(document, input.fields),
+        translation,
+        field,
+      );
+  }
   if (!input.meaningChanged) {
     const files = new Map([
       [card.file, writeDocument(patchCardDocument(document, input.fields))],

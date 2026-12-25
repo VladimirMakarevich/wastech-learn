@@ -14,6 +14,8 @@ const describeLearnError = (
       return error.field === undefined || error.field === ""
         ? t("cli.error.config-json", { file })
         : t("cli.error.config-invalid", { file, field: error.field });
+    case "input-invalid":
+      return t("error.input-invalid", { field: error.field ?? "" });
     case "event-invalid":
       return t("cli.error.event-invalid", { field: error.field ?? "" });
     case "repository-not-found":

@@ -4,14 +4,18 @@ import type {
   CardPatch,
   CardSource,
 } from "../schema/mcp/content.js";
-import { CARD_SECTIONS } from "../template.js";
 import {
   frontMatterText,
   withFrontMatterValue,
   withSection,
   type ContentDocument,
 } from "./document.js";
-import { markdownLink, oneLine } from "./inline.js";
+import { listMarkdown, markdownLink, oneLine } from "./inline.js";
+import {
+  CARD_FILE_SECTIONS,
+  withTranslation,
+  withoutTranslation,
+} from "./translation.js";
 
 /** What a tool decides about a new card, not the author: its identity and where it came from. */
 export interface NewCardMeta {
@@ -20,9 +24,6 @@ export interface NewCardMeta {
   /** `YYYY-MM-DD` in the learner's time zone; the host reads the clock. */
   readonly created: string;
 }
-
-const listMarkdown = (items: readonly string[]): string =>
-  items.map((item) => `- ${oneLine(item)}`).join("\n");
 
 export const sourcesMarkdown = (sources: readonly CardSource[]): string =>
   listMarkdown(sources.map((source) => markdownLink(source.title, source.url)));
@@ -33,7 +34,13 @@ export const rubricMarkdown = (rubric: readonly string[]): string =>
 const cardFrontMatter = (
   fields: Omit<
     CardFields,
-    "question" | "answer" | "title" | "sources" | "rubric" | "explanation"
+    | "question"
+    | "answer"
+    | "title"
+    | "sources"
+    | "rubric"
+    | "explanation"
+    | "translation"
   >,
   meta: NewCardMeta,
 ): string =>
@@ -74,7 +81,7 @@ export const cardDocument = (
       fields.sources.length === 0 ? undefined : sourcesMarkdown(fields.sources),
     ],
   ];
-  return {
+  const document: ContentDocument = {
     frontMatter: cardFrontMatter(fields, meta),
     head: `# ${oneLine(fields.title)}`,
     sections: sections.flatMap(([name, markdown]) =>
@@ -83,6 +90,10 @@ export const cardDocument = (
         : [{ heading: `## ${name}`, name, markdown: markdown.trim() }],
     ),
   };
+  const { translation } = fields;
+  return translation === undefined
+    ? document
+    : withTranslation(document, translation.lang, translation);
 };
 
 const withTitle = (
@@ -109,7 +120,7 @@ const withoutSection = (
 /**
  * An existing card with only the given fields changed. Everything the patch does not name - other front
  * matter keys and their comments, extra sections, the author's formatting - stays as it was. An empty
- * rubric or source list removes the section.
+ * rubric or source list removes the section, and a `null` translation the whole second text.
  */
 export const patchCardDocument = (
   document: ContentDocument,
@@ -149,21 +160,26 @@ export const patchCardDocument = (
     result =
       markdown.trim() === ""
         ? withoutSection(result, name)
-        : withSection(result, name, markdown, CARD_SECTIONS);
+        : withSection(result, name, markdown, CARD_FILE_SECTIONS);
   }
-  return result;
+  const { translation } = patch;
+  if (translation === undefined) return result;
+  return translation === null
+    ? withoutTranslation(result)
+    : withTranslation(result, translation.lang, translation);
 };
 
 /**
  * The successor of a card whose meaning changed: the old text with the patch applied, under a new identity.
- * Its history starts empty, which is the point: the old reviews describe a different question.
+ * Its history starts empty, which is the point: the old reviews describe a different question. The old second
+ * text stays behind for the same reason: it says what the card used to mean.
  */
 export const successorCardDocument = (
   document: ContentDocument,
   patch: CardPatch,
   meta: NewCardMeta,
 ): ContentDocument => {
-  let result = patchCardDocument(document, patch);
+  let result = patchCardDocument(withoutTranslation(document), patch);
   result = withFrontMatterValue(result, "id", meta.id);
   result = withFrontMatterValue(result, "created", meta.created);
   result = withFrontMatterValue(result, "origin", meta.origin);

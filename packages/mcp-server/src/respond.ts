@@ -23,7 +23,7 @@ export interface ToolError {
 }
 
 /** Failures the server itself detects before any package runs. */
-export type HostErrorCode = "input-invalid" | "tool-unknown" | "unexpected";
+export type HostErrorCode = "tool-unknown" | "unexpected";
 
 /** An input that failed its schema: the field and the schema's own reason. */
 export class InputError extends Error {
@@ -69,7 +69,7 @@ export const toolErrorOf = (error: unknown, lang: UiLanguage): ToolError => {
       error.code === "config-invalid" && (error.field ?? "") === ""
         ? "config-json"
         : error.code;
-    return describe(
+    const described = describe(
       lang,
       code,
       {
@@ -79,6 +79,10 @@ export const toolErrorOf = (error: unknown, lang: UiLanguage): ToolError => {
       },
       error.field,
     );
+    // As for an input its schema rejects: the chat fixes the field by the reason.
+    return code === "input-invalid"
+      ? { ...described, detail: error.message }
+      : described;
   }
   if (isSrsError(error)) {
     return describe(lang, "scheduler-unsupported", {

@@ -88,6 +88,8 @@ export type {
   SavedTerms,
   TermElsewhere,
 } from "./write/glossary.js";
+export { saveTranslation } from "./write/translation.js";
+export type { SavedTranslation } from "./write/translation.js";
 export { saveSummary } from "./write/summary.js";
 export type { SavedFile } from "./write/summary.js";
 export { createTopic, setTopicStatus } from "./write/topic.js";

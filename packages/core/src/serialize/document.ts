@@ -244,3 +244,23 @@ export const withFrontMatterValue = (
     key,
     value === undefined ? undefined : frontMatterText([[key, value]]),
   );
+
+export const withDocumentTitle = (
+  document: ContentDocument,
+  title: string,
+): ContentDocument => {
+  const heading = `# ${oneLine(title)}`;
+  const lines = document.head === "" ? [] : document.head.split("\n");
+  const at = lines.findIndex((line) => /^#\s/.test(line));
+  if (at === -1)
+    return {
+      ...document,
+      head: document.head === "" ? heading : `${heading}\n\n${document.head}`,
+    };
+  return {
+    ...document,
+    head: lines
+      .map((line, index) => (index === at ? heading : line))
+      .join("\n"),
+  };
+};

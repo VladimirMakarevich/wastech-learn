@@ -6,7 +6,15 @@ import {
 } from "@wastech-learn/content-fs";
 import { sha256Hex } from "@wastech-learn/core";
 import { describe, expect, it, vi } from "vitest";
-import { CARD, HOST, ORIGIN, get, goldenCopy, serverOver } from "./helpers.js";
+import {
+  CARD,
+  HOST,
+  ORIGIN,
+  bilingualCopy,
+  get,
+  goldenCopy,
+  serverOver,
+} from "./helpers.js";
 
 const DIR = "content/architecture/backpressure";
 const INDEX = `${DIR}/index.md`;
@@ -250,5 +258,60 @@ describe("PUT /api/source", () => {
       spy.mockRestore();
     }
     expect(await read(root, CARD)).toBe(text);
+  });
+});
+
+describe("the second language of a topic", () => {
+  it("opens and saves a second summary the bundle shows, and no other", async () => {
+    const root = await bilingualCopy();
+    const { server } = await serverOver(root);
+    const path = `${DIR}/summary.ru.md`;
+    const { text, version } = await open(server, path);
+    const response = await put(
+      server,
+      JSON.stringify({
+        path,
+        version,
+        text: text.replace(
+          "Раковина с узким сливом",
+          "Раковина с узким стоком",
+        ),
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(await read(root, path)).toContain("узким стоком");
+    for (const missing of [
+      "content/dotnet/async-await/summary.en.md",
+      `${DIR}/summary.en.md`,
+    ]) {
+      // A file on disk is not enough: what the bundle does not show stays closed.
+      await writeFile(join(root, missing), text);
+      const refused = await get(
+        server,
+        `/api/source?path=${encodeURIComponent(missing)}`,
+      );
+      expect(refused.status, missing).toBe(404);
+    }
+  });
+
+  it("tells that an untouched translation stayed on the retired card", async () => {
+    const { server } = await serverOver(await bilingualCopy());
+    const { text, version } = await open(server, SECOND);
+    const response = await put(
+      server,
+      JSON.stringify({
+        path: SECOND,
+        version,
+        meaning: "new",
+        text: text.replace(
+          "So the producer never sends more than the consumer can buffer and process.",
+          "Because memory between them has to stay bounded at any speed.",
+        ),
+      }),
+    );
+    expect(await response.json()).toMatchObject({
+      status: "written",
+      card: { retired: "0d1gjcys", translationDropped: true },
+    });
   });
 });

@@ -2,7 +2,7 @@
 
 [⌂ plan](index.md) · [спека](../index.md)
 
-- **Статус:** ☐
+- **Статус:** ☑
 - **Зависит от:** 03
 - **Даёт:** `translation` в карточках, `saveTranslation`, `studyLang`, сервер
 
@@ -37,6 +37,6 @@
 
 ## Приёмка фазы
 
-- [ ] Записи из AC-F06, AC-F09a, AC-F10a, AC-F10b, AC-F10e, AC-F11b работают на уровне `content-fs`.
-- [ ] AC-F10d, серверная часть AC-F10c.
-- [ ] `npm run lint` и `npm test` зелёные.
+- [x] Записи из AC-F06, AC-F09a, AC-F10a, AC-F10b, AC-F10e, AC-F11b работают на уровне `content-fs`.
+- [x] AC-F10d, серверная часть AC-F10c.
+- [x] `npm run lint` и `npm test` зелёные.

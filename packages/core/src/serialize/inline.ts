@@ -46,3 +46,7 @@ export const tableCells = (line: string): string[] =>
     .replace(/\|$/, "")
     .split(/(?<!\\)\|/)
     .map((cell) => cell.trim().replaceAll("\\|", "|"));
+
+/** A flat bulleted list, one line per item, as rubrics and sources are written. */
+export const listMarkdown = (items: readonly string[]): string =>
+  items.map((item) => `- ${oneLine(item)}`).join("\n");
