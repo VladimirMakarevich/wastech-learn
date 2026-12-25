@@ -1,5 +1,5 @@
-export { deckFromBundle, narrowToTopics } from "./deck.js";
-export type { SessionDeck } from "./deck.js";
+export { deckFromBundle, isTextChanged, narrowToTopics } from "./deck.js";
+export type { DeckText, SessionDeck } from "./deck.js";
 export {
   bury,
   isChanged,

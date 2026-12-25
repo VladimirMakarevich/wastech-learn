@@ -1,5 +1,9 @@
 import type { ContentBundle, ReviewEvent } from "@wastech-learn/core";
-import type { ReplayContext, SessionDeck } from "@wastech-learn/session";
+import {
+  isTextChanged,
+  type ReplayContext,
+  type SessionDeck,
+} from "@wastech-learn/session";
 import type { DurationEstimates, ReplayState } from "@wastech-learn/srs";
 
 /** The whole log replayed at one moment, with what the library screens derive from it. */
@@ -15,12 +19,10 @@ export interface LibrarySnapshot {
   readonly answeredHash: ReadonlyMap<string, string>;
 }
 
-/** Whether the card changed since its item was last answered, as the session decides it too. */
+/** Whether the card changed since its item was last answered, by the rule the session uses too. */
 export const changedSince = (
-  snapshot: LibrarySnapshot,
+  snapshot: Pick<LibrarySnapshot, "deck" | "answeredHash">,
   item: string,
-  cardHash: string,
-): boolean => {
-  const answered = snapshot.answeredHash.get(item);
-  return answered !== undefined && answered !== cardHash;
-};
+  cardId: string,
+): boolean =>
+  isTextChanged(snapshot.deck, cardId, snapshot.answeredHash.get(item));

@@ -134,3 +134,41 @@ describe("the session's incremental replay", () => {
     );
   });
 });
+
+describe("the language of an answer", () => {
+  it("never reaches the schedule: a log with languages replays to the bytes of one without", () => {
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.record({
+            item: fc.constantFrom(...deck.cards.map((entry) => entry.item)),
+            rating: fc.constantFrom(
+              1 as const,
+              2 as const,
+              3 as const,
+              4 as const,
+            ),
+            lang: fc.constantFrom("ru" as const, "en" as const, "pl" as const),
+            gapMinutes: fc.integer({ min: 0, max: 60 * 24 * 20 }),
+          }),
+          { minLength: 1, maxLength: 40 },
+        ),
+        (answers) => {
+          let when = at(-400).getTime();
+          const plain = answers.map(({ item, rating, gapMinutes }, index) => {
+            when += gapMinutes * 60_000;
+            return pastReview(item, new Date(when), rating, ulid(index));
+          });
+          const spoken = plain.map((event, index) => ({
+            ...event,
+            lang: answers[index]!.lang,
+          }));
+          const state = (events: readonly ReviewEvent[]): string =>
+            snapshot(replay(events, context.scheduler, context.config, at(1)));
+          expect(state(spoken)).toBe(state(plain));
+        },
+      ),
+      { seed: 42, numRuns: 100 },
+    );
+  });
+});

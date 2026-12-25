@@ -86,7 +86,7 @@ export const browserRows = (
         tags: [...new Set([...card.tags, ...(topic?.tags ?? [])])].sort(),
         status: memory?.suspended === true ? "suspended" : card.status,
         leech: memory?.leech ?? false,
-        changed: changedSince(snapshot, item, card.contentHash),
+        changed: changedSince(snapshot, item, card.id),
         retrievability: memory?.retrievability ?? null,
         dueAt: memory?.dueAt ?? null,
         lapses: memory?.lapses ?? 0,

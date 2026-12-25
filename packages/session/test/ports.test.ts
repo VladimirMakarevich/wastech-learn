@@ -11,7 +11,7 @@ import {
 } from "@wastech-learn/srs";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { bundleQueueCards } from "../src/index.js";
+import { bundleQueueCards, deckFromBundle } from "../src/index.js";
 import {
   CONFIG,
   NOW,
@@ -225,5 +225,36 @@ describe("a focus in the day's queue", () => {
     expect(rest(plain)).toEqual(["n0000001:main", "w0000001:main"]);
     expect(focused.policies).toEqual(plain.policies);
     expect(focused.backlog).toBe(plain.backlog);
+  });
+});
+
+describe("the deck of a bundle", () => {
+  it("knows every text a card has, the primary one first", () => {
+    const plain = card("c0000001", "arch/flow", "2026-11-01");
+    const { texts } = deckFromBundle({
+      topics: [topic("arch/flow", "2026-11-01")],
+      cards: [
+        plain,
+        {
+          ...card("c0000002", "arch/flow", "2026-11-01"),
+          translation: {
+            lang: "ru",
+            questionHtml: "",
+            reverseHtml: null,
+            answerHtml: "",
+            rubric: [],
+            explanationHtml: "",
+            contentHash: "sha256:ru",
+          },
+        },
+      ],
+    });
+    expect(texts.get("c0000001")).toEqual([
+      { lang: "en", contentHash: "sha256:x" },
+    ]);
+    expect(texts.get("c0000002")).toEqual([
+      { lang: "en", contentHash: "sha256:x" },
+      { lang: "ru", contentHash: "sha256:ru" },
+    ]);
   });
 });

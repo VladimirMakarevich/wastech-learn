@@ -24,6 +24,7 @@ describe("rating events", () => {
         item: "10dkrwp7:main",
         kind: "review",
         rating: 3,
+        lang: "en",
         contentHash: HASH,
         confidence: 2,
         durMs: 8400,
@@ -52,6 +53,7 @@ describe("rating events", () => {
       item: "10dkrwp7:main",
       kind: "practice",
       rating: 1,
+      lang: "en",
       contentHash: HASH,
     });
     expect(event.confidence).toBeNull();
@@ -64,6 +66,7 @@ describe("rating events", () => {
       item: "10dkrwp7:main",
       kind: "review",
       rating: 3,
+      lang: "en",
       contentHash: HASH,
     } as const;
     const first = ratingEvent(origin(1), NOW, input);
@@ -97,6 +100,7 @@ describe("state events", () => {
       item: "10dkrwp7:main",
       kind: "review",
       rating: 1,
+      lang: "en",
       contentHash: HASH,
     });
     const suspend = suspendEvent(from, NOW, "10dkrwp7:main");
@@ -116,6 +120,7 @@ describe("rating groups", () => {
       item: "10dkrwp7:main",
       kind: "review",
       rating: 1,
+      lang: "en",
       contentHash: HASH,
     });
     const own = suspendEvent(from, NOW, "10dkrwp7:main");
@@ -135,6 +140,7 @@ describe("answer time", () => {
         item: "10dkrwp7:main",
         kind: "review",
         rating: 3,
+        lang: "en",
         contentHash: HASH,
         durMs,
       }).durMs;

@@ -1,6 +1,7 @@
 import {
   EVENT_VERSION,
   newUlid,
+  type ContentLang,
   type RandomSource,
   type ReviewEvent,
 } from "@wastech-learn/core";
@@ -27,6 +28,12 @@ export interface RatingInput {
   /** `practice` drills without moving the schedule; `review` moves it. */
   readonly kind: "review" | "practice";
   readonly rating: Rating;
+  /**
+   * The language the answer was shown in. Not optional, so no host forgets it; `undefined` only for a card
+   * that left the content while it was on screen.
+   */
+  readonly lang: ContentLang | undefined;
+  /** Hash of the text in that language. */
   readonly contentHash: string;
   readonly confidence?: 1 | 2 | 3 | undefined;
   readonly durMs?: number | undefined;
@@ -83,6 +90,7 @@ export const ratingEvent = (
   ...(input.durMs === undefined || !Number.isFinite(input.durMs)
     ? {}
     : { durMs: recordedDuration(input.durMs) }),
+  ...(input.lang === undefined ? {} : { lang: input.lang }),
   contentHash: input.contentHash,
 });
 

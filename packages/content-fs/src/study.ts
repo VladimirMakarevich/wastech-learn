@@ -401,6 +401,7 @@ export const createStudy = (workspace: Workspace): Study => {
         item: input.item,
         kind: input.mode,
         rating: input.rating,
+        lang: card.lang,
         contentHash: card.contentHash,
         confidence: input.confidence,
         durMs: input.durMs,

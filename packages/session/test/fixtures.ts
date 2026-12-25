@@ -59,6 +59,8 @@ export interface CardSpec {
   readonly status?: string;
   readonly idea?: string;
   readonly hash?: string;
+  /** Hash of the Russian text; the primary one is English. */
+  readonly second?: string;
   readonly topic?: string;
 }
 
@@ -77,7 +79,17 @@ export const deckOf = (specs: readonly CardSpec[]): SessionDeck => {
   return {
     cards,
     byItem: new Map(cards.map((card) => [card.item, card])),
-    contentHash: new Map(specs.map((spec) => [spec.id, spec.hash ?? HASH])),
+    texts: new Map(
+      specs.map((spec) => [
+        spec.id,
+        [
+          { lang: "en" as const, contentHash: spec.hash ?? HASH },
+          ...(spec.second === undefined
+            ? []
+            : [{ lang: "ru" as const, contentHash: spec.second }]),
+        ],
+      ]),
+    ),
     topicOf: new Map(
       specs.map((spec) => [
         spec.id,

@@ -423,6 +423,69 @@ describe("actions on the card on screen", () => {
     expect(HASH).not.toBe(`sha256:${"c".repeat(64)}`);
   });
 
+  const OTHER = `sha256:${"d".repeat(64)}`;
+
+  it("records the language the answer was shown in with the hash of that text", async () => {
+    const context = await contextOf();
+    const start = (second?: string) =>
+      startSession(context, {
+        deck: deckOf([
+          { id: "c0000001", ...(second === undefined ? {} : { second }) },
+        ]),
+        events: [],
+        mode: { kind: "full" },
+        now: NOW,
+      });
+    const written = (second: string | undefined, lang?: "ru" | "en") => {
+      const { events } = rate(context, start(second), { rating: 3, lang }, NOW);
+      valid(events);
+      return events[0];
+    };
+    expect(written(OTHER, "ru")).toMatchObject({
+      v: 1,
+      lang: "ru",
+      contentHash: OTHER,
+    });
+    expect(written(OTHER, "en")).toMatchObject({
+      lang: "en",
+      contentHash: HASH,
+    });
+    expect(written(OTHER)).toMatchObject({ lang: "en", contentHash: HASH });
+    // The translation was deleted while its answer was on screen: the event names a text that exists.
+    expect(written(undefined, "ru")).toMatchObject({
+      lang: "en",
+      contentHash: HASH,
+    });
+  });
+
+  it("flags a card only when the text last answered on is gone from it", async () => {
+    const context = await contextOf();
+    const EDITED = `sha256:${"e".repeat(64)}`;
+    const changed = (
+      answered: string,
+      texts: { hash: string; second?: string },
+    ): boolean =>
+      isChanged(
+        startSession(context, {
+          deck: deckOf([{ id: "c0000001", ...texts }]),
+          events: reviewedLog(["c0000001"]).map((event) => ({
+            ...event,
+            contentHash: answered,
+          })),
+          mode: { kind: "full" },
+          now: NOW,
+        }),
+        "c0000001:main",
+      );
+    // Answered before there was a translation, then translated.
+    expect(changed(HASH, { hash: HASH, second: OTHER })).toBe(false);
+    // Last answered in Russian: an edit of the Russian text counts, one of the English text does not.
+    expect(changed(OTHER, { hash: HASH, second: EDITED })).toBe(true);
+    expect(changed(OTHER, { hash: EDITED, second: OTHER })).toBe(false);
+    // The translation it was answered on was deleted.
+    expect(changed(OTHER, { hash: HASH })).toBe(true);
+  });
+
   it("previews the buttons of the card on screen from its own history", async () => {
     const context = await contextOf();
     const events = reviewedLog(["c0000001"]);

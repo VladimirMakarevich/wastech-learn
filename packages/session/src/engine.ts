@@ -1,4 +1,4 @@
-import type { ReviewEvent } from "@wastech-learn/core";
+import type { ContentLang, ReviewEvent } from "@wastech-learn/core";
 import {
   buildQueue,
   createCalendar,
@@ -9,7 +9,7 @@ import {
   type QueueMode,
   type Rating,
 } from "@wastech-learn/srs";
-import { narrowToTopics, type SessionDeck } from "./deck.js";
+import { isTextChanged, narrowToTopics, type SessionDeck } from "./deck.js";
 import {
   ratingEvent,
   resetEvent,
@@ -215,6 +215,8 @@ export const startSession = (
 
 export interface RatingChoice {
   readonly rating: Rating;
+  /** The language the answer was shown in; the card's primary one when left out or no longer there. */
+  readonly lang?: ContentLang | undefined;
   readonly confidence?: 1 | 2 | 3 | undefined;
   readonly durMs?: number | undefined;
 }
@@ -233,12 +235,15 @@ export const rate = (
   const entry = state.current;
   if (entry === undefined) return { state, events: [] };
   const { item } = entry;
+  const texts = state.deck.texts.get(entry.cardId) ?? [];
+  const text = texts.find(({ lang }) => lang === choice.lang) ?? texts[0];
   const before = state.log.state.items.get(item);
   const review = ratingEvent(context.origin, now, {
     item,
     kind: "review",
     rating: choice.rating,
-    contentHash: state.deck.contentHash.get(entry.cardId) ?? "",
+    lang: text?.lang,
+    contentHash: text?.contentHash ?? "",
     confidence: choice.confidence,
     durMs: choice.durMs,
   });
@@ -423,13 +428,8 @@ export const previewCurrent = (
       );
 
 /** The card changed since the item was last answered: its history may no longer fit, so offer a reset. */
-export const isChanged = (state: SessionState, item: string): boolean => {
-  const answered = lastAnsweredHash(state.log, item);
-  const current = state.deck.contentHash.get(cardOf(item));
-  return (
-    answered !== undefined && current !== undefined && answered !== current
-  );
-};
+export const isChanged = (state: SessionState, item: string): boolean =>
+  isTextChanged(state.deck, cardOf(item), lastAnsweredHash(state.log, item));
 
 /** "7 / 23": answers given and everything the session still holds, so the counter never jumps back. */
 export const progress = (

@@ -1,5 +1,10 @@
 import * as z from "zod";
-import { CARD_ID_PATTERN, KEBAB_PATTERN, fieldPath } from "./common.js";
+import {
+  CARD_ID_PATTERN,
+  CONTENT_LANGS,
+  KEBAB_PATTERN,
+  fieldPath,
+} from "./common.js";
 
 export const EVENT_KINDS = [
   "review",
@@ -49,6 +54,9 @@ export const reviewEventSchema = z
     grader: z.string().optional(),
     confidence: z.literal([1, 2, 3]).nullable().optional(),
     durMs: z.int().nonnegative().optional(),
+    /** The language the answer was shown in. Scheduling ignores it: the knowledge is one in any language. */
+    lang: z.enum(CONTENT_LANGS).optional(),
+    /** Hash of the text in that language. */
     contentHash: z.string().optional(),
     sched: z.string().min(1),
     target: z

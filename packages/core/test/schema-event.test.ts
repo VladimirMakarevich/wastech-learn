@@ -31,6 +31,16 @@ describe("review event v1", () => {
     expect(parsed.ok && "mood" in parsed.event).toBe(false);
   });
 
+  it("reads the language of an answer and still accepts a line without it", () => {
+    const parsed = parseReviewEvent({ ...review, lang: "ru" });
+    expect(parsed).toMatchObject({ ok: true, event: { v: 1, lang: "ru" } });
+    expect(parseReviewEvent(review).ok).toBe(true);
+    expect(parseReviewEvent({ ...review, lang: "de" })).toMatchObject({
+      ok: false,
+      field: "lang",
+    });
+  });
+
   it("reports a newer schema version instead of failing", () => {
     expect(parseReviewEvent({ ...review, v: 2 })).toEqual({
       ok: false,
