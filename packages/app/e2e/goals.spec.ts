@@ -104,12 +104,17 @@ test.describe("goals", () => {
     await page.getByRole("link", { name: "Goals" }).click();
     await expect(page).toHaveURL(/\/goals$/);
     const active = page.locator('[data-goal-group="active"] [data-goal]');
-    await expect(active).toHaveCount(2);
+    await expect(active).toHaveCount(4);
     expect(
       await active.evaluateAll((rows) =>
         rows.map((row) => row.getAttribute("data-goal")),
       ),
-    ).toEqual(["interview-prep", "polish-b1"]);
+    ).toEqual([
+      "interview-prep",
+      "english-interview",
+      "polish-b1",
+      "team-talk",
+    ]);
     await expect(active.first()).toContainText("in focus");
     await expect(active.first()).toContainText("of 3 topics");
     await expect(page.locator('[data-goal-group="draft"]')).toHaveCount(0);
@@ -388,7 +393,7 @@ test.describe("goal actions", () => {
     await page.goto("/topic/architecture/backpressure");
     const badge = page.locator('[data-topic-goal="interview-prep"]');
     await expect(badge).toHaveText("Interview prep · modules 1, 2");
-    await expect(page.locator("[data-topic-goal]")).toHaveCount(1);
+    await expect(page.locator("[data-topic-goal]")).toHaveCount(3);
     await badge.click();
     await expect(page).toHaveURL(/\/goal\/interview-prep$/);
 

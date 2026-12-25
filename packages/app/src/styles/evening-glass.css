@@ -900,6 +900,7 @@ body[data-view="cards"] .topbar-right {
 
 .question code,
 .answer code,
+.second-text code,
 .md code {
   font-family: var(--mono);
   font-size: 0.86em;
@@ -910,6 +911,7 @@ body[data-view="cards"] .topbar-right {
 
 .question pre,
 .answer pre,
+.second-text pre,
 .md pre {
   font-size: 13.5px;
   line-height: 1.55;
@@ -922,6 +924,7 @@ body[data-view="cards"] .topbar-right {
 
 .question pre code,
 .answer pre code,
+.second-text pre code,
 .md pre code {
   background: transparent;
   padding: 0;
@@ -1052,6 +1055,93 @@ body[data-view="cards"] .topbar-right {
   border-radius: 999px;
   margin-left: 6px;
   white-space: nowrap;
+}
+
+/* The other language is a companion to the answer, not a second answer: one step quieter than the text it
+   explains, and set apart by the same hairline the answer has. */
+.second-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.second-text > [lang] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.second-text > [hidden] {
+  display: none;
+}
+
+.second-h {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  padding: 3px 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.second-h:hover {
+  color: var(--ink);
+}
+
+.second-h .ico {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.18s var(--ease-out);
+}
+
+.second-open .ico {
+  transform: rotate(90deg);
+}
+
+.second-q {
+  color: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.second-a {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.second-q > :first-child,
+.second-a > :first-child {
+  margin-top: 0;
+}
+
+.second-q > :last-child,
+.second-a > :last-child {
+  margin-bottom: 0;
+}
+
+.second-rubric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.lang-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .hint {

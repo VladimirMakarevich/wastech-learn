@@ -20,7 +20,10 @@
     >
       <header class="review-meta">
         <span class="crumb">
-          {{ card.domain }}<wl-icon name="chevron" />{{ topic()?.title }}
+          {{ card.domain }}<wl-icon name="chevron" /><span
+            [attr.lang]="topic()?.lang"
+            >{{ topic()?.title }}</span
+          >
         </span>
         <span class="meta-tags">
           @if (scope(); as area) {
@@ -41,7 +44,9 @@
           </button>
           }
           <span class="chip">{{ card.type }} · {{ card.bloom }}</span>
-          @if (canSpeak()) {
+          @if (!revealed() && session.secondText() && session.text(); as text) {
+          <wl-lang-switch [lang]="text.lang" (picked)="switchLang($event)" />
+          } @if (canSpeak()) {
           <button
             class="icon-btn"
             type="button"
@@ -54,12 +59,13 @@
           }
         </span>
       </header>
-      <div class="q-body" [attr.lang]="card.lang">
+      @if (session.text(); as text) {
+      <div class="q-body" [attr.lang]="text.lang">
         @if (reverse() && revealed()) {
         <div class="question" id="q-text" [wlBundleHtml]="promptHtml()"></div>
         <section class="answer-block enter">
-          <div class="answer" #spoken [wlBundleHtml]="card.questionHtml"></div>
-          <div class="explanation" [wlBundleHtml]="card.answerHtml"></div>
+          <div class="answer" #spoken [wlBundleHtml]="text.questionHtml"></div>
+          <div class="explanation" [wlBundleHtml]="text.answerHtml"></div>
         </section>
         } @else {
         <div
@@ -71,10 +77,10 @@
         ></div>
         @if (revealed()) {
         <section class="answer-block enter">
-          @if (card.rubric.length > 0) {
+          @if (text.rubric.length > 0) {
           <div class="rubric">
             <div class="rubric-h">{{ "review.rubric" | t }}</div>
-            @for (item of card.rubric; track $index) {
+            @for (item of text.rubric; track $index) {
             <label>
               <input
                 type="checkbox"
@@ -90,10 +96,10 @@
             </label>
             }
           </div>
-          } @if (card.answerHtml !== "") {
-          <div class="answer" [wlBundleHtml]="card.answerHtml"></div>
-          } @if (card.explanationHtml !== "") {
-          <div class="explanation" [wlBundleHtml]="card.explanationHtml"></div>
+          } @if (text.answerHtml !== "") {
+          <div class="answer" [wlBundleHtml]="text.answerHtml"></div>
+          } @if (text.explanationHtml !== "") {
+          <div class="explanation" [wlBundleHtml]="text.explanationHtml"></div>
           } @if (session.suggested(); as suggested) {
           <div class="hint">
             {{ "review.suggested" | t: { rating: i18n.t(ratings[suggested -
@@ -101,11 +107,25 @@
           </div>
           }
         </section>
-        } }
+        } } @if (revealed() && session.secondText(); as second) {
+        <wl-second-text
+          [text]="second"
+          [reverse]="reverse()"
+          [cloze]="cloze()"
+          [open]="preferences.secondText()"
+          (toggled)="toggleSecondText()"
+        />
+        }
       </div>
+      }
       <footer class="shortcuts">
         <span><kbd>o</kbd>{{ "shortcut.topic" | t }}</span>
-        @if (revealed()) {
+        @if (session.secondText() !== undefined) {
+        <span
+          ><kbd>l</kbd>{{ (revealed() ? "shortcut.second-text" :
+          "shortcut.lang") | t }}</span
+        >
+        } @if (revealed()) {
         <span><kbd>e</kbd>{{ "shortcut.edit" | t }}</span>
         }
         <span><kbd>⇧E</kbd>{{ "shortcut.vscode" | t }}</span>
@@ -236,12 +256,13 @@
     <section>
       <h2 class="group-h">{{ "context.key-idea" | t }}</h2>
       <div class="group-body pad">
+        @if (keyIdea(); as idea) {
         <div
           class="key-idea"
-          [attr.lang]="topic.lang"
-          [wlBundleHtml]="topic.keyIdeaHtml"
+          [attr.lang]="idea.lang"
+          [wlBundleHtml]="idea.html"
         ></div>
-        @if (topicLink(); as link) {
+        } @if (topicLink(); as link) {
         <a class="ctx-link" [routerLink]="link" aria-keyshortcuts="o">
           {{ "context.open-topic" | t }}<wl-icon name="chevron" />
         </a>

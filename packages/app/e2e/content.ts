@@ -19,6 +19,7 @@ export interface LoggedEvent {
   readonly rating?: number;
   readonly confidence?: number | null;
   readonly durMs?: number;
+  readonly lang?: string;
   readonly contentHash?: string;
   readonly sched: string;
   readonly target?: string;

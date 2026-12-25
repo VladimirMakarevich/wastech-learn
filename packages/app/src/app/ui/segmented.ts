@@ -24,7 +24,9 @@ export interface Segment<Value extends string | number> {
         type="button"
         [class.active]="segment.value === value()"
         [attr.aria-pressed]="segment.value === value()"
-        [attr.aria-keyshortcuts]="segment.key ?? null"
+        [attr.aria-keyshortcuts]="
+          segment.key ?? (segment.value === value() ? null : shortcut())
+        "
         (click)="pick(segment.value)"
       >
         @if (segment.key !== undefined) {
@@ -46,6 +48,8 @@ export class Segmented<Value extends string | number> {
   readonly label = input.required<string>();
   /** `undefined` while nothing is picked, as confidence before an answer may stay. */
   readonly value = model<Value | undefined>(undefined);
+  /** One key that moves between the segments, named on those it would lead to. */
+  readonly shortcut = input<string | null>(null);
   /** Pressing the pressed segment again clears the choice, for an optional answer like confidence. */
   readonly clearable = input(false);
 

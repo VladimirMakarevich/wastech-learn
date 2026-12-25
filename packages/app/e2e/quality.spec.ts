@@ -189,7 +189,9 @@ test.describe("quality", () => {
     await expect(page).toHaveURL(/\/goal\/interview-prep$/);
 
     await page.goto("/topic/architecture/backpressure");
-    await expect(page.locator("[data-topic-goal]")).toBeVisible();
+    await expect(
+      page.locator('[data-topic-goal="interview-prep"]'),
+    ).toBeVisible();
     await tabTo('[data-topic-goal="interview-prep"]');
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/goal\/interview-prep$/);

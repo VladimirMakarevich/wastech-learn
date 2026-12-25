@@ -6,7 +6,13 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import type { CardEntry, ReviewEvent, TopicMeta } from "@wastech-learn/core";
+import type {
+  CardEntry,
+  ContentLang,
+  ReviewEvent,
+  StudyLang,
+  TopicMeta,
+} from "@wastech-learn/core";
 import {
   bury,
   deckFromBundle,
@@ -35,6 +41,8 @@ import {
 } from "@wastech-learn/srs";
 import { AppData } from "../data/app-data";
 import { Clock } from "../data/clock";
+import { StudyLanguage } from "../lang/study-language";
+import { otherText, textIn } from "../lang/texts";
 
 export type Phase = "question" | "answer";
 export type Confidence = 1 | 2 | 3;
@@ -55,12 +63,13 @@ export interface ScopeGoal {
 /**
  * The review session of the app as signals over the pure session engine. It feeds the engine the bundle,
  * the log and the clock, hands the events it returns to the review store, and keeps what only the screen
- * needs: the phase, the confidence picked before the answer and the ticked rubric.
+ * needs: the phase, the language on screen, the confidence picked before the answer and the ticked rubric.
  */
 @Injectable({ providedIn: "root" })
 export class ReviewSession {
   private readonly data = inject(AppData);
   private readonly clock = inject(Clock);
+  private readonly language = inject(StudyLanguage);
 
   readonly state = signal<SessionState | undefined>(undefined);
   readonly phase = signal<Phase>("question");
@@ -89,6 +98,10 @@ export class ReviewSession {
   readonly canUndoEnded = computed(
     () => (this.ended()?.answers.length ?? 0) > 0,
   );
+  /** A switch made on this card in a goal's session: the next card is back in the goal's language. */
+  private readonly langOnCard = signal<StudyLang | undefined>(undefined);
+  /** The language the answer was shown in; the event names it, whatever is switched afterwards. */
+  private readonly answeredIn = signal<ContentLang | undefined>(undefined);
   /** When the answer was shown: the end of recall, which the rubric's pace measures. */
   private readonly revealedAt = signal<number | undefined>(undefined);
 
@@ -124,6 +137,31 @@ export class ReviewSession {
   readonly card = computed((): CardEntry | undefined => {
     const entry = this.current();
     return entry === undefined ? undefined : this.cards().get(entry.cardId);
+  });
+  /** The card's text on screen, by the goal, the last choice and what the card has. */
+  readonly text = computed(() => {
+    const card = this.card();
+    if (card === undefined) return undefined;
+    const slug = this.scopeGoal()?.goal;
+    const goal = this.data
+      .bundle()
+      ?.goals?.find((candidate) => candidate.slug === slug);
+    return textIn(
+      card,
+      this.answeredIn() ??
+        this.language.shown(card, {
+          onCard: this.langOnCard(),
+          goal: goal?.studyLang,
+        }),
+    );
+  });
+  /** The same card in its other language, for a card that has one. */
+  readonly secondText = computed(() => {
+    const card = this.card();
+    const text = this.text();
+    return card === undefined || text === undefined
+      ? undefined
+      : otherText(card, text.lang);
   });
   readonly variant = computed(() => {
     const item = this.current()?.item ?? "";
@@ -248,7 +286,18 @@ export class ReviewSession {
   reveal(): void {
     if (this.current() === undefined || this.phase() === "answer") return;
     this.revealedAt.set(this.clock.now().getTime());
+    this.answeredIn.set(this.text()?.lang);
     this.phase.set("answer");
+  }
+
+  /**
+   * Asks the card in its other language, before the answer only: after it the language is a fact the log
+   * keeps. In a session over a goal the switch is for this card alone; elsewhere it is remembered.
+   */
+  switchLang(lang: StudyLang): void {
+    if (this.phase() !== "question" || this.secondText() === undefined) return;
+    if (this.scopeGoal() === undefined) this.language.remember(lang);
+    else this.langOnCard.set(lang);
   }
 
   setConfidence(confidence: Confidence | undefined): void {
@@ -271,6 +320,7 @@ export class ReviewSession {
         state,
         {
           rating,
+          lang: this.text()?.lang,
           confidence: this.confidence(),
           durMs: now.getTime() - this.shownAt(),
         },
@@ -374,6 +424,8 @@ export class ReviewSession {
   private showNext(): void {
     this.phase.set("question");
     this.revealedAt.set(undefined);
+    this.langOnCard.set(undefined);
+    this.answeredIn.set(undefined);
     this.confidence.set(undefined);
     this.marks.set(this.card()?.rubric.map(() => false) ?? []);
     this.shownAt.set(this.clock.now().getTime());

@@ -16,7 +16,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
-import type { CardEntry } from "@wastech-learn/core";
+import type { CardEntry, StudyLang } from "@wastech-learn/core";
 import { narrowToTopics, type SessionMode } from "@wastech-learn/session";
 import { buildQueue, type Rating } from "@wastech-learn/srs";
 import { AppData } from "../../data/app-data";
@@ -29,6 +29,9 @@ import type { MessageKey } from "../../i18n/en";
 import { I18n } from "../../i18n/i18n";
 import { TPipe } from "../../i18n/t.pipe";
 import { Keyboard } from "../../keys/keyboard";
+import { LangSwitch } from "../../lang/lang-switch";
+import { switched } from "../../lang/study-language";
+import { keyIdeaIn } from "../../lang/texts";
 import { Preferences } from "../../prefs/preferences";
 import {
   ReviewSession,
@@ -44,6 +47,7 @@ import { Speech } from "../../tts/speech";
 import { Icon } from "../../ui/icon";
 import { MemoryPoint } from "../../ui/memory-point";
 import { Toasts } from "../../ui/toast";
+import { SecondText } from "./second-text";
 
 const RATINGS = [
   { rating: 1, name: "rating.1", tone: "again" },
@@ -88,7 +92,16 @@ const modeOf = (raw: string | undefined, fallback: number): SessionMode => {
  */
 @Component({
   selector: "wl-review",
-  imports: [RouterLink, TPipe, BundleHtml, Icon, MemoryPoint, SourceEditor],
+  imports: [
+    RouterLink,
+    TPipe,
+    BundleHtml,
+    Icon,
+    MemoryPoint,
+    SourceEditor,
+    LangSwitch,
+    SecondText,
+  ],
   templateUrl: "./review.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -110,7 +123,7 @@ export class Review {
   private readonly toasts = inject(Toasts);
   private readonly cardActions = inject(CardActions);
   private readonly announcer = inject(LiveAnnouncer);
-  private readonly preferences = inject(Preferences);
+  protected readonly preferences = inject(Preferences);
   private readonly injector = inject(Injector);
 
   protected readonly ratings = RATINGS;
@@ -265,9 +278,17 @@ export class Review {
     () => this.session.variant() === "rev" && this.card()?.reverseHtml !== null,
   );
   protected readonly promptHtml = computed(() => {
-    const card = this.card();
-    if (card === undefined) return "";
-    return this.reverse() ? (card.reverseHtml ?? "") : card.questionHtml;
+    const text = this.session.text();
+    if (text === undefined) return "";
+    return this.reverse() ? (text.reverseHtml ?? "") : text.questionHtml;
+  });
+  /** The key idea beside the card, in the language of the question when the topic has it there. */
+  protected readonly keyIdea = computed(() => {
+    const topic = this.topic();
+    const text = this.session.text();
+    return topic === undefined || text === undefined
+      ? undefined
+      : keyIdeaIn(topic, text.lang);
   });
   protected readonly cloze = computed((): ClozeView | undefined => {
     const card = this.card();
@@ -457,6 +478,24 @@ export class Review {
     this.speech.speak(this.spoken()?.nativeElement.textContent ?? "");
   }
 
+  protected switchLang(lang: StudyLang): void {
+    this.session.switchLang(lang);
+  }
+
+  protected toggleSecondText(): void {
+    this.preferences.setSecondText(!this.preferences.secondText());
+  }
+
+  /** `l`: the other language of the question, and after the answer the second text shown or hidden. */
+  private onLangKey(): boolean {
+    const text = this.session.text();
+    if (text === undefined || this.session.secondText() === undefined)
+      return false;
+    if (this.revealed()) this.toggleSecondText();
+    else this.switchLang(switched(text.lang));
+    return true;
+  }
+
   protected openVsCode(): void {
     this.editorLink()?.nativeElement.click();
   }
@@ -535,6 +574,8 @@ export class Review {
       case "a":
         this.archive();
         return true;
+      case "l":
+        return this.onLangKey();
       case "p":
         this.speak();
         return this.canSpeak();
